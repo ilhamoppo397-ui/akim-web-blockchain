@@ -1,0 +1,66 @@
+---
+interface Props {
+  label: string;
+  value?: string | number;
+  totalCertificates?: string | number;
+  validCertificates?: string | number;
+  revokedCertificates?: string | number;
+  icon: string;
+  variant?: 'default' | 'success' | 'danger' | 'dark';
+  hint?: string;
+  loading?: boolean;
+  id?: string;
+}
+
+const {
+  label,
+  value,
+  totalCertificates,
+  validCertificates,
+  revokedCertificates,
+  icon,
+  variant = 'default',
+  hint = '',
+  loading = false,
+  id = '',
+} = Astro.props;
+
+// Angka yang di-render: prioritas ke variabel spesifik, fallback ke `value`
+const displayValue =
+  totalCertificates ?? validCertificates ?? revokedCertificates ?? value ?? '—';
+
+const colors: Record<string, string> = {
+  default: '#dbeafe #2563eb',
+  success: '#dcfce7 #16a34a',
+  danger: '#fee2e2 #dc2626',
+  dark: 'rgba(255,255,255,.1) #a78bfa',
+};
+const [bg, fg] = colors[variant].split(' ');
+---
+<div class={`stat-card ${variant === 'dark' ? 'dark' : ''}`}>
+  <div class="stat-top">
+    <span class="stat-icon" style={`background:${bg};color:${fg}`}>{icon}</span>
+    <span class="stat-arrow">↗</span>
+  </div>
+  <span class="stat-label">{label}</span>
+
+  {loading ? (
+    <div class="h-8 w-12 bg-gray-200 rounded animate-pulse" aria-hidden="true"></div>
+  ) : (
+    <span class="text-4xl font-bold" id={id}>{displayValue}</span>
+  )}
+
+  {hint && <span class="stat-hint">{hint}</span>}
+</div>
+<style>
+  .stat-card { background: #fff; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; border: 1px solid #eef2ff; min-height: 148px; }
+  .stat-card.dark { background: #13132b; color: #fff; border-color: #13132b; }
+  .dark .stat-label { color: #c7d2fe; } .dark .stat-hint { color: #a5b4fc; } .dark .text-4xl { color: #fff; }
+  .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .stat-icon { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+  .stat-arrow { font-size: 13px; color: #94a3b8; background: #f1f5f9; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .dark .stat-arrow { background: rgba(255,255,255,.12); color: #fff; }
+  .stat-label { font-size: 12px; color: #64748b; font-weight: 600; line-height: 1.4; min-height: 17px; }
+  .text-4xl { font-size: 36px; line-height: 40px; min-height: 40px; display: block; font-family: 'JetBrains Mono', monospace; }
+  .stat-hint { font-size: 12px; color: #94a3b8; line-height: 1.4; min-height: 17px; }
+</style>

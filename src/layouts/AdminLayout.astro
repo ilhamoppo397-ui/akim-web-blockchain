@@ -1,0 +1,154 @@
+---
+import Sidebar from '../components/Sidebar.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  /** dashboard | certificates | create | verify | home */
+  active?: string;
+  /** true = konten maks 900px (Verify, Create). Default 1100px */
+  narrow?: boolean;
+}
+
+const {
+  title = 'Admin — Akim Certificate',
+  active = 'dashboard',
+  narrow = false,
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Anti-flash: apply theme SEBELUM render -->
+  <script is:inline>
+    (function () {
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <title>{title}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#13132b" />
+</head>
+<body>
+  <div class="adm-shell">
+
+    <!-- Topbar: hanya tampil di mobile (<900px) -->
+    <header class="adm-topbar">
+      <a href="/admin" class="adm-brand">
+        <span class="adm-brand-mark">A</span>
+        <span>
+          <span class="adm-brand-name">Akim</span>
+          <span class="adm-brand-sub">Certificate</span>
+        </span>
+      </a>
+      <button
+        type="button"
+        class="adm-burger"
+        id="adm-burger"
+        aria-label="Buka menu"
+        aria-controls="adm-sidebar"
+        aria-expanded="false"
+      >☰</button>
+    </header>
+
+    <div class="adm-backdrop" id="adm-backdrop"></div>
+
+    <Sidebar active={active} />
+
+    <div class="adm-main">
+      <div class={`adm-container${narrow ? ' is-narrow' : ''}`}>
+        <slot />
+      </div>
+    </div>
+  </div>
+
+  <!-- Wadah toast -->
+  <div class="adm-toasts" id="adm-toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
+
+<script>
+  // ---------- Drawer sidebar (mobile) ----------
+  const burger = document.getElementById('adm-burger');
+  const backdrop = document.getElementById('adm-backdrop');
+  const sidebar = document.querySelector('.adm-sidebar');
+
+  function setDrawer(open: boolean) {
+    sidebar?.classList.toggle('is-open', open);
+    backdrop?.classList.toggle('is-open', open);
+    burger?.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  burger?.addEventListener('click', () => {
+    setDrawer(!sidebar?.classList.contains('is-open'));
+  });
+  backdrop?.addEventListener('click', () => setDrawer(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setDrawer(false);
+  });
+  sidebar?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setDrawer(false);
+  });
+  window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => {
+    if (e.matches) setDrawer(false);
+  });
+
+  // ---------- Toast ----------
+  type ToastType = 'success' | 'error';
+
+  function toast(message: string, type: ToastType = 'success', ms = 2200) {
+    const wrap = document.getElementById('adm-toasts');
+    if (!wrap) return;
+    const el = document.createElement('div');
+    el.className = `adm-toast is-${type}`;
+    el.textContent = message;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.classList.add('is-leaving');
+      setTimeout(() => el.remove(), 220);
+    }, ms);
+  }
+  (window as any).admToast = toast;
+
+  // ---------- Copy: tombol apa pun dengan data-copy="teks" ----------
+  async function copyText(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+      return ok;
+    }
+  }
+
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest('[data-copy]') as HTMLElement | null;
+    if (!btn) return;
+    e.preventDefault();
+    const text = btn.getAttribute('data-copy') || '';
+    if (!text) return;
+    const label = btn.getAttribute('data-copy-label') || 'Tersalin';
+    const ok = await copyText(text);
+    toast(ok ? `${label} ke clipboard` : 'Gagal menyalin', ok ? 'success' : 'error');
+  });
+</script>

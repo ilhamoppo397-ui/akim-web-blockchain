@@ -1,0 +1,52 @@
+---
+import { shortenAddress, timeAgo } from '../lib/format';
+interface Props { network?: string; chainId?: number; contractAddress?: string; wallet?: string; blockNumber?: number; lastSyncedAt?: number; }
+const { network = 'sepolia', chainId = 11155111, contractAddress = '', wallet = '', blockNumber = 0, lastSyncedAt = Date.now() } = Astro.props;
+---
+<section class="info-card">
+  <div class="info-head">
+    <div class="info-title"><span class="dot"></span><strong>Blockchain Connected</strong><span class="badge">Sepolia</span></div>
+    <button class="refresh-btn" id="refresh-chain-btn">↻ Refresh</button>
+  </div>
+  <p class="synced">Last synced: <span id="last-synced">{timeAgo(lastSyncedAt)}</span> · Latest block: <span id="latest-block">#{blockNumber}</span></p>
+  <div class="info-grid">
+    <div class="info-item"><span class="label">Network</span><span class="value" id="chain-network">{network}</span></div>
+    <div class="info-item"><span class="label">Chain ID</span><span class="value" id="chain-id-value">{chainId}</span></div>
+    <div class="info-item">
+      <span class="label">Contract</span>
+      <span class="value mono" id="contract-value">{shortenAddress(contractAddress)}</span>
+      <span class="actions"><button data-copy={contractAddress} id="copy-contract-btn">Copy</button><a id="contract-etherscan" href={`https://sepolia.etherscan.io/address/${contractAddress}`} target="_blank" rel="noopener">Etherscan ↗</a></span>
+    </div>
+    <div class="info-item">
+      <span class="label">Wallet</span>
+      <span class="value mono" id="wallet-value">{shortenAddress(wallet)}</span>
+      <span class="actions"><button data-copy={wallet} id="copy-wallet-btn">Copy</button><a id="wallet-etherscan" href={`https://sepolia.etherscan.io/address/${wallet}`} target="_blank" rel="noopener">Etherscan ↗</a></span>
+    </div>
+  </div>
+  <p class="copy-feedback" id="copy-feedback" hidden>Copied!</p>
+</section>
+<style>
+  .info-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; }
+  .info-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .info-title { display: flex; align-items: center; gap: 10px; } .info-title strong { font-size: 15px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px #dcfce7; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+  .badge { background: #dcfce7; color: #15803d; font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+  .refresh-btn { background: #f1f5f9; border: none; padding: 7px 12px; border-radius: 999px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .synced { color: #64748b; font-size: 13px; margin: 8px 0 16px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+  .info-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; font-weight: 700; } .value { font-size: 14px; font-weight: 600; } .mono { font-family: 'JetBrains Mono', monospace; }
+  .actions { display: flex; gap: 12px; } .actions button, .actions a { font-size: 12px; color: #6366f1; font-weight: 600; background: none; border: none; cursor: pointer; padding: 0; }
+  .copy-feedback { color: #16a34a; font-size: 13px; font-weight: 600; margin: 10px 0 0; }
+  @media (max-width: 640px) { .info-grid { grid-template-columns: 1fr; } }
+</style>
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      await navigator.clipboard.writeText(btn.getAttribute('data-copy') || '');
+      const fb = document.getElementById('copy-feedback');
+      if (fb) { fb.hidden = false; setTimeout(function(){ fb.hidden = true; }, 1500); }
+    });
+  });
+  document.getElementById('refresh-chain-btn').addEventListener('click', function() { window.location.reload(); });
+</script>

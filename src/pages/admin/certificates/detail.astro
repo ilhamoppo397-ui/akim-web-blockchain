@@ -1,476 +1,963 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Sidebar from '../../../components/Sidebar.astro';
+import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 ---
 
-<BaseLayout title="Certificate Detail — Akim Certificate" description="Detail certificate dari Sepolia blockchain.">
-  <div class="detail-wrap">
-    <div class="container">
+<BaseLayout title="Certificate Detail — Akim Certificate" description="Detail dan verifikasi sertifikat di blockchain Sepolia.">
+  <div class="shell" id="admin-shell">
+    <!-- BACKDROP MOBILE -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <header class="page-head">
-        <a href="/admin/certificates" class="back-link">← All Certificates</a>
-        <p class="page-label">Certificate Detail</p>
-        <h1 id="cert-title">Loading...</h1>
-        <div id="cert-status-badge"></div>
-      </header>
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
+      <div class="sidebar-inner">
+        <Sidebar active="certificates" wallet="" />
+      </div>
+    </aside>
 
-      <div id="detail-content">
-        <div class="loading-state">
-          <div class="spinner"></div>
-          <p>Reading certificate from Sepolia...</p>
+    <!-- TOMBOL PANAH BUKA-TUTUP MENEMPEL DI TEPI SIDEBAR -->
+    <button
+      type="button"
+      class="btn-sidebar-edge"
+      id="sidebar-toggle-btn"
+      aria-label="Buka atau tutup sidebar"
+      aria-expanded="true"
+      title="Buka / Tutup Sidebar"
+    >
+      <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
+    </button>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main" id="admin-main">
+      <div class="topbar">
+        <div>
+          <a href="/admin/certificates" class="back-link">← Back to Certificates</a>
+          <p class="top-label">CERTIFICATE DETAIL</p>
+          <h1 id="hero-cert-id">Loading...</h1>
+          <div class="hero-status-row" id="hero-status-row"></div>
+        </div>
+        <div class="top-actions" id="top-actions">
+          <button type="button" class="btn-secondary-top" id="btn-copy-id">Copy ID</button>
+          <a id="btn-verify-page" href="/certificate/verify" target="_blank" rel="noopener noreferrer" class="btn-primary-top">
+            Open Verification Page ↗
+          </a>
         </div>
       </div>
 
-    </div>
+      <!-- LOADING / ERROR STATE -->
+      <div id="state-loading" class="panel-card center-box">
+        <div class="loader-ring"></div>
+        <p class="muted">Memuat data sertifikat dari blockchain Sepolia...</p>
+      </div>
+
+      <div id="state-error" class="panel-card error-box" style="display:none;">
+        <strong>Sertifikat tidak ditemukan</strong>
+        <p id="error-message" class="muted" style="margin:6px 0 14px;"></p>
+        <a href="/admin/certificates" class="btn-primary-top">Kembali ke Daftar Sertifikat</a>
+      </div>
+
+      <!-- DETAIL CONTENT -->
+      <div id="detail-content" style="display:none;">
+        <!-- STATUS BANNER (HIJAU VALID / MERAH REVOKED) -->
+        <section id="status-banner" class="status-banner is-valid">
+          <div id="status-icon-wrap" class="status-icon-wrap"></div>
+          <div id="status-code-text" class="status-code-text">VALID</div>
+          <p id="status-desc-text" class="status-desc-text">Sertifikat ini asli dan terverifikasi di blockchain.</p>
+        </section>
+
+        <!-- ADMIN ACTIONS -->
+        <section class="section-block" id="admin-actions-section">
+          <h2 class="section-heading">ADMIN ACTIONS</h2>
+          <div class="admin-action-card" id="admin-action-card">
+            <div class="admin-action-copy">
+              <strong id="admin-action-title">Revoke Certificate on Blockchain</strong>
+              <p id="admin-action-desc" class="admin-action-desc">
+                Mencabut sertifikat akan mengubah statusnya menjadi <strong>REVOKED</strong> secara permanen di smart contract Sepolia dan memerlukan konfirmasi wallet admin.
+              </p>
+              <p id="admin-action-feedback" class="admin-action-feedback" style="display:none;"></p>
+            </div>
+            <div class="admin-action-cta">
+              <button type="button" class="btn-danger-revoke" id="btn-revoke-cert">
+                Revoke Certificate
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CERTIFICATE INFORMATION -->
+        <section class="section-block">
+          <h2 class="section-heading">CERTIFICATE INFORMATION</h2>
+          <div class="info-card">
+            <div class="info-row">
+              <span class="info-label">CERTIFICATE ID</span>
+              <div class="info-val-group">
+                <code class="mono-val" id="info-cert-id">—</code>
+                <button type="button" class="btn-mini" data-copy-target="info-cert-id">Copy</button>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">RECIPIENT</span>
+              <span class="info-val strong" id="info-recipient">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">CERTIFICATE</span>
+              <span class="info-val" id="info-type">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">ISSUER</span>
+              <span class="info-val" id="info-issuer">Akim</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">ISSUED</span>
+              <span class="info-val" id="info-issued">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">STATUS</span>
+              <span id="info-status-badge" class="badge-pill is-valid">VALID</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOCKCHAIN METADATA -->
+        <section class="section-block">
+          <div class="info-card">
+            <div class="info-row">
+              <span class="info-label">NETWORK</span>
+              <span class="info-val mono-val" id="chain-network-label">Ethereum Sepolia Testnet</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">CERTIFICATE HASH</span>
+              <div class="info-val-group">
+                <code class="mono-val" id="chain-cert-hash">—</code>
+                <button type="button" class="btn-mini" data-copy-target="chain-cert-hash">Copy</button>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">CONTRACT ADDRESS</span>
+              <div class="info-val-group">
+                <code class="mono-val" id="chain-contract-addr">—</code>
+                <button type="button" class="btn-mini" data-copy-target="chain-contract-addr">Copy</button>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">TRANSACTION HASH</span>
+              <div class="info-val-group flex-wrap">
+                <code class="mono-val" id="chain-tx-hash">—</code>
+                <button type="button" class="btn-mini" data-copy-target="chain-tx-hash">Copy</button>
+                <a id="link-view-tx" href="#" target="_blank" rel="noopener noreferrer" class="text-link">
+                  View Transaction ↗
+                </a>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">TRUST</span>
+              <div class="trust-col">
+                <div class="trust-main" id="trust-status-text">✓ Verified on blockchain</div>
+                <a id="link-view-contract" href="#" target="_blank" rel="noopener noreferrer" class="text-link">
+                  View Contract ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VERIFY WITH QR -->
+        <section class="section-block">
+          <h2 class="section-heading">VERIFY WITH QR</h2>
+          <div class="qr-card">
+            <div class="qr-box">
+              <canvas id="qr-canvas" width="180" height="180"></canvas>
+            </div>
+            <div class="qr-side">
+              <p class="qr-desc">Scan QR code untuk membuka halaman verifikasi sertifikat ini.</p>
+              <p class="qr-code-sub" id="qr-cert-id-label">—</p>
+              <p class="qr-url-sub" id="qr-verify-url-label">—</p>
+
+              <div class="qr-actions">
+                <button type="button" class="btn-action" id="btn-download-pdf">Download PDF</button>
+                <button type="button" class="btn-action" id="btn-download-qr">Download QR</button>
+                <button type="button" class="btn-action" id="btn-share-cert">Share Certificate</button>
+                <button type="button" class="btn-action" id="btn-copy-verify-url">Copy Verification Link</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
   </div>
 </BaseLayout>
 
 <style>
-  .detail-wrap { padding: var(--space-8) 0 var(--space-16); }
-
-  .page-head {
-    margin-bottom: var(--space-8);
-    padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .back-link {
-    display: inline-block;
-    font-size: 0.8125rem;
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-6);
-  }
-  .back-link:hover { color: var(--accent); }
-  .page-label {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-2);
-    font-weight: 600;
-  }
-  .page-head h1 {
-    font-size: 1.75rem;
-    font-weight: 600;
-    margin-bottom: var(--space-3);
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
-    font-family: var(--font-mono);
+  :global(body > header),
+  :global(body > footer),
+  :global(nav.public-nav),
+  :global(.site-header),
+  :global(.site-footer) {
+    display: none !important;
   }
 
-  .status-badge {
-    display: inline-block;
-    font-size: 0.75rem;
-    padding: 4px 12px;
-    border-radius: var(--radius-sm);
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-  .status-badge.valid {
-    background: rgba(16, 185, 129, 0.1);
-    color: var(--positive);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-  }
-  .status-badge.revoked {
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--negative);
-    border: 1px solid rgba(239, 68, 68, 0.3);
+  :global(html),
+  :global(body) {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: clip;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #f3f4f8;
+    color: #13132b;
   }
 
-  .loading-state {
+  :global(body > div),
+  :global(body > main) {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  a { text-decoration: none; }
+
+  .shell {
     display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-12) 0;
-    color: var(--text-tertiary);
-    font-size: 0.875rem;
-    justify-content: center;
-  }
-  .spinner {
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--border-subtle);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .error-box {
-    padding: var(--space-6);
-    background: rgba(239, 68, 68, 0.06);
-    border: 1px solid rgba(239, 68, 68, 0.25);
-    border-left: 3px solid var(--negative);
-    border-radius: var(--radius-md);
-  }
-  .error-box h3 {
-    color: var(--negative);
-    font-size: 1rem;
-    margin-bottom: var(--space-3);
-  }
-  .error-box p {
-    color: var(--text-secondary);
-    font-size: 0.875rem;
-    line-height: 1.6;
-    margin-bottom: var(--space-3);
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100vw;
+    background: #f3f4f8;
+    overflow-x: clip;
   }
 
-  /* Section */
-  .section {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6);
-    margin-bottom: var(--space-6);
-  }
-  .section-title {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-tertiary);
-    font-weight: 600;
-    margin-bottom: var(--space-4);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  /* Info rows */
-  .info-row {
-    display: grid;
-    grid-template-columns: 180px 1fr;
-    gap: var(--space-4);
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--border-subtle);
-    font-size: 0.875rem;
-    align-items: start;
-  }
-  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .info-row:first-child { padding-top: 0; }
-
-  .info-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-tertiary);
-    font-weight: 600;
-    padding-top: 2px;
-  }
-  .info-value {
-    color: var(--text-primary);
-    word-break: break-all;
-    line-height: 1.5;
-  }
-  .info-value.mono {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-  }
-
-  /* QR */
-  .qr-section {
-    display: flex;
-    gap: var(--space-8);
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-  .qr-image-wrap {
-    background: white;
-    padding: var(--space-4);
-    border-radius: var(--radius-md);
+  /* Sidebar */
+  .sidebar-aside {
+    width: 250px;
+    min-width: 250px;
     flex-shrink: 0;
-  }
-  .qr-image-wrap canvas,
-  .qr-image-wrap img {
-    display: block;
-  }
-  .qr-info {
-    flex: 1;
-    min-width: 240px;
-  }
-  .qr-caption {
-    font-size: 0.75rem;
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-4);
-    font-family: var(--font-mono);
-    word-break: break-all;
-    line-height: 1.6;
-  }
-  .qr-actions {
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
+    background: #13132b;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    transition: width 0.22s ease, min-width 0.22s ease, opacity 0.2s ease;
+    z-index: 40;
   }
 
-  /* Danger */
-  .danger-zone {
-    padding: var(--space-5);
-    background: rgba(239, 68, 68, 0.04);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-radius: var(--radius-md);
-    margin-bottom: var(--space-6);
+  .sidebar-inner {
+    width: 250px;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
-  .danger-zone h3 {
-    font-size: 0.9375rem;
-    color: var(--negative);
-    margin-bottom: var(--space-2);
+
+  .shell.is-collapsed .sidebar-aside {
+    width: 0;
+    min-width: 0;
+    opacity: 0;
+    pointer-events: none;
   }
-  .danger-zone p {
-    font-size: 0.8125rem;
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-4);
-    line-height: 1.6;
-  }
-  .btn-danger {
+
+  /* Tombol panah buka-tutup biru kontras menempel di tepi sidebar */
+  .btn-sidebar-edge {
+    position: fixed;
+    left: 235px;
+    top: 20px;
+    width: 30px;
+    height: 30px;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: 0.625rem 1.125rem;
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--negative);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    border-radius: var(--radius-md);
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
+    justify-content: center;
+    padding: 0;
+    background: #13132b;
+    color: #ffffff;
+    border: 2px solid #4f8bff;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
     cursor: pointer;
-    transition: all 0.15s ease;
+    box-shadow: 0 4px 12px rgba(19, 19, 43, 0.28);
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
+    z-index: 90;
   }
-  .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.15);
-    border-color: rgba(239, 68, 68, 0.5);
+
+  .btn-sidebar-edge:hover {
+    background: #2563eb;
+    border-color: #93c5fd;
+    transform: scale(1.06);
   }
-  .btn-danger:disabled {
-    opacity: 0.5;
+
+  .shell.is-collapsed .btn-sidebar-edge {
+    left: 14px !important;
+    top: 18px;
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .shell.is-collapsed .btn-sidebar-edge:hover {
+    background: #1d4ed8;
+  }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 35;
+  }
+
+  .sidebar-backdrop.open { display: block; }
+
+  .main {
+    flex: 1 1 0%;
+    padding: 28px 32px 48px 40px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+    transition: padding-left 0.22s ease;
+  }
+
+  .shell.is-collapsed .main {
+    padding-left: 60px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4f46e5;
+    margin-bottom: 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  .top-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #64748b;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+    color: #0f172a;
+    word-break: break-word;
+  }
+
+  .hero-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-secondary-top {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-secondary-top:hover { background: #f8fafc; border-color: #94a3b8; }
+
+  .btn-primary-top {
+    display: inline-flex;
+    align-items: center;
+    background: #2563eb;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary-top:hover { background: #1d4ed8; }
+
+  /* Status Banner */
+  .status-banner {
+    border-radius: 18px;
+    padding: 36px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 2px solid #22c55e;
+    box-shadow: 0 6px 24px rgba(34, 197, 94, 0.08);
+  }
+
+  .status-banner.is-revoked {
+    border-color: #ef4444;
+    box-shadow: 0 6px 24px rgba(239, 68, 68, 0.08);
+  }
+
+  .status-icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dcfce7;
+    color: #16a34a;
+  }
+
+  .status-banner.is-revoked .status-icon-wrap {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .status-code-text {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: #16a34a;
+    line-height: 1.15;
+  }
+
+  .status-banner.is-revoked .status-code-text {
+    color: #dc2626;
+  }
+
+  .status-desc-text {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  /* Admin Actions Card */
+  .admin-action-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #ef4444;
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .admin-action-card.is-already-revoked {
+    border-left-color: #94a3b8;
+    background: #f8fafc;
+  }
+
+  .admin-action-copy {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .admin-action-copy strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+
+  .admin-action-desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.55;
+  }
+
+  .admin-action-feedback {
+    margin: 8px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d4ed8;
+  }
+
+  .admin-action-feedback.is-error {
+    color: #b91c1c;
+  }
+
+  .admin-action-feedback.is-success {
+    color: #15803d;
+  }
+
+  .btn-danger-revoke {
+    background: #dc2626;
+    color: #ffffff;
+    border: 1px solid #b91c1c;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+
+  .btn-danger-revoke:hover:not(:disabled) {
+    background: #b91c1c;
+  }
+
+  .btn-danger-revoke:disabled {
+    opacity: 0.55;
     cursor: not-allowed;
   }
 
-  .result-box {
-    padding: var(--space-5);
-    border-radius: var(--radius-md);
-    margin-top: var(--space-4);
-  }
-  .result-box.success {
-    background: rgba(16, 185, 129, 0.06);
-    border: 1px solid rgba(16, 185, 129, 0.25);
-  }
-  .result-box.error {
-    background: rgba(239, 68, 68, 0.06);
-    border: 1px solid rgba(239, 68, 68, 0.25);
-  }
-  .result-box h3 {
-    font-size: 0.9375rem;
-    margin-bottom: var(--space-2);
-  }
-  .result-box.success h3 { color: var(--positive); }
-  .result-box.error h3 { color: var(--negative); }
-  .result-box p {
-    font-size: 0.8125rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
+  /* Sections & Cards */
+  .section-block {
+    margin-bottom: 24px;
   }
 
-  @media (max-width: 640px) {
-    .page-head h1 { font-size: 1.25rem; }
+  .section-heading {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin: 0 0 12px;
+  }
+
+  .info-card,
+  .qr-card,
+  .panel-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .info-row {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .info-row:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .info-val {
+    font-size: 15px;
+    color: #0f172a;
+    word-break: break-word;
+  }
+
+  .info-val.strong {
+    font-weight: 600;
+  }
+
+  .mono-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13.5px;
+    color: #0f172a;
+    word-break: break-all;
+  }
+
+  .info-val-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .btn-mini {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-mini:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+
+  .text-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2563eb;
+    white-space: nowrap;
+  }
+  .text-link:hover { text-decoration: underline; }
+
+  .badge-pill {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    width: fit-content;
+  }
+
+  .badge-pill.is-valid {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .badge-pill.is-revoked {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .trust-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .trust-main {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  /* QR Card */
+  .qr-card {
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .qr-box {
+    width: 196px;
+    height: 196px;
+    padding: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .qr-side {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+
+  .qr-desc {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #1e293b;
+    font-weight: 500;
+  }
+
+  .qr-code-sub {
+    margin: 0 0 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+
+  .qr-url-sub {
+    margin: 0 0 16px;
+    font-size: 12.5px;
+    color: #64748b;
+    word-break: break-all;
+  }
+
+  .qr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-action {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-action:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+  .btn-action:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .center-box,
+  .error-box {
+    padding: 36px 24px;
+    text-align: center;
+  }
+
+  .muted { color: #64748b; font-size: 14px; }
+
+  .loader-ring {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #2563eb;
+    border-radius: 999px;
+    margin: 0 auto 12px;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .main,
+    .shell.is-collapsed .main {
+      padding: 18px 14px 36px 54px;
+    }
+
+    .sidebar-aside {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 250px;
+      min-width: 250px;
+      height: 100vh;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+    }
+
+    .shell.is-collapsed .sidebar-aside {
+      width: 250px;
+      min-width: 250px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-aside.mobile-open { transform: translateX(0); }
+
+    .btn-sidebar-edge,
+    .shell.is-collapsed .btn-sidebar-edge {
+      left: 14px !important;
+      top: 16px;
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
     .info-row {
       grid-template-columns: 1fr;
-      gap: var(--space-1);
+      gap: 6px;
+      padding: 14px 18px;
     }
-    .qr-section {
-      flex-direction: column;
-      align-items: center;
-    }
+
+    h1 { font-size: 24px; }
   }
 </style>
 
 <script>
-  import { BLOCKCHAIN_CONFIG, getProvider, CERTIFICATE_ABI } from '../../../lib/blockchain';
-  import { ethers } from 'ethers';
+  import { BLOCKCHAIN_CONFIG, getProvider, CERTIFICATE_ABI, getCertificateTxHash } from '../../../lib/blockchain';
+  import { generateCertificatePDF } from '../../../lib/certificate-pdf';
   import QRCode from 'qrcode';
+  import { ethers } from 'ethers';
 
-  // Auth guard
-  const wallet = localStorage.getItem('admin_wallet');
-  if (!wallet) {
-    window.location.href = '/admin/login';
+  // ============================================
+  // COLLAPSIBLE SIDEBAR (PERSISTED IN LOCALSTORAGE)
+  // ============================================
+  const adminShell = document.getElementById('admin-shell');
+  const sidebarAside = document.getElementById('sidebar-aside');
+  const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement | null;
+  const sidebarArrowIcon = document.getElementById('sidebar-arrow-icon');
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+  const SIDEBAR_PREF_KEY = 'akim_admin_sidebar_collapsed';
+  let isDesktopCollapsed = localStorage.getItem(SIDEBAR_PREF_KEY) === 'true';
+  let isMobileOpen = false;
+
+  function isMobileViewport(): boolean {
+    return window.innerWidth <= 900;
   }
 
-  // Ambil certificate ID dari query string
-  const params = new URLSearchParams(window.location.search);
-  const certificateId = params.get('id') || '';
-
-  const titleEl = document.getElementById('cert-title');
-  const badgeEl = document.getElementById('cert-status-badge');
-  const contentEl = document.getElementById('detail-content');
-
-  // ============================================
-  // LOAD CERTIFICATE
-  // ============================================
-  async function loadDetail() {
-    if (!contentEl) return;
-
-    if (!certificateId) {
-      contentEl.innerHTML = renderError('Certificate ID tidak valid.');
+  function updateTogglePosition() {
+    if (!sidebarToggleBtn) return;
+    if (isMobileViewport() || isDesktopCollapsed || !sidebarAside) {
+      sidebarToggleBtn.style.left = '14px';
       return;
     }
+    const rect = sidebarAside.getBoundingClientRect();
+    sidebarToggleBtn.style.left = `${Math.max(14, Math.round(rect.right - 15))}px`;
+  }
 
-    if (titleEl) titleEl.textContent = certificateId;
+  function syncSidebar() {
+    const mobile = isMobileViewport();
+    adminShell?.classList.toggle('is-collapsed', !mobile && isDesktopCollapsed);
+    sidebarAside?.classList.toggle('mobile-open', mobile && isMobileOpen);
+    sidebarBackdrop?.classList.toggle('open', mobile && isMobileOpen);
 
+    const expanded = mobile ? isMobileOpen : !isDesktopCollapsed;
+    sidebarToggleBtn?.setAttribute('aria-expanded', String(expanded));
+    if (sidebarArrowIcon) sidebarArrowIcon.textContent = expanded ? '‹' : '›';
+
+    updateTogglePosition();
+    window.setTimeout(updateTogglePosition, 240);
+  }
+
+  sidebarToggleBtn?.addEventListener('click', () => {
+    if (isMobileViewport()) isMobileOpen = !isMobileOpen;
+    else {
+      isDesktopCollapsed = !isDesktopCollapsed;
+      localStorage.setItem(SIDEBAR_PREF_KEY, String(isDesktopCollapsed));
+    }
+    syncSidebar();
+  });
+
+  sidebarBackdrop?.addEventListener('click', () => {
+    isMobileOpen = false;
+    syncSidebar();
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isMobileViewport()) isMobileOpen = false;
+    syncSidebar();
+  });
+
+  syncSidebar();
+
+  // ============================================
+  // CERTIFICATE DETAIL, REVOKE & VERIFICATION LOGIC
+  // ============================================
+  const wallet = localStorage.getItem('admin_wallet');
+  if (!wallet) window.location.href = '/admin/login';
+
+  function formatDateId(unixSec: number) {
+    if (!unixSec) return '—';
+    const d = new Date(unixSec * 1000);
+    const months = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} pukul ${hh}.${mm}`;
+  }
+
+  const PUBLIC_SEPOLIA_RPCS = [
+    'https://ethereum-sepolia-rpc.publicnode.com',
+    'https://rpc.sepolia.org',
+  ];
+
+  async function getReadProvider() {
     try {
-      const provider = getProvider();
-      const contract = new ethers.Contract(
-        BLOCKCHAIN_CONFIG.contractAddress,
-        CERTIFICATE_ABI,
-        provider
-      );
-
-      const result = await contract.verifyCertificate(certificateId);
-
-      if (!result || !result.exists) {
-        contentEl.innerHTML = renderError(
-          `Certificate dengan ID "${certificateId}" tidak ditemukan di blockchain.`
-        );
-        return;
+      const p = getProvider();
+      await p.getBlockNumber();
+      return p;
+    } catch {
+      for (const url of PUBLIC_SEPOLIA_RPCS) {
+        try {
+          const fallback = new ethers.JsonRpcProvider(url);
+          await fallback.getBlockNumber();
+          return fallback;
+        } catch {}
       }
-
-      const data = {
-        certificateId: result.certificateId,
-        recipientName: result.recipientName,
-        certificateType: result.certificateType,
-        issuer: result.issuer,
-        issuedAt: Number(result.issuedAt),
-        certificateHash: result.certificateHash,
-        revoked: result.revoked,
-        exists: result.exists,
-      };
-
-      if (badgeEl) {
-        const statusClass = data.revoked ? 'revoked' : 'valid';
-        const statusText = data.revoked ? 'Revoked' : 'Valid';
-        badgeEl.innerHTML = `<span class="status-badge ${statusClass}">${statusText}</span>`;
-      }
-
-      contentEl.innerHTML = renderDetail(data);
-
-      const verifyUrl = `https://certificate.akim.web.id/certificate/verify?id=${data.certificateId}`;
-      await generateQR(verifyUrl);
-
-      bindRevoke(data);
-
-    } catch (err: any) {
-      contentEl.innerHTML = renderError(
-        `Gagal baca blockchain: ${err.message || 'Unknown error.'}`
-      );
+      return new ethers.JsonRpcProvider(PUBLIC_SEPOLIA_RPCS[0]);
     }
   }
 
-  // ============================================
-  // RENDER DETAIL
-  // ============================================
-  function renderDetail(data: any) {
-    const issuedDate = new Date(data.issuedAt * 1000).toLocaleString('id-ID', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  const DEPLOY_BLOCK = BLOCKCHAIN_CONFIG.deploymentBlock || 11728000;
 
-    const verifyUrl = `https://certificate.akim.web.id/certificate/verify?id=${data.certificateId}`;
+  async function findIssueEventInfo(contract: ethers.Contract, certId: string) {
+    const info = {
+      foundInEvent: false,
+      txHash: '',
+      recipient: '',
+      certType: '',
+      issuedAt: 0,
+      certHash: '',
+    };
 
-    return `
-      <section class="section">
-        <div class="section-title">Certificate Information</div>
-        <div class="info-row">
-          <span class="info-label">Certificate ID</span>
-          <span class="info-value mono">${escape(data.certificateId)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Recipient</span>
-          <span class="info-value">${escape(data.recipientName)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Certificate Type</span>
-          <span class="info-value">${escape(data.certificateType)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Issuer</span>
-          <span class="info-value">${escape(data.issuer)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Issued At</span>
-          <span class="info-value">${issuedDate}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Status</span>
-          <span class="info-value">${data.revoked ? 'Revoked' : 'Valid'}</span>
-        </div>
-      </section>
+    try {
+      const provider = contract.runner?.provider as ethers.Provider;
+      const latest = await provider.getBlockNumber();
+      const CHUNK = 9999;
+      const filter = contract.filters.CertificateIssued();
+      const iface = new ethers.Interface(CERTIFICATE_ABI);
 
-      <section class="section">
-        <div class="section-title">Blockchain Record</div>
-        <div class="info-row">
-          <span class="info-label">Network</span>
-          <span class="info-value mono">${escape(BLOCKCHAIN_CONFIG.network)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Contract Address</span>
-          <span class="info-value mono">${escape(BLOCKCHAIN_CONFIG.contractAddress)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Certificate Hash</span>
-          <span class="info-value mono">${escape(data.certificateHash)}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Verification URL</span>
-          <span class="info-value mono">${escape(verifyUrl)}</span>
-        </div>
-      </section>
+      for (let from = DEPLOY_BLOCK; from <= latest; from += CHUNK) {
+        const to = Math.min(from + CHUNK - 1, latest);
+        const evs = await contract.queryFilter(filter, from, to);
+        for (const ev of evs) {
+          const args = (ev as any).args || [];
+          let decodedId = String(args[0] ?? '');
+          const decodedArgs: any[] = Array.from(args);
 
-      <section class="section">
-        <div class="section-title">QR Code</div>
-        <div class="qr-section">
-          <div class="qr-image-wrap">
-            <canvas id="qr-canvas"></canvas>
-          </div>
-          <div class="qr-info">
-            <div class="qr-caption">${escape(verifyUrl)}</div>
-            <div class="qr-actions">
-              <a href="${verifyUrl}" target="_blank" rel="noopener" class="btn">Open Verification Page</a>
-              <button class="btn-secondary" id="download-qr-btn">Download QR</button>
-            </div>
-          </div>
-        </div>
-      </section>
+          try {
+            const tx = await provider.getTransaction(ev.transactionHash);
+            if (tx?.data) {
+              const parsed = iface.parseTransaction({ data: tx.data });
+              if (parsed?.args?.[0] !== undefined) {
+                decodedId = String(parsed.args[0]);
+              }
+            }
+          } catch {}
 
-      ${
-        !data.revoked
-          ? `
-        <div class="danger-zone">
-          <h3>⚠ Danger Zone</h3>
-          <p>
-            Revoke certificate akan mengubah statusnya menjadi <strong>REVOKED</strong> di blockchain.
-            Tindakan ini <strong>permanen</strong> dan tidak bisa dibatalkan.
-          </p>
-          <button class="btn-danger" id="revoke-btn">Revoke Certificate</button>
-        </div>
-      `
-          : `
-        <div class="danger-zone" style="background: rgba(245,158,11,0.04); border-color: rgba(245,158,11,0.2);">
-          <h3 style="color: var(--warning);">Certificate Revoked</h3>
-          <p>Certificate ini sudah dicabut. Status permanen di blockchain.</p>
-        </div>
-      `
+          if (decodedId === certId) {
+            info.foundInEvent = true;
+            info.txHash = ev.transactionHash;
+            info.recipient = String(decodedArgs[1] ?? '');
+            info.certType = String(decodedArgs[2] ?? '');
+            info.issuedAt = Number(decodedArgs[3] ?? 0);
+            info.certHash = String(decodedArgs[4] ?? '');
+            return info;
+          }
+        }
       }
-    `;
+    } catch {}
+
+    return info;
   }
 
-  // ============================================
-  // GENERATE QR
-  // ============================================
-  async function generateQR(text: string) {
-    const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
+  async function renderQr(verifyUrl: string, certId: string) {
+    const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement | null;
     if (!canvas) return;
 
     try {
-      await QRCode.toCanvas(canvas, text, {
-        width: 200,
+      await QRCode.toCanvas(canvas, verifyUrl, {
+        width: 180,
         margin: 2,
         color: { dark: '#000000', light: '#ffffff' },
       });
@@ -478,94 +965,397 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       console.warn('QR generation failed:', e);
     }
 
-    const downloadBtn = document.getElementById('download-qr-btn');
-    if (downloadBtn) {
-      downloadBtn.addEventListener('click', () => {
-        const url = canvas.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${certificateId}-qr.png`;
-        a.click();
+    const downloadQrBtn = document.getElementById('btn-download-qr');
+    if (downloadQrBtn) {
+      downloadQrBtn.onclick = () => {
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `qr-${certId}.png`;
+        link.click();
+      };
+    }
+  }
+
+  function bindCopyButtons() {
+    document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+      const elBtn = btn as HTMLButtonElement;
+      elBtn.onclick = async () => {
+        const targetId = elBtn.getAttribute('data-copy-target');
+        const el = targetId ? document.getElementById(targetId) : null;
+        const text = el?.textContent?.trim() || '';
+        if (!text || text === '—') return;
+        await navigator.clipboard.writeText(text);
+        const orig = elBtn.textContent;
+        elBtn.textContent = 'Copied';
+        setTimeout(() => { elBtn.textContent = orig; }, 1400);
+      };
+    });
+  }
+
+  function bindDownloadPDF(
+    cert: {
+      certificateId: string;
+      recipientName: string;
+      certificateType: string;
+      issuer: string;
+      issuedAt: number;
+      certificateHash: string;
+      revoked: boolean;
+    },
+    fallbackTxHash: string,
+    verifyUrl: string
+  ) {
+    const btn = document.getElementById('btn-download-pdf') as HTMLButtonElement | null;
+    if (!btn) return;
+
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const originalText = btn.textContent;
+      btn.textContent = 'Generating PDF...';
+
+      try {
+        let txHash: string | null = fallbackTxHash || null;
+        try {
+          const fetchedTx = await getCertificateTxHash(cert.certificateId);
+          if (fetchedTx) txHash = fetchedTx;
+        } catch {}
+
+        await generateCertificatePDF(
+          {
+            certificateId: cert.certificateId,
+            recipientName: cert.recipientName,
+            certificateType: cert.certificateType,
+            issuer: cert.issuer,
+            issuedAt: cert.issuedAt,
+            certificateHash: cert.certificateHash,
+            revoked: cert.revoked,
+          },
+          {
+            txHash,
+            verifyUrl,
+          }
+        );
+      } catch (err) {
+        console.error('PDF generation failed:', err);
+        alert('Gagal generate PDF. Coba lagi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    };
+  }
+
+  async function ensureSepoliaNetwork(eth: any) {
+    const targetChainId = Number(BLOCKCHAIN_CONFIG.chainId || 11155111);
+    const hexChainId = '0x' + targetChainId.toString(16);
+    const currentChainHex = await eth.request({ method: 'eth_chainId' });
+    if (parseInt(currentChainHex, 16) !== targetChainId) {
+      await eth.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: hexChainId }],
       });
     }
   }
 
-  // ============================================
-  // REVOKE
-  // ============================================
-  function bindRevoke(data: any) {
-    const btn = document.getElementById('revoke-btn') as HTMLButtonElement;
-    if (!btn) return;
+  function bindRevokeAction(certId: string, recipient: string, isRevoked: boolean) {
+    const cardEl = document.getElementById('admin-action-card');
+    const titleEl = document.getElementById('admin-action-title');
+    const descEl = document.getElementById('admin-action-desc');
+    const feedbackEl = document.getElementById('admin-action-feedback');
+    const revokeBtn = document.getElementById('btn-revoke-cert') as HTMLButtonElement | null;
 
-    btn.addEventListener('click', async () => {
-      if (!confirm(`Yakin mau revoke certificate "${data.certificateId}"?\n\nTindakan ini permanen.`)) {
+    if (!cardEl || !titleEl || !descEl || !revokeBtn) return;
+
+    if (isRevoked) {
+      cardEl.classList.add('is-already-revoked');
+      titleEl.textContent = 'Certificate Already Revoked';
+      descEl.textContent = `Sertifikat ${certId} sudah berstatus REVOKED di blockchain dan tidak dapat dicabut ulang.`;
+      revokeBtn.style.display = 'none';
+      return;
+    }
+
+    cardEl.classList.remove('is-already-revoked');
+    titleEl.textContent = 'Revoke Certificate on Blockchain';
+    descEl.innerHTML =
+      'Mencabut sertifikat akan mengubah statusnya menjadi <strong>REVOKED</strong> secara permanen di smart contract Sepolia dan memerlukan konfirmasi wallet admin.';
+    revokeBtn.style.display = 'inline-flex';
+    revokeBtn.disabled = false;
+    revokeBtn.textContent = 'Revoke Certificate';
+
+    revokeBtn.onclick = async () => {
+      const confirmed = window.confirm(
+        `Yakin ingin mencabut sertifikat ${certId} milik ${recipient}?\nTindakan ini permanen di blockchain Sepolia.`
+      );
+      if (!confirmed) return;
+
+      const eth = (window as any).ethereum;
+      if (!eth) {
+        if (feedbackEl) {
+          feedbackEl.style.display = 'block';
+          feedbackEl.className = 'admin-action-feedback is-error';
+          feedbackEl.textContent = 'Wallet (MetaMask) tidak terdeteksi di browser.';
+        }
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = 'Waiting for MetaMask...';
+      revokeBtn.disabled = true;
+      revokeBtn.textContent = 'Revoking...';
+      if (feedbackEl) {
+        feedbackEl.style.display = 'block';
+        feedbackEl.className = 'admin-action-feedback';
+        feedbackEl.textContent = 'Menyiapkan transaksi revoke di jaringan Sepolia...';
+      }
 
       try {
-        const provider = new ethers.BrowserProvider((window as any).ethereum);
-        const signer = await provider.getSigner();
-        const contract = new ethers.Contract(
+        await eth.request({ method: 'eth_requestAccounts' });
+        await ensureSepoliaNetwork(eth);
+
+        const browserProvider = new ethers.BrowserProvider(eth);
+        const signer = await browserProvider.getSigner();
+        const writeContract = new ethers.Contract(
           BLOCKCHAIN_CONFIG.contractAddress,
           CERTIFICATE_ABI,
           signer
         );
 
-        const tx = await contract.revokeCertificate(data.certificateId);
-        const receipt = await tx.wait();
+        const tx = await writeContract.revokeCertificate(certId);
+        if (feedbackEl) {
+          feedbackEl.textContent = `Transaksi dikirim (${tx.hash.slice(0, 12)}...). Menunggu konfirmasi blok...`;
+        }
 
-        const resultSlot = document.createElement('div');
-        resultSlot.className = 'result-box success';
-        resultSlot.innerHTML = `
-          <h3>✓ Certificate Revoked</h3>
-          <p>
-            Certificate <strong>${escape(data.certificateId)}</strong> berhasil dicabut.
-            Tx Hash: <code>${receipt.hash}</code>
-          </p>
-        `;
-        btn.parentElement?.appendChild(resultSlot);
+        await tx.wait();
 
-        setTimeout(() => location.reload(), 2000);
+        if (feedbackEl) {
+          feedbackEl.className = 'admin-action-feedback is-success';
+          feedbackEl.textContent = `Sertifikat ${certId} berhasil dicabut. Memperbarui data...`;
+        }
+
+        await initDetail();
       } catch (err: any) {
-        btn.disabled = false;
-        btn.textContent = 'Revoke Certificate';
-
-        const resultSlot = document.createElement('div');
-        resultSlot.className = 'result-box error';
-        resultSlot.innerHTML = `
-          <h3>✗ Gagal Revoke</h3>
-          <p>${escape(err.message || 'Transaction failed.')}</p>
-        `;
-        btn.parentElement?.appendChild(resultSlot);
+        console.error('Revoke failed:', err);
+        revokeBtn.disabled = false;
+        revokeBtn.textContent = 'Revoke Certificate';
+        if (feedbackEl) {
+          feedbackEl.style.display = 'block';
+          feedbackEl.className = 'admin-action-feedback is-error';
+          feedbackEl.textContent =
+            err?.shortMessage || err?.reason || err?.message || 'Gagal mencabut sertifikat.';
+        }
       }
-    });
+    };
   }
 
-  // ============================================
-  // HELPERS
-  // ============================================
-  function renderError(message: string) {
-    return `
-      <div class="error-box">
-        <h3>⚠ Error</h3>
-        <p>${escape(message)}</p>
-        <a href="/admin/certificates" class="btn-secondary">← Back to List</a>
-      </div>
-    `;
+  async function initDetail() {
+    const params = new URLSearchParams(window.location.search);
+    const certId = (params.get('id') || '').trim();
+
+    const loadingEl = document.getElementById('state-loading');
+    const errorEl = document.getElementById('state-error');
+    const errorMsgEl = document.getElementById('error-message');
+    const contentEl = document.getElementById('detail-content');
+
+    if (!certId) {
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (errorEl) errorEl.style.display = 'block';
+      if (errorMsgEl) errorMsgEl.textContent = 'Parameter Certificate ID (?id=...) tidak ditemukan di URL.';
+      return;
+    }
+
+    const heroIdEl = document.getElementById('hero-cert-id');
+    if (heroIdEl) heroIdEl.textContent = certId;
+
+    const verifyUrl = `https://certificate.akim.web.id/certificate/verify?id=${encodeURIComponent(certId)}`;
+    const verifyBtn = document.getElementById('btn-verify-page') as HTMLAnchorElement | null;
+    if (verifyBtn) verifyBtn.href = verifyUrl;
+
+    try {
+      const provider = await getReadProvider();
+      const contract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, provider);
+
+      const evInfo = await findIssueEventInfo(contract, certId);
+
+      let exists = false;
+      let revoked = false;
+      let verifyRecipient = '';
+      let verifyType = '';
+      let verifyIssuedAt = 0;
+      let verifyHash = '';
+
+      try {
+        const c = await contract.verifyCertificate(certId);
+        verifyRecipient = String(c.recipientName ?? c[1] ?? '');
+        verifyType = String(c.certificateType ?? c[2] ?? '');
+        verifyIssuedAt = Number(c.issuedAt ?? c[4] ?? 0);
+        verifyHash = String(c.certificateHash ?? c[5] ?? '');
+        revoked = Boolean(c.revoked ?? c[6] ?? false);
+        exists = Boolean(c.exists ?? c[7] ?? false);
+      } catch {}
+
+      if (!evInfo.foundInEvent && !exists && !revoked && !verifyRecipient) {
+        throw new Error(`Certificate dengan ID "${certId}" tidak terdaftar di smart contract.`);
+      }
+
+      const recipient = evInfo.recipient || verifyRecipient || '—';
+      const certType = evInfo.certType || verifyType || 'Certificate';
+      const issuedAt = evInfo.issuedAt || verifyIssuedAt || 0;
+      const computedHash =
+        evInfo.certHash && evInfo.certHash.startsWith('0x')
+          ? evInfo.certHash
+          : verifyHash && verifyHash.startsWith('0x')
+          ? verifyHash
+          : ethers.keccak256(ethers.toUtf8Bytes(`${certId}|${recipient}|${certType}|${issuedAt}`));
+
+      // Update Hero Status Pill
+      const heroStatusRow = document.getElementById('hero-status-row');
+      if (heroStatusRow) {
+        heroStatusRow.innerHTML = revoked
+          ? '<span class="badge-pill is-revoked">REVOKED</span>'
+          : '<span class="badge-pill is-valid">VALID</span>';
+      }
+
+      // Update Big Status Banner
+      const banner = document.getElementById('status-banner');
+      const iconWrap = document.getElementById('status-icon-wrap');
+      const statusCode = document.getElementById('status-code-text');
+      const statusDesc = document.getElementById('status-desc-text');
+
+      if (revoked) {
+        banner?.classList.remove('is-valid');
+        banner?.classList.add('is-revoked');
+        if (iconWrap) {
+          iconWrap.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>`;
+        }
+        if (statusCode) statusCode.textContent = 'REVOKED';
+        if (statusDesc) statusDesc.textContent = 'Sertifikat ini telah dicabut dan tidak lagi berlaku.';
+      } else {
+        banner?.classList.remove('is-revoked');
+        banner?.classList.add('is-valid');
+        if (iconWrap) {
+          iconWrap.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>`;
+        }
+        if (statusCode) statusCode.textContent = 'VALID';
+        if (statusDesc) statusDesc.textContent = 'Sertifikat ini asli dan terverifikasi di blockchain.';
+      }
+
+      // Bind Admin Revoke Action
+      bindRevokeAction(certId, recipient, revoked);
+
+      // Populate Certificate Information
+      const setText = (id: string, val: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText('info-cert-id', certId);
+      setText('info-recipient', recipient);
+      setText('info-type', certType);
+      setText('info-issuer', 'Akim');
+      setText('info-issued', formatDateId(issuedAt));
+
+      const statusBadge = document.getElementById('info-status-badge');
+      if (statusBadge) {
+        statusBadge.textContent = revoked ? 'REVOKED' : 'VALID';
+        statusBadge.className = `badge-pill ${revoked ? 'is-revoked' : 'is-valid'}`;
+      }
+
+      // Populate Blockchain Info
+      setText('chain-network-label', 'Ethereum Sepolia Testnet');
+      setText('chain-cert-hash', computedHash);
+      setText('chain-contract-addr', BLOCKCHAIN_CONFIG.contractAddress);
+      setText('chain-tx-hash', evInfo.txHash || '—');
+
+      const txLink = document.getElementById('link-view-tx') as HTMLAnchorElement | null;
+      if (txLink) {
+        if (evInfo.txHash) {
+          txLink.href = `https://sepolia.etherscan.io/tx/${evInfo.txHash}`;
+          txLink.style.display = 'inline';
+        } else {
+          txLink.style.display = 'none';
+        }
+      }
+
+      const contractLink = document.getElementById('link-view-contract') as HTMLAnchorElement | null;
+      if (contractLink) {
+        contractLink.href = `https://sepolia.etherscan.io/address/${BLOCKCHAIN_CONFIG.contractAddress}`;
+      }
+
+      const trustText = document.getElementById('trust-status-text');
+      if (trustText) {
+        trustText.textContent = revoked ? '✕ Revoked on blockchain' : '✓ Verified on blockchain';
+      }
+
+      // Populate QR Section
+      setText('qr-cert-id-label', certId);
+      setText('qr-verify-url-label', verifyUrl);
+      await renderQr(verifyUrl, certId);
+
+      // Top Copy ID button
+      const topCopyBtn = document.getElementById('btn-copy-id') as HTMLButtonElement | null;
+      if (topCopyBtn) {
+        topCopyBtn.onclick = async () => {
+          await navigator.clipboard.writeText(certId);
+          const orig = topCopyBtn.textContent;
+          topCopyBtn.textContent = 'Copied!';
+          setTimeout(() => { topCopyBtn.textContent = orig; }, 1400);
+        };
+      }
+
+      // QR Action Buttons
+      const copyUrlBtn = document.getElementById('btn-copy-verify-url') as HTMLButtonElement | null;
+      if (copyUrlBtn) {
+        copyUrlBtn.onclick = async () => {
+          await navigator.clipboard.writeText(verifyUrl);
+          const orig = copyUrlBtn.textContent;
+          copyUrlBtn.textContent = 'Link Copied!';
+          setTimeout(() => { copyUrlBtn.textContent = orig; }, 1500);
+        };
+      }
+
+      const shareBtn = document.getElementById('btn-share-cert') as HTMLButtonElement | null;
+      if (shareBtn) {
+        shareBtn.onclick = async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: `Certificate ${certId} — ${recipient}`,
+                text: `Verifikasi sertifikat ${certId} milik ${recipient}`,
+                url: verifyUrl,
+              });
+              return;
+            } catch {}
+          }
+          await navigator.clipboard.writeText(verifyUrl);
+          alert('Link verifikasi disalin ke clipboard.');
+        };
+      }
+
+      bindDownloadPDF(
+        {
+          certificateId: certId,
+          recipientName: recipient,
+          certificateType: certType,
+          issuer: 'Akim',
+          issuedAt,
+          certificateHash: computedHash,
+          revoked,
+        },
+        evInfo.txHash,
+        verifyUrl
+      );
+
+      bindCopyButtons();
+
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (contentEl) contentEl.style.display = 'block';
+    } catch (err: any) {
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (errorEl) errorEl.style.display = 'block';
+      if (errorMsgEl) {
+        errorMsgEl.textContent = err?.message || 'Gagal mengambil detail sertifikat dari jaringan Sepolia.';
+      }
+    }
   }
 
-  function escape(str: string) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  // Init
-  loadDetail();
+  initDetail();
 </script>

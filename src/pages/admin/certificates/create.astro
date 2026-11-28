@@ -1,305 +1,696 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Sidebar from '../../../components/Sidebar.astro';
 ---
 
 <BaseLayout title="Create Certificate — Akim Certificate" description="Issue certificate baru di Sepolia blockchain.">
-  <div class="create-wrap">
-    <div class="container">
+  <div class="admin-shell" id="admin-shell">
+    <!-- BACKDROP MOBILE -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <header class="page-head">
-        <div>
-          <a href="/admin" class="back-link">← Dashboard</a>
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
+      <div class="sidebar-inner">
+        <Sidebar active="create" />
+      </div>
+    </aside>
+
+    <!-- TOMBOL PANAH BUKA-TUTUP (FIXED & DIHITUNG DINAMIS DARI TEPI SIDEBAR) -->
+    <button
+      type="button"
+      class="btn-sidebar-edge"
+      id="sidebar-toggle-btn"
+      aria-label="Buka atau tutup sidebar"
+      aria-expanded="true"
+      title="Buka / Tutup Sidebar"
+    >
+      <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
+    </button>
+
+    <!-- KONTEN UTAMA DI KANAN -->
+    <main class="admin-main" id="admin-main">
+      <div class="content-container">
+        <!-- HEADER -->
+        <header class="page-head">
           <p class="page-label">Admin</p>
           <h1>Create Certificate</h1>
           <p class="page-sub">
-            Issue a new digital certificate on Sepolia Testnet.
+            Issue a new digital certificate verified on Sepolia Testnet.
           </p>
-        </div>
-      </header>
+        </header>
 
-      <section class="wallet-status" id="wallet-status">
-        <div class="status-dot status-checking"></div>
-        <div>
-          <strong>Checking wallet...</strong>
-        </div>
-      </section>
+        <!-- WALLET STATUS ALERT -->
+        <section class="wallet-status" id="wallet-status" aria-live="polite">
+          <div class="wallet-status-left">
+            <div class="status-dot status-checking"></div>
+            <div class="wallet-info">
+              <strong>Checking wallet...</strong>
+              <small>Verifying MetaMask, Sepolia network, and contract owner.</small>
+            </div>
+          </div>
+        </section>
 
-      <form class="create-form" id="create-form">
-        <div class="form-grid">
-          <label>
-            <span>Certificate ID</span>
-            <input
-              type="text"
-              id="cert-id"
-              placeholder="CERT-2026-XXXXXX"
-              autocomplete="off"
-              spellcheck="false"
-              required
-              readonly
-            />
-            <small>ID auto-generated. Klik 🔄 untuk regenerate.</small>
-            <button type="button" id="regenerate-id" class="btn-regen">🔄 Regenerate ID</button>
-          </label>
-          <label>
-            <span>Recipient Name</span>
-            <input
-              type="text"
-              id="recipient"
-              placeholder="Nama penerima"
-              required
-            />
-          </label>
-          <label>
-            <span>Certificate Type</span>
-            <input
-              type="text"
-              id="cert-type"
-              placeholder="Blockchain Fundamentals"
-              required
-            />
-          </label>
-          <label>
-            <span>Issuer</span>
-            <input
-              type="text"
-              id="issuer"
-              value="Akim"
-              required
-            />
-          </label>
-        </div>
+        <!-- FORM CARD -->
+        <form class="create-form" id="create-form" novalidate>
+          <div class="form-grid">
+            <!-- KOLOM KIRI -->
+            <div class="form-group">
+              <div class="input-wrapper">
+                <label for="cert-id">Certificate ID</label>
+                <div class="input-with-btn">
+                  <input
+                    type="text"
+                    id="cert-id"
+                    placeholder="CERT-2026-XXXXXX"
+                    autocomplete="off"
+                    spellcheck="false"
+                    required
+                    readonly
+                  />
+                  <button
+                    type="button"
+                    id="regenerate-id"
+                    class="btn-regen"
+                    title="Regenerate Certificate ID"
+                    aria-label="Regenerate Certificate ID"
+                  >
+                    ↻
+                  </button>
+                </div>
+                <small>ID auto-generated. Klik ↻ untuk membuat ID baru.</small>
+              </div>
 
-        <div class="form-actions">
-          <button type="submit" class="btn" id="submit-btn">
-            Issue Certificate →
-          </button>
-        </div>
-      </form>
+              <div class="input-wrapper">
+                <label for="cert-type">Certificate Type</label>
+                <input
+                  type="text"
+                  id="cert-type"
+                  placeholder="e.g. Blockchain Fundamentals"
+                  required
+                />
+                <small>Jenis program, pelatihan, atau pencapaian sertifikat.</small>
+              </div>
+            </div>
 
-      <div id="result-slot"></div>
+            <!-- KOLOM KANAN -->
+            <div class="form-group">
+              <div class="input-wrapper">
+                <label for="recipient">Recipient Name</label>
+                <input
+                  type="text"
+                  id="recipient"
+                  placeholder="e.g. Ilham Hakim"
+                  required
+                />
+                <small class="warning-note">
+                  Pastikan nama penerima sudah benar. Data ini tercatat permanen di blockchain.
+                </small>
+              </div>
 
-    </div>
+              <div class="input-wrapper">
+                <label for="issuer">Issuer</label>
+                <input
+                  type="text"
+                  id="issuer"
+                  value="Akim"
+                  placeholder="Nama penerbit sertifikat"
+                  required
+                />
+                <small>Bisa diubah sesuai nama penerbit atau institusi.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORM ACTIONS -->
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" id="submit-btn" disabled>
+              Issue Certificate on Sepolia →
+            </button>
+          </div>
+        </form>
+
+        <!-- RESULT SLOT -->
+        <div id="result-slot" aria-live="polite"></div>
+
+        <!-- TOAST FEEDBACK -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </main>
   </div>
 </BaseLayout>
 
 <style>
-  .create-wrap { padding: var(--space-8) 0 var(--space-16); }
-
-  .page-head {
-    margin-bottom: var(--space-8);
-    padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--border-subtle);
+  :global(body > header),
+  :global(body > footer),
+  :global(nav.public-nav),
+  :global(.site-header),
+  :global(.site-footer) {
+    display: none !important;
   }
-  .back-link {
-    display: inline-block;
-    font-size: 0.8125rem;
-    color: var(--text-tertiary);
+
+  :global(html),
+  :global(body) {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  :global(body > div),
+  :global(body > main) {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  /* =========================================
+     ADMIN SHELL & SIDEBAR
+  ========================================= */
+  .admin-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    overflow: visible;
+  }
+
+  .sidebar-aside {
+    width: 250px;
+    flex-shrink: 0;
+    background: #13132b;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    transition: width 0.22s ease, opacity 0.2s ease;
+    z-index: 40;
+  }
+
+  .sidebar-inner {
+    width: 250px;
+    height: 100%;
+  }
+
+  .admin-shell.is-collapsed .sidebar-aside {
+    width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Tombol panah fixed agar tidak pernah terpotong parent overflow */
+  .btn-sidebar-edge {
+    position: fixed;
+    left: 235px;
+    top: 20px;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: #13132b;
+    color: #ffffff;
+    border: 2px solid #4f8bff;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(19, 19, 43, 0.28);
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
+    z-index: 90;
+  }
+
+  .btn-sidebar-edge:hover {
+    background: #2563eb;
+    border-color: #93c5fd;
+    transform: scale(1.06);
+  }
+
+  .admin-shell.is-collapsed .btn-sidebar-edge {
+    left: 14px !important;
+    top: 18px;
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .admin-shell.is-collapsed .btn-sidebar-edge:hover {
+    background: #1d4ed8;
+  }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 35;
+  }
+
+  .sidebar-backdrop.open {
+    display: block;
+  }
+
+  /* =========================================
+     MAIN CONTENT
+  ========================================= */
+  .admin-main {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-6) var(--space-8) var(--space-12);
+    transition: padding-left 0.22s ease;
+  }
+
+  .admin-shell.is-collapsed .admin-main {
+    padding-left: calc(var(--space-8) + 28px);
+  }
+
+  .content-container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 900px) {
+    .admin-main {
+      padding: var(--space-5);
+    }
+
+    .admin-shell.is-collapsed .admin-main {
+      padding-left: var(--space-5);
+    }
+
+    .sidebar-aside {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 250px;
+      height: 100vh;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+    }
+
+    .admin-shell.is-collapsed .sidebar-aside {
+      width: 250px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-aside.mobile-open {
+      transform: translateX(0);
+    }
+
+    .btn-sidebar-edge,
+    .admin-shell.is-collapsed .btn-sidebar-edge {
+      left: 14px !important;
+      top: 16px;
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+  }
+
+  /* =========================================
+     HEADER
+  ========================================= */
+  .page-head {
     margin-bottom: var(--space-6);
   }
-  .back-link:hover { color: var(--accent); }
+
   .page-label {
     font-size: 0.6875rem;
     text-transform: uppercase;
     letter-spacing: 0.15em;
     color: var(--text-tertiary);
-    margin-bottom: var(--space-2);
+    margin: 0 0 var(--space-1);
     font-weight: 600;
   }
+
   .page-head h1 {
-    font-size: 1.75rem;
-    font-weight: 600;
-    margin-bottom: var(--space-1);
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 var(--space-1);
     color: var(--text-primary);
     letter-spacing: -0.02em;
   }
+
   .page-sub {
     font-size: 0.9375rem;
     color: var(--text-tertiary);
     margin: 0;
   }
 
+  /* =========================================
+     WALLET STATUS
+  ========================================= */
   .wallet-status {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-4);
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     margin-bottom: var(--space-6);
     font-size: 0.875rem;
   }
+
+  .wallet-status-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .wallet-info {
+    min-width: 0;
+  }
+
   .status-dot {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
     flex-shrink: 0;
   }
+
   .status-dot.status-checking {
     background: var(--text-tertiary);
     animation: pulse 1.5s ease-in-out infinite;
   }
-  .status-dot.status-online { background: var(--positive); }
-  .status-dot.status-offline { background: var(--negative); }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+
+  .status-dot.status-online {
+    background: var(--positive, #10b981);
   }
+
+  .status-dot.status-offline {
+    background: var(--negative, #ef4444);
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
   .wallet-status strong {
     color: var(--text-primary);
     display: block;
+    font-weight: 600;
   }
+
   .wallet-status small {
     display: block;
     font-size: 0.75rem;
     color: var(--text-tertiary);
     margin-top: 2px;
     font-family: var(--font-mono);
-    word-break: break-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
+  .btn-copy-addr {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-base);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .btn-copy-addr:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 600px) {
+    .wallet-status {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .wallet-status small {
+      white-space: normal;
+      word-break: break-all;
+    }
+  }
+
+  /* =========================================
+     FORM CARD & GRID
+  ========================================= */
   .create-form {
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    padding: var(--space-6);
+    padding: var(--space-6) var(--space-8);
     margin-bottom: var(--space-6);
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.06);
   }
 
   .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-4) var(--space-6);
+    gap: var(--space-6);
     margin-bottom: var(--space-6);
   }
 
-  .create-form label {
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .create-form {
+      padding: var(--space-5);
+    }
+  }
+
+  .form-group {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-5);
   }
-  .create-form label span {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-tertiary);
+
+  /* =========================================
+     INPUT FIELDS
+  ========================================= */
+  .input-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .input-wrapper label {
+    font-size: 0.8125rem;
     font-weight: 600;
-  }
-  .create-form label small {
-    font-size: 0.6875rem;
-    color: var(--text-quaternary);
-    margin-top: 2px;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-2);
   }
 
   .create-form input {
+    width: 100%;
     background: var(--bg-base);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
-    padding: 0.625rem 0.875rem;
+    padding: 0.75rem 1rem;
     font-family: inherit;
     font-size: 0.9375rem;
     color: var(--text-primary);
     outline: none;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
   }
+
   .create-form input:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79, 139, 255, 0.15);
   }
+
   .create-form input::placeholder {
-    color: var(--text-quaternary);
+    color: var(--text-tertiary);
+    opacity: 0.75;
   }
+
   .create-form input[readonly] {
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
+    background: var(--bg-base);
+    color: var(--text-tertiary);
     cursor: not-allowed;
   }
 
+  .input-wrapper small {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    margin-top: var(--space-2);
+    line-height: 1.45;
+  }
+
+  .input-wrapper small.warning-note {
+    color: var(--text-secondary);
+  }
+
+  .input-with-btn {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .input-with-btn input {
+    flex: 1;
+    font-family: var(--font-mono);
+  }
+
   .btn-regen {
-    margin-top: 6px;
-    font-size: 11px;
-    padding: 4px 10px;
-    background: var(--bg-elevated);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    flex-shrink: 0;
+    background: var(--bg-base);
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     cursor: pointer;
     color: var(--text-secondary);
-    font-family: inherit;
-    align-self: flex-start;
+    font-size: 1.2rem;
+    transition: all 0.2s ease;
   }
+
   .btn-regen:hover {
-    background: var(--bg-base);
     border-color: var(--accent);
     color: var(--accent);
   }
 
+  /* =========================================
+     FOOTER & SUBMIT BUTTON
+  ========================================= */
   .form-actions {
     display: flex;
-    gap: var(--space-3);
-    padding-top: var(--space-4);
+    justify-content: flex-end;
+    padding-top: var(--space-5);
     border-top: 1px solid var(--border-subtle);
   }
 
   #submit-btn {
-    min-width: 200px;
+    width: 100%;
+    background: var(--text-primary, #111111);
+    color: var(--bg-base, #ffffff);
+    padding: 0.8rem 1.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
   }
+
+  @media (min-width: 769px) {
+    #submit-btn {
+      width: auto;
+      min-width: 240px;
+    }
+  }
+
+  #submit-btn:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+
   #submit-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
 
+  /* =========================================
+     RESULT BOXES & ACTION BUTTONS
+  ========================================= */
   .result-box {
-    padding: var(--space-5);
-    border-radius: var(--radius-md);
-    margin-bottom: var(--space-4);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    margin-top: var(--space-6);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
   }
+
   .result-box.success {
-    background: rgba(16, 185, 129, 0.06);
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    border-left: 3px solid var(--positive);
+    border-left: 4px solid var(--positive, #10b981);
   }
+
   .result-box.error {
-    background: rgba(239, 68, 68, 0.06);
-    border: 1px solid rgba(239, 68, 68, 0.25);
-    border-left: 3px solid var(--negative);
+    border-left: 4px solid var(--negative, #ef4444);
   }
+
   .result-box.info {
-    background: rgba(79, 139, 255, 0.06);
-    border: 1px solid rgba(79, 139, 255, 0.25);
-    border-left: 3px solid var(--accent);
+    border-left: 4px solid var(--accent);
   }
 
   .result-box h3 {
-    font-size: 1rem;
+    font-size: 1.125rem;
     font-weight: 600;
-    margin-bottom: var(--space-3);
+    margin: 0 0 var(--space-2);
   }
-  .result-box.success h3 { color: var(--positive); }
-  .result-box.error h3 { color: var(--negative); }
-  .result-box.info h3 { color: var(--accent); }
+
+  .result-box.success h3 {
+    color: var(--positive, #10b981);
+  }
+
+  .result-box.error h3 {
+    color: var(--negative, #ef4444);
+  }
+
+  .result-box.info h3 {
+    color: var(--accent);
+  }
 
   .result-box p {
     font-size: 0.875rem;
     color: var(--text-secondary);
     line-height: 1.6;
-    margin-bottom: var(--space-3);
+    margin: 0 0 var(--space-4);
   }
 
   .result-details {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding-top: var(--space-3);
+    gap: var(--space-3);
+    padding: var(--space-4) 0;
+    margin-bottom: var(--space-5);
     border-top: 1px solid var(--border-subtle);
-    font-size: 0.8125rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.875rem;
   }
+
   .result-details > div {
     display: flex;
     justify-content: space-between;
-    gap: var(--space-3);
+    align-items: baseline;
+    gap: var(--space-4);
   }
+
+  @media (max-width: 600px) {
+    .result-details > div {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .result-details span:last-child {
+      text-align: left;
+    }
+  }
+
   .result-details span:first-child {
     color: var(--text-tertiary);
+    flex-shrink: 0;
   }
+
   .result-details span:last-child {
     font-family: var(--font-mono);
     color: var(--text-primary);
@@ -310,40 +701,215 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
   .result-actions {
     display: flex;
     gap: var(--space-3);
-    margin-top: var(--space-4);
     flex-wrap: wrap;
   }
 
-  @media (max-width: 640px) {
-    .form-grid { grid-template-columns: 1fr; }
-    .page-head h1 { font-size: 1.5rem; }
+  .btn,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1.2rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: all 0.18s ease;
+  }
+
+  .btn {
+    background: var(--text-primary, #111111);
+    color: var(--bg-base, #ffffff);
+  }
+
+  .btn:hover {
+    opacity: 0.88;
+  }
+
+  .btn-secondary {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* =========================================
+     TOAST
+  ========================================= */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 0.7rem 1.1rem;
+    background: #13132b;
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
   }
 </style>
 
 <script>
   import { BLOCKCHAIN_CONFIG, CERTIFICATE_ABI } from '../../../lib/blockchain';
   import { issueCertificate, hasMetaMask } from '../../../lib/writeContract';
+  import { shortenAddress } from '../../../lib/format';
   import { ethers } from 'ethers';
 
-  // ============================================
-  // AUTH GUARD
-  // ============================================
-  const wallet = localStorage.getItem('admin_wallet');
-  if (!wallet) {
+  const savedWallet = localStorage.getItem('admin_wallet');
+  if (!savedWallet) {
     window.location.href = '/admin/login';
   }
 
+  const adminShell = document.getElementById('admin-shell');
   const walletStatus = document.getElementById('wallet-status');
-  const form = document.getElementById('create-form') as HTMLFormElement;
-  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+  const form = document.getElementById('create-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
   const resultSlot = document.getElementById('result-slot');
+  const toastEl = document.getElementById('toast');
 
-  // ============================================
-  // AUTO-GENERATE CERTIFICATE ID
-  // ============================================
+  const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement | null;
+  const sidebarArrowIcon = document.getElementById('sidebar-arrow-icon');
+  const sidebarAside = document.getElementById('sidebar-aside');
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+  const SIDEBAR_PREF_KEY = 'akim_admin_sidebar_collapsed';
+  let isDesktopCollapsed = localStorage.getItem(SIDEBAR_PREF_KEY) === 'true';
+  let isMobileOpen = false;
+
+  function isMobileViewport(): boolean {
+    return window.innerWidth <= 900;
+  }
+
+  function updateTogglePosition() {
+    if (!sidebarToggleBtn) return;
+
+    if (isMobileViewport()) {
+      sidebarToggleBtn.style.left = '14px';
+      return;
+    }
+
+    if (isDesktopCollapsed || !sidebarAside) {
+      sidebarToggleBtn.style.left = '14px';
+      return;
+    }
+
+    const rect = sidebarAside.getBoundingClientRect();
+    const edgeX = Math.max(14, Math.round(rect.right - 15));
+    sidebarToggleBtn.style.left = `${edgeX}px`;
+  }
+
+  function syncSidebar() {
+    const mobile = isMobileViewport();
+    adminShell?.classList.toggle('is-collapsed', !mobile && isDesktopCollapsed);
+    sidebarAside?.classList.toggle('mobile-open', mobile && isMobileOpen);
+    sidebarBackdrop?.classList.toggle('open', mobile && isMobileOpen);
+
+    const expanded = mobile ? isMobileOpen : !isDesktopCollapsed;
+    sidebarToggleBtn?.setAttribute('aria-expanded', String(expanded));
+    if (sidebarArrowIcon) {
+      sidebarArrowIcon.textContent = expanded ? '‹' : '›';
+    }
+
+    updateTogglePosition();
+    window.setTimeout(updateTogglePosition, 240);
+  }
+
+  sidebarToggleBtn?.addEventListener('click', () => {
+    if (isMobileViewport()) {
+      isMobileOpen = !isMobileOpen;
+    } else {
+      isDesktopCollapsed = !isDesktopCollapsed;
+      localStorage.setItem(SIDEBAR_PREF_KEY, String(isDesktopCollapsed));
+    }
+    syncSidebar();
+  });
+
+  sidebarBackdrop?.addEventListener('click', () => {
+    isMobileOpen = false;
+    syncSidebar();
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isMobileViewport()) {
+      isMobileOpen = false;
+    }
+    syncSidebar();
+  });
+
+  syncSidebar();
+
+  let toastTimer: number | undefined;
+  function showToast(message: string) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove('show');
+    }, 2400);
+  }
+
+  async function copyText(value: string, label = 'Copied to clipboard') {
+    try {
+      await navigator.clipboard.writeText(value);
+      showToast(label);
+    } catch {
+      showToast('Gagal menyalin ke clipboard');
+    }
+  }
+
+  function renderWalletState(
+    dotClass: 'status-checking' | 'status-online' | 'status-offline',
+    title: string,
+    detail: string,
+    copyValue?: string
+  ) {
+    if (!walletStatus) return;
+
+    const shortDetail =
+      copyValue && copyValue.startsWith('0x') && copyValue.length > 12
+        ? `${shortenAddress(copyValue)} · ${detail}`
+        : detail;
+
+    walletStatus.innerHTML = `
+      <div class="wallet-status-left">
+        <div class="status-dot ${dotClass}"></div>
+        <div class="wallet-info">
+          <strong>${title}</strong>
+          <small title="${copyValue || detail}">${shortDetail}</small>
+        </div>
+      </div>
+      ${
+        copyValue
+          ? `<button type="button" class="btn-copy-addr" id="copy-wallet-btn">Copy Address</button>`
+          : ''
+      }
+    `;
+
+    if (copyValue) {
+      document.getElementById('copy-wallet-btn')?.addEventListener('click', () => {
+        copyText(copyValue, 'Wallet address copied');
+      });
+    }
+  }
+
   function generateCertificateId(): string {
     const year = new Date().getFullYear();
-    // Tanpa I, O, 0, 1 — hindari kebingungan
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let random = '';
     for (let i = 0; i < 6; i++) {
@@ -352,115 +918,114 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     return `CERT-${year}-${random}`;
   }
 
-  const certIdInput = document.getElementById('cert-id') as HTMLInputElement;
+  const certIdInput = document.getElementById('cert-id') as HTMLInputElement | null;
   if (certIdInput) {
     certIdInput.value = generateCertificateId();
   }
 
   const regenBtn = document.getElementById('regenerate-id');
-  if (regenBtn && certIdInput) {
-    regenBtn.addEventListener('click', () => {
+  regenBtn?.addEventListener('click', () => {
+    if (certIdInput) {
       certIdInput.value = generateCertificateId();
-    });
-  }
+      showToast('Certificate ID baru dibuat');
+    }
+  });
 
-  // ============================================
-  // CHECK WALLET STATUS
-  // ============================================
   async function checkWallet() {
     if (!walletStatus) return;
 
     if (!hasMetaMask()) {
-      walletStatus.innerHTML = `
-        <div class="status-dot status-offline"></div>
-        <div>
-          <strong>MetaMask not installed</strong>
-          <small>Install MetaMask to issue certificates.</small>
-        </div>
-      `;
+      renderWalletState(
+        'status-offline',
+        'MetaMask not detected',
+        'Install MetaMask to issue certificates on Sepolia.'
+      );
       if (submitBtn) submitBtn.disabled = true;
       return;
     }
 
     try {
-      const provider = new ethers.BrowserProvider((window as any).ethereum);
-      const network = await provider.getNetwork();
-      const signer = await provider.getSigner();
-      const signerAddress = await signer.getAddress();
+      const ethereum = (window as any).ethereum;
+      const accounts: string[] = await ethereum.request({ method: 'eth_accounts' });
 
-      // Cek network
-      if (Number(network.chainId) !== BLOCKCHAIN_CONFIG.chainId) {
-        walletStatus.innerHTML = `
-          <div class="status-dot status-offline"></div>
-          <div>
-            <strong>Wrong network</strong>
-            <small>Please switch MetaMask to Sepolia Testnet.</small>
-          </div>
-        `;
+      if (!accounts || accounts.length === 0) {
+        renderWalletState(
+          'status-offline',
+          'Wallet disconnected',
+          'Reconnect MetaMask on the admin login page.'
+        );
         if (submitBtn) submitBtn.disabled = true;
         return;
       }
 
-      // Cek owner
+      const provider = new ethers.BrowserProvider(ethereum);
+      const network = await provider.getNetwork();
+      const signer = await provider.getSigner();
+      const signerAddress = await signer.getAddress();
+
+      if (Number(network.chainId) !== BLOCKCHAIN_CONFIG.chainId) {
+        renderWalletState(
+          'status-offline',
+          'Wrong network',
+          `Current chain ID: ${Number(network.chainId)}. Switch to Sepolia Testnet.`,
+          signerAddress
+        );
+        if (submitBtn) submitBtn.disabled = true;
+        return;
+      }
+
       const readProvider = new ethers.JsonRpcProvider(BLOCKCHAIN_CONFIG.rpcUrl);
       const readContract = new ethers.Contract(
         BLOCKCHAIN_CONFIG.contractAddress,
         CERTIFICATE_ABI,
         readProvider
       );
-      const owner = await readContract.getOwner();
+      const owner: string = await readContract.getOwner();
       const isOwner = owner.toLowerCase() === signerAddress.toLowerCase();
 
       if (!isOwner) {
-        walletStatus.innerHTML = `
-          <div class="status-dot status-offline"></div>
-          <div>
-            <strong>Wallet not authorized</strong>
-            <small>Only the contract owner can issue certificates.</small>
-          </div>
-        `;
+        renderWalletState(
+          'status-offline',
+          'Wallet not authorized',
+          'Connected account is not the contract owner.',
+          signerAddress
+        );
         if (submitBtn) submitBtn.disabled = true;
         return;
       }
 
-      walletStatus.innerHTML = `
-        <div class="status-dot status-online"></div>
-        <div>
-          <strong>Wallet connected · Owner</strong>
-          <small>${signerAddress}</small>
-        </div>
-      `;
+      localStorage.setItem('admin_wallet', signerAddress);
+      renderWalletState(
+        'status-online',
+        'Wallet connected · Contract Owner',
+        BLOCKCHAIN_CONFIG.network,
+        signerAddress
+      );
       if (submitBtn) submitBtn.disabled = false;
-    } catch (err) {
-      walletStatus.innerHTML = `
-        <div class="status-dot status-offline"></div>
-        <div>
-          <strong>Wallet not connected</strong>
-          <small>Please connect MetaMask in the login page.</small>
-        </div>
-      `;
+    } catch {
+      renderWalletState(
+        'status-offline',
+        'Unable to verify wallet',
+        'Check MetaMask connection or Sepolia RPC availability.'
+      );
       if (submitBtn) submitBtn.disabled = true;
     }
   }
 
-  // ============================================
-  // HANDLE SUBMIT
-  // ============================================
   async function handleSubmit(e: Event) {
     e.preventDefault();
     if (!resultSlot || !submitBtn) return;
 
-    const certId = (document.getElementById('cert-id') as HTMLInputElement).value.trim();
-    const recipient = (document.getElementById('recipient') as HTMLInputElement).value.trim();
-    const certType = (document.getElementById('cert-type') as HTMLInputElement).value.trim();
-    const issuer = (document.getElementById('issuer') as HTMLInputElement).value.trim();
+    const certId = (document.getElementById('cert-id') as HTMLInputElement)?.value.trim() || '';
+    const recipient = (document.getElementById('recipient') as HTMLInputElement)?.value.trim() || '';
+    const certType = (document.getElementById('cert-type') as HTMLInputElement)?.value.trim() || '';
+    const issuer = (document.getElementById('issuer') as HTMLInputElement)?.value.trim() || '';
 
-    // Validasi
     if (!certId || !recipient || !certType || !issuer) {
       resultSlot.innerHTML = `
         <div class="result-box error">
-          <h3>⚠ Form tidak lengkap</h3>
-          <p>Isi semua field dulu.</p>
+          <h3>Form belum lengkap</h3>
+          <p>Mohon lengkapi Certificate ID, Recipient Name, Certificate Type, dan Issuer.</p>
         </div>
       `;
       return;
@@ -471,8 +1036,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 
     resultSlot.innerHTML = `
       <div class="result-box info">
-        <h3>⏳ Menunggu konfirmasi MetaMask</h3>
-        <p>Konfirmasi transaksi di MetaMask untuk melanjutkan.</p>
+        <h3>Menunggu konfirmasi transaksi</h3>
+        <p>Silakan konfirmasi transaksi di MetaMask dan tunggu proses blok di Sepolia Testnet.</p>
       </div>
     `;
 
@@ -482,50 +1047,31 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       if (!result.success) {
         resultSlot.innerHTML = `
           <div class="result-box error">
-            <h3>✗ Gagal issue certificate</h3>
-            <p>${result.error}</p>
+            <h3>Gagal menerbitkan sertifikat</h3>
+            <p>${result.error || 'Transaksi dibatalkan atau gagal diproses.'}</p>
           </div>
         `;
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Issue Certificate →';
+        submitBtn.textContent = 'Issue Certificate on Sepolia →';
         return;
       }
 
-      // Success
       resultSlot.innerHTML = `
         <div class="result-box success">
-          <h3>✓ Certificate Issued Successfully</h3>
-          <p>Sertifikat berhasil terbit dan tercatat di Sepolia blockchain.</p>
+          <h3>Certificate Issued Successfully</h3>
+          <p>Sertifikat telah diterbitkan dan tercatat permanen di Sepolia Testnet.</p>
 
           <div class="result-details">
-            <div>
-              <span>Certificate ID</span>
-              <span>${result.certificateId}</span>
-            </div>
-            <div>
-              <span>Recipient</span>
-              <span>${recipient}</span>
-            </div>
-            <div>
-              <span>Type</span>
-              <span>${certType}</span>
-            </div>
-            <div>
-              <span>Network</span>
-              <span>${BLOCKCHAIN_CONFIG.network}</span>
-            </div>
-            <div>
-              <span>Tx Hash</span>
-              <span>${result.txHash}</span>
-            </div>
-            <div>
-              <span>Block</span>
-              <span>#${result.blockNumber}</span>
-            </div>
+            <div><span>Certificate ID</span><span>${result.certificateId}</span></div>
+            <div><span>Recipient</span><span>${recipient}</span></div>
+            <div><span>Type</span><span>${certType}</span></div>
+            <div><span>Network</span><span>${BLOCKCHAIN_CONFIG.network}</span></div>
+            <div><span>Tx Hash</span><span>${result.txHash}</span></div>
+            <div><span>Block</span><span>#${result.blockNumber}</span></div>
           </div>
 
           <div class="result-actions">
-            <a href="/certificate/verify?id=${result.certificateId}" class="btn" target="_blank">
+            <a href="/certificate/verify?id=${encodeURIComponent(result.certificateId)}" class="btn" target="_blank">
               Verify Certificate →
             </a>
             <a href="https://sepolia.etherscan.io/tx/${result.txHash}" class="btn-secondary" target="_blank" rel="noopener">
@@ -538,32 +1084,39 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
         </div>
       `;
 
-      // Reset form + generate ID baru
-      form.reset();
-      (document.getElementById('issuer') as HTMLInputElement).value = 'Akim';
+      form?.reset();
+      const issuerInput = document.getElementById('issuer') as HTMLInputElement | null;
+      if (issuerInput) issuerInput.value = 'Akim';
       if (certIdInput) certIdInput.value = generateCertificateId();
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Issue Certificate →';
 
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Issue Certificate on Sepolia →';
+      showToast('Sertifikat berhasil diterbitkan');
     } catch (err: any) {
       resultSlot.innerHTML = `
         <div class="result-box error">
-          <h3>✗ Error</h3>
-          <p>${err.message || 'Unknown error.'}</p>
+          <h3>Terjadi kesalahan</h3>
+          <p>${err?.message || 'Unknown error occurred.'}</p>
         </div>
       `;
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Issue Certificate →';
+      submitBtn.textContent = 'Issue Certificate on Sepolia →';
     }
   }
 
-  // Init
   checkWallet();
-  if (form) form.addEventListener('submit', handleSubmit);
+  form?.addEventListener('submit', handleSubmit);
 
-  // Listen network/wallet change
-  if (hasMetaMask()) {
-    (window as any).ethereum.on('chainChanged', () => window.location.reload());
-    (window as any).ethereum.on('accountsChanged', () => window.location.reload());
+  const ethereumProvider = hasMetaMask() ? (window as any).ethereum : null;
+  const onChainChanged = () => window.location.reload();
+  const onAccountsChanged = () => checkWallet();
+
+  if (ethereumProvider) {
+    ethereumProvider.on('chainChanged', onChainChanged);
+    ethereumProvider.on('accountsChanged', onAccountsChanged);
+    window.addEventListener('beforeunload', () => {
+      ethereumProvider.removeListener?.('chainChanged', onChainChanged);
+      ethereumProvider.removeListener?.('accountsChanged', onAccountsChanged);
+    });
   }
 </script>

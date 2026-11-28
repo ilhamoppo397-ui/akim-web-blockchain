@@ -1,0 +1,59 @@
+---
+const certificates = [
+  { id: 'CERT-2026-ABCDE', recipient: 'WENDIRAJA ALICE', status: 'VALID' },
+  { id: 'CERT-2026-APEZ9', recipient: 'AgilRaja Hira', status: 'REVOKED' },
+  { id: 'CERT-2026-XF3N8J', recipient: 'WENDIRAJA ALICE', status: 'VALID' },
+  { id: 'CERT-2026-GG9RD3', recipient: 'WENDIRAJA ALICE', status: 'VALID' },
+];
+---
+
+<div class="bg-white rounded-2xl p-6 border border-gray-100 w-full overflow-hidden">
+  <!-- HEADER: Judul (Kiri) - View All (Kanan) -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h2 class="text-xl font-bold text-gray-900">Recent Certificates</h2>
+    <a href="/certificates" class="text-sm font-medium text-purple-600 hover:text-purple-800 no-underline hover:underline">View all &rarr;</a>
+  </div>
+
+  <!-- TABEL -->
+  <div class="overflow-x-auto">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem;">
+      <thead>
+        <tr style="border-bottom: 1px solid #e5e7eb;">
+          <th style="padding: 0.75rem 1rem; color: #6b7280; font-weight: 600; text-align: left;">Recipient</th>
+          <th style="padding: 0.75rem 1rem; color: #6b7280; font-weight: 600; text-align: left;">Certificate ID</th>
+          <th style="padding: 0.75rem 1rem; color: #6b7280; font-weight: 600; text-align: left;">Status</th>
+          <th style="padding: 0.75rem 1rem; color: #6b7280; font-weight: 600; text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {certificates.map((cert) => (
+          <tr style="border-bottom: 1px solid #f3f4f6;">
+            <!-- Kolom Recipient: TANPA truncate / max-w / text-ellipsis / slice. Full name. -->
+            <td class="whitespace-nowrap" style="padding: 1rem; white-space: nowrap; font-weight: 500; color: #111827;">
+              {cert.recipient}
+            </td>
+
+            <!-- Kolom ID -->
+            <td style="padding: 1rem; white-space: nowrap; font-family: monospace; color: #4b5563;">
+              {cert.id}
+            </td>
+
+            <!-- Kolom Status -->
+            <td style="padding: 1rem;">
+              <span style={`display: inline-block; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700; ${cert.status === 'VALID' ? 'background-color: #d1fae5; color: #047857;' : 'background-color: #fee2e2; color: #b91c1c;'}`}>
+                {cert.status}
+              </span>
+            </td>
+
+            <!-- Kolom Action -->
+            <td style="padding: 1rem; text-align: right; white-space: nowrap;">
+              <a href={`/certificates/${cert.id}`} class="text-purple-600 hover:text-purple-800 font-medium no-underline hover:underline">
+                View &rarr;
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>

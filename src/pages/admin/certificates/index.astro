@@ -1,60 +1,224 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Sidebar from '../../../components/Sidebar.astro';
 ---
 
 <BaseLayout title="All Certificates — Akim Certificate" description="Manage all digital certificates issued on Sepolia.">
-  <div class="certs-wrap">
-    <div class="container">
+  <div class="admin-shell" id="admin-shell">
+    <!-- BACKDROP MOBILE -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <header class="page-head">
-        <div>
-          <a href="/admin" class="back-link">← Dashboard</a>
-          <p class="page-label">Admin</p>
-          <h1>All Certificates</h1>
-          <p class="page-sub">
-            Manage all digital certificates issued on Sepolia Testnet.
-          </p>
-        </div>
-        <a href="/admin/certificates/create" class="btn">Create Certificate →</a>
-      </header>
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
+      <div class="sidebar-inner">
+        <Sidebar active="certificates" wallet="" />
+      </div>
+    </aside>
 
-      <section class="controls">
-        <input
-          type="text"
-          id="search-input"
-          class="search-input"
-          placeholder="Search certificate..."
-          autocomplete="off"
-        />
-        <select id="filter-select" class="filter-select">
-          <option value="all">All</option>
-          <option value="valid">Valid</option>
-          <option value="revoked">Revoked</option>
-        </select>
-        <select id="sort-select" class="filter-select">
-          <option value="newest">Newest</option>
-          <option value="oldest">Oldest</option>
-        </select>
-      </section>
+    <!-- TOMBOL PANAH BUKA-TUTUP MENEMPEL DI TEPI SIDEBAR -->
+    <button
+      type="button"
+      class="btn-sidebar-edge"
+      id="sidebar-toggle-btn"
+      aria-label="Buka atau tutup sidebar"
+      aria-expanded="true"
+      title="Buka / Tutup Sidebar"
+    >
+      <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
+    </button>
 
-      <div id="certs-container">
-        <div class="loading-state">
-          <div class="spinner"></div>
-          <p>Loading certificates from blockchain...</p>
+    <!-- KONTEN UTAMA -->
+    <main class="admin-main" id="admin-main">
+      <div class="certs-wrap">
+        <div class="container">
+
+          <!-- HEADER -->
+          <header class="page-head">
+            <div>
+              <a href="/admin" class="back-link">← Dashboard</a>
+              <p class="page-label">Admin</p>
+              <h1>All Certificates</h1>
+              <p class="page-sub">Manage all digital certificates issued on Sepolia Testnet.</p>
+            </div>
+            <a href="/admin/certificates/create" class="btn">Create Certificate →</a>
+          </header>
+
+          <!-- FILTER & SEARCH -->
+          <section class="controls">
+            <input type="text" id="search-input" class="search-input" placeholder="Search certificate..." autocomplete="off" />
+            <select id="filter-select" class="filter-select">
+              <option value="all">All Status</option>
+              <option value="valid">Valid</option>
+              <option value="revoked">Revoked</option>
+            </select>
+            <select id="sort-select" class="filter-select">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+            </select>
+          </section>
+
+          <!-- LOADING STATE -->
+          <div id="certs-container">
+            <div class="loading-state">
+              <div class="spinner"></div>
+              <p id="loading-text">Loading certificates from blockchain...</p>
+            </div>
+          </div>
+
+          <!-- FOOTER & DEBUG -->
+          <div class="list-footer" id="list-footer" hidden>
+            <span id="list-count">—</span>
+          </div>
+          <p id="debug" class="debug-text"></p>
+
         </div>
       </div>
-
-      <div class="list-footer" id="list-footer" hidden>
-        <span id="list-count">—</span>
-      </div>
-
-    </div>
+    </main>
   </div>
 </BaseLayout>
 
 <style>
-  .certs-wrap { padding: var(--space-8) 0 var(--space-16); }
+  :global(body > header),
+  :global(body > footer),
+  :global(nav.public-nav),
+  :global(.site-header),
+  :global(.site-footer) {
+    display: none !important;
+  }
 
+  :global(html),
+  :global(body) {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: clip;
+    background: var(--bg-base, #f3f4f8);
+    color: var(--text-primary, #13132b);
+  }
+
+  :global(body > div),
+  :global(body > main) {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  /* =========================================
+     ADMIN SHELL & COLLAPSIBLE SIDEBAR
+  ========================================= */
+  .admin-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100vw;
+    background: var(--bg-base, #f3f4f8);
+    color: var(--text-primary, #13132b);
+    overflow-x: clip;
+  }
+
+  .sidebar-aside {
+    width: 250px;
+    min-width: 250px;
+    flex-shrink: 0;
+    background: #13132b;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    transition: width 0.22s ease, min-width 0.22s ease, opacity 0.2s ease;
+    z-index: 40;
+  }
+
+  .sidebar-inner {
+    width: 250px;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .admin-shell.is-collapsed .sidebar-aside {
+    width: 0;
+    min-width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .btn-sidebar-edge {
+    position: fixed;
+    left: 235px;
+    top: 20px;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: #13132b;
+    color: #ffffff;
+    border: 2px solid #4f8bff;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(19, 19, 43, 0.28);
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
+    z-index: 90;
+  }
+
+  .btn-sidebar-edge:hover {
+    background: #2563eb;
+    border-color: #93c5fd;
+    transform: scale(1.06);
+  }
+
+  .admin-shell.is-collapsed .btn-sidebar-edge {
+    left: 14px !important;
+    top: 18px;
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .admin-shell.is-collapsed .btn-sidebar-edge:hover {
+    background: #1d4ed8;
+  }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 35;
+  }
+
+  .sidebar-backdrop.open {
+    display: block;
+  }
+
+  .admin-main {
+    flex: 1 1 0%;
+    min-width: 0;
+    max-width: 100%;
+    padding-left: 14px;
+    transition: padding-left 0.22s ease;
+  }
+
+  .admin-shell.is-collapsed .admin-main {
+    padding-left: 34px;
+  }
+
+  /* =========================================
+     LAYOUT & CONTAINER
+  ========================================= */
+  .certs-wrap { padding: var(--space-8) var(--space-6) var(--space-16); }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* =========================================
+     HEADER
+  ========================================= */
   .page-head {
     display: flex;
     justify-content: space-between;
@@ -65,41 +229,21 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     border-bottom: 1px solid var(--border-subtle);
     flex-wrap: wrap;
   }
-  .back-link {
-    display: inline-block;
-    font-size: 0.8125rem;
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-6);
-  }
+  .back-link { display: inline-block; font-size: 0.8125rem; color: var(--text-tertiary); margin-bottom: var(--space-4); text-decoration: none; }
   .back-link:hover { color: var(--accent); }
-  .page-label {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-2);
-    font-weight: 600;
-  }
-  .page-head h1 {
-    font-size: 1.75rem;
-    font-weight: 600;
-    margin-bottom: var(--space-1);
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
-  }
-  .page-sub {
-    font-size: 0.9375rem;
-    color: var(--text-tertiary);
-    margin: 0;
-  }
+  .page-label { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-tertiary); margin-bottom: var(--space-2); font-weight: 600; }
+  .page-head h1 { font-size: 2rem; font-weight: 700; margin-bottom: var(--space-1); color: var(--text-primary); }
+  .page-sub { font-size: 0.9375rem; color: var(--text-tertiary); margin: 0; }
 
+  /* =========================================
+     CONTROLS (SEARCH & DROPDOWN)
+  ========================================= */
   .controls {
     display: flex;
     gap: var(--space-3);
     margin-bottom: var(--space-6);
     flex-wrap: wrap;
   }
-
   .search-input {
     flex: 1;
     min-width: 240px;
@@ -107,77 +251,45 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 0.625rem 0.875rem;
-    font-family: inherit;
     font-size: 0.875rem;
-    color: var(--text-primary);
     outline: none;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.2s;
   }
   .search-input:focus { border-color: var(--accent); }
-  .search-input::placeholder { color: var(--text-quaternary); }
 
   .filter-select {
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 0.625rem 0.875rem;
-    font-family: inherit;
     font-size: 0.875rem;
-    color: var(--text-primary);
     outline: none;
     cursor: pointer;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.2s;
   }
   .filter-select:focus { border-color: var(--accent); }
 
-  .loading-state {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-12) 0;
-    color: var(--text-tertiary);
-    font-size: 0.875rem;
-    justify-content: center;
-  }
-  .spinner {
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--border-subtle);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
+  /* =========================================
+     LOADING & EMPTY STATE
+  ========================================= */
+  .loading-state { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-12) 0; color: var(--text-tertiary); font-size: 0.875rem; justify-content: center; }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--border-subtle); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-state { padding: var(--space-12) 0; text-align: center; color: var(--text-tertiary); background: var(--bg-elevated); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); }
 
-  .empty-state {
-    padding: var(--space-12) 0;
-    text-align: center;
-    color: var(--text-tertiary);
-  }
-  .empty-state strong {
-    display: block;
-    color: var(--text-primary);
-    font-size: 1rem;
-    margin-bottom: var(--space-2);
-  }
-  .empty-state p {
-    font-size: 0.875rem;
-    margin-bottom: var(--space-4);
-  }
-
-  .cert-table {
-    display: flex;
-    flex-direction: column;
+  /* =========================================
+     TABEL
+  ========================================= */
+  .table-wrapper {
+    background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     overflow: hidden;
   }
+  .cert-table { width: 100%; text-align: left; border-collapse: collapse; }
 
-  .cert-header {
-    display: grid;
-    grid-template-columns: 2fr 2fr 2fr 1fr;
-    gap: var(--space-4);
-    padding: var(--space-3) var(--space-5);
+  .cert-table th {
+    padding: var(--space-4);
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-subtle);
     font-size: 0.6875rem;
@@ -187,195 +299,279 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     font-weight: 600;
   }
 
-  .cert-row {
-    display: grid;
-    grid-template-columns: 2fr 2fr 2fr 1fr;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
+  .cert-table td {
+    padding: var(--space-4);
     border-bottom: 1px solid var(--border-subtle);
     font-size: 0.875rem;
-    align-items: center;
-    transition: background 0.15s ease;
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
+    color: var(--text-primary);
+    white-space: nowrap;
+    vertical-align: middle;
   }
-  .cert-row:last-child { border-bottom: none; }
-  .cert-row:hover { background: var(--bg-surface); }
-  .cert-row:hover .cert-id { color: var(--accent); }
+  .cert-table tr:last-child td { border-bottom: none; }
+  .cert-table tr:hover { background: var(--bg-surface); }
 
-  .cert-id {
+  .cert-id-link {
     font-family: var(--font-mono);
     font-weight: 500;
+    font-size: 0.8125rem;
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .cert-id-link:hover {
+    text-decoration: underline;
     color: var(--text-primary);
-    font-size: 0.8125rem;
-    transition: color 0.15s ease;
-  }
-  .cert-name { color: var(--text-secondary); }
-  .cert-type { color: var(--text-tertiary); font-size: 0.8125rem; }
-
-  .cert-status {
-    font-size: 0.6875rem;
-    padding: 2px 8px;
-    border-radius: var(--radius-sm);
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    justify-self: start;
-  }
-  .cert-status.valid {
-    background: rgba(16, 185, 129, 0.1);
-    color: var(--positive);
-  }
-  .cert-status.revoked {
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--negative);
   }
 
-  .list-footer {
-    padding: var(--space-4) 0;
-    font-size: 0.8125rem;
+  .cert-status { font-size: 0.6875rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+  .cert-status.valid { background: rgba(16,185,129,0.1); color: var(--positive); }
+  .cert-status.revoked { background: rgba(239,68,68,0.1); color: var(--negative); }
+
+  .action-link {
     color: var(--text-tertiary);
-    text-align: center;
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 0.8125rem;
   }
+  .action-link:hover { color: var(--accent); }
+
+  /* Footer & Debug */
+  .list-footer { padding: var(--space-4) 0; font-size: 0.8125rem; color: var(--text-tertiary); text-align: center; }
+  .debug-text { font-size: 12px; color: var(--text-quaternary); margin-top: var(--space-4); text-align: center; }
 
   @media (max-width: 900px) {
-    .cert-header {
-      grid-template-columns: 1fr 1fr;
+    .admin-main,
+    .admin-shell.is-collapsed .admin-main {
+      padding-left: 42px;
     }
-    .cert-header > div:nth-child(3),
-    .cert-header > div:nth-child(4) {
-      display: none;
+
+    .certs-wrap {
+      padding: var(--space-5) var(--space-3) var(--space-12);
     }
-    .cert-row {
-      grid-template-columns: 1fr 1fr;
+
+    .sidebar-aside {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 250px;
+      min-width: 250px;
+      height: 100vh;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
     }
-    .cert-row > span:nth-child(3),
-    .cert-row > span:nth-child(4) {
-      display: none;
+
+    .admin-shell.is-collapsed .sidebar-aside {
+      width: 250px;
+      min-width: 250px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-aside.mobile-open {
+      transform: translateX(0);
+    }
+
+    .btn-sidebar-edge,
+    .admin-shell.is-collapsed .btn-sidebar-edge {
+      left: 14px !important;
+      top: 16px;
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
     }
   }
 
-  @media (max-width: 640px) {
-    .page-head { flex-direction: column; align-items: stretch; }
-    .page-head h1 { font-size: 1.5rem; }
-    .controls { flex-direction: column; }
-    .search-input { min-width: 0; }
+  @media (max-width: 768px) {
+    .table-wrapper { overflow-x: auto; }
   }
 </style>
 
 <script>
-  import { BLOCKCHAIN_CONFIG, getProvider, CERTIFICATE_ABI } from '../../../lib/blockchain';
+  import { BLOCKCHAIN_CONFIG, CERTIFICATE_ABI, getProvider } from '../../../lib/blockchain';
   import { ethers } from 'ethers';
 
-  // Auth guard
+  // ============================================
+  // AUTH GUARD
+  // ============================================
   const wallet = localStorage.getItem('admin_wallet');
-  if (!wallet) {
-    window.location.href = '/admin/login';
+  if (!wallet) window.location.href = '/admin/login';
+
+  // ============================================
+  // COLLAPSIBLE SIDEBAR (PERSISTED IN LOCALSTORAGE)
+  // ============================================
+  const adminShell = document.getElementById('admin-shell');
+  const sidebarAside = document.getElementById('sidebar-aside');
+  const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement | null;
+  const sidebarArrowIcon = document.getElementById('sidebar-arrow-icon');
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+  const SIDEBAR_PREF_KEY = 'akim_admin_sidebar_collapsed';
+  let isDesktopCollapsed = localStorage.getItem(SIDEBAR_PREF_KEY) === 'true';
+  let isMobileOpen = false;
+
+  function isMobileViewport(): boolean {
+    return window.innerWidth <= 900;
   }
 
+  function updateTogglePosition() {
+    if (!sidebarToggleBtn) return;
+
+    if (isMobileViewport()) {
+      sidebarToggleBtn.style.left = '14px';
+      return;
+    }
+
+    if (isDesktopCollapsed || !sidebarAside) {
+      sidebarToggleBtn.style.left = '14px';
+      return;
+    }
+
+    const rect = sidebarAside.getBoundingClientRect();
+    const edgeX = Math.max(14, Math.round(rect.right - 15));
+    sidebarToggleBtn.style.left = `${edgeX}px`;
+  }
+
+  function syncSidebar() {
+    const mobile = isMobileViewport();
+    adminShell?.classList.toggle('is-collapsed', !mobile && isDesktopCollapsed);
+    sidebarAside?.classList.toggle('mobile-open', mobile && isMobileOpen);
+    sidebarBackdrop?.classList.toggle('open', mobile && isMobileOpen);
+
+    const expanded = mobile ? isMobileOpen : !isDesktopCollapsed;
+    sidebarToggleBtn?.setAttribute('aria-expanded', String(expanded));
+    if (sidebarArrowIcon) {
+      sidebarArrowIcon.textContent = expanded ? '‹' : '›';
+    }
+
+    updateTogglePosition();
+    window.setTimeout(updateTogglePosition, 240);
+  }
+
+  sidebarToggleBtn?.addEventListener('click', () => {
+    if (isMobileViewport()) {
+      isMobileOpen = !isMobileOpen;
+    } else {
+      isDesktopCollapsed = !isDesktopCollapsed;
+      localStorage.setItem(SIDEBAR_PREF_KEY, String(isDesktopCollapsed));
+    }
+    syncSidebar();
+  });
+
+  sidebarBackdrop?.addEventListener('click', () => {
+    isMobileOpen = false;
+    syncSidebar();
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isMobileViewport()) {
+      isMobileOpen = false;
+    }
+    syncSidebar();
+  });
+
+  syncSidebar();
+
+  // ============================================
+  // FETCH LOGIC
+  // ============================================
   const DEPLOY_BLOCK = 11728000;
+  let allCerts: any[] = [];
 
-  interface CertItem {
-    certId: string;
-    recipient: string;
-    type: string;
-    issuedAt: number;
-    txHash: string;
-    blockNumber: number;
-  }
-
-  let allCerts: CertItem[] = [];
-
-  // ============================================
-  // QUERY EVENTS
-  // ============================================
-  async function queryAllEvents(contract: any, filter: any) {
-    const provider = contract.runner?.provider;
-    if (!provider) return [];
-
+  async function queryWithProvider(provider: any, label: string) {
+    const contract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, provider);
     const latest = await provider.getBlockNumber();
     const CHUNK = 9999;
-    const allEvents: any[] = [];
+    const out: any[] = [];
+    const loadingText = document.getElementById('loading-text');
 
     for (let from = DEPLOY_BLOCK; from <= latest; from += CHUNK) {
       const to = Math.min(from + CHUNK - 1, latest);
+      if (loadingText) loadingText.textContent = `Loading via ${label}... scanning ${from} / ${latest} (ketemu ${out.length})`;
       try {
-        const events = await contract.queryFilter(filter, from, to);
-        allEvents.push(...events);
-      } catch (e) {
-        // skip
-      }
+        const evs = await contract.queryFilter(contract.filters.CertificateIssued(), from, to);
+        out.push(...evs);
+      } catch (e) { console.warn(label, 'skip', from, to); }
     }
-    return allEvents;
+    return out;
   }
 
-  // ============================================
-  // DECODE CERT ID
-  // ============================================
-  async function decodeCertId(provider: any, txHash: string): Promise<string> {
+  async function decodeCertId(provider: any, txHash: string) {
     try {
       const tx = await provider.getTransaction(txHash);
-      if (!tx || !tx.data) return '—';
+      if (!tx || !tx.data) return null;
       const iface = new ethers.Interface(CERTIFICATE_ABI);
-      const decoded = iface.parseTransaction({ data: tx.data });
-      if (decoded?.args?.[0]) return decoded.args[0];
-      return '—';
-    } catch {
-      return '—';
-    }
+      const d = iface.parseTransaction({ data: tx.data });
+      return d?.args?.[0] || null;
+    } catch { return null; }
   }
 
-  // ============================================
-  // LOAD ALL CERTIFICATES
-  // ============================================
   async function loadAll() {
     const container = document.getElementById('certs-container');
+    const debugEl = document.getElementById('debug');
     if (!container) return;
 
     try {
-      const provider = getProvider();
-      const contract = new ethers.Contract(
-        BLOCKCHAIN_CONFIG.contractAddress,
-        CERTIFICATE_ABI,
-        provider
-      );
+      let events: any[] = [];
+      let countPublic = 0, countMeta = 0;
 
-      const filter = contract.filters.CertificateIssued();
-      const events = await queryAllEvents(contract, filter);
+      try {
+        const pub = new ethers.JsonRpcProvider('https://ethereum-sepolia-rpc.publicnode.com');
+        const e1 = await queryWithProvider(pub, 'publicnode');
+        countPublic = e1.length;
+        events.push(...e1);
+      } catch (e) { console.warn('public gagal', e); }
+
+      try {
+        const meta = getProvider();
+        const e2 = await queryWithProvider(meta, 'MetaMask');
+        countMeta = e2.length;
+        events.push(...e2);
+      } catch (e) { console.warn('metamask gagal', e); }
+
+      const seen = new Set<string>();
+      const unique: any[] = [];
+      for (const ev of events) {
+        const key = ev.transactionHash + '-' + ev.index;
+        if (!seen.has(key)) { seen.add(key); unique.push(ev); }
+      }
+      unique.sort((a, b) => a.blockNumber - b.blockNumber);
+
+      if (debugEl) debugEl.textContent = `Public: ${countPublic} | MetaMask: ${countMeta} | Gabungan (unik): ${unique.length}`;
+
+      const decodeProvider = new ethers.JsonRpcProvider('https://ethereum-sepolia-rpc.publicnode.com');
+      const verifyContract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, decodeProvider);
 
       allCerts = [];
-      for (const ev of events) {
-        const args = ev.args;
-        const recipient = args[1];
-        const type = args[2];
-        const issuedAt = Number(args[3]);
-        const certId = await decodeCertId(provider, ev.transactionHash);
+      for (const ev of unique) {
+        const certId = await decodeCertId(decodeProvider, ev.transactionHash);
+        let revoked = false;
+
+        if (!certId) continue;
+
+        try {
+          const v: any = await verifyContract.verifyCertificate(certId);
+          revoked = v.revoked;
+        } catch {}
 
         allCerts.push({
           certId,
-          recipient,
-          type,
-          issuedAt,
-          txHash: ev.transactionHash,
-          blockNumber: ev.blockNumber,
+          recipient: ev.args[1],
+          type: ev.args[2],
+          issuedAt: Number(ev.args[3]),
+          revoked
         });
       }
 
       renderList();
-    } catch (err: any) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <strong>Unable to load certificates</strong>
-          <p>${err.message || 'Please check your connection to Sepolia.'}</p>
-          <button class="btn-secondary" onclick="location.reload()">Retry</button>
-        </div>
-      `;
+    } catch (e: any) {
+      container.innerHTML = `<div class="empty-state"><strong>Error: ${e.message}</strong></div>`;
     }
   }
 
   // ============================================
-  // RENDER LIST
+  // RENDER TABLE
   // ============================================
   function renderList() {
     const container = document.getElementById('certs-container');
@@ -383,84 +579,75 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     const countEl = document.getElementById('list-count');
     if (!container) return;
 
-    const searchEl = document.getElementById('search-input') as HTMLInputElement;
-    const filterEl = document.getElementById('filter-select') as HTMLSelectElement;
-    const sortEl = document.getElementById('sort-select') as HTMLSelectElement;
-
-    const search = (searchEl?.value || '').toLowerCase().trim();
-    const filter = filterEl?.value || 'all';
-    const sort = sortEl?.value || 'newest';
+    const search = ((document.getElementById('search-input') as HTMLInputElement)?.value || '').toLowerCase().trim();
+    const filter = (document.getElementById('filter-select') as HTMLSelectElement)?.value || 'all';
+    const sort = (document.getElementById('sort-select') as HTMLSelectElement)?.value || 'newest';
 
     let filtered = allCerts.filter((c) => {
-      if (search) {
-        const match =
-          c.certId.toLowerCase().includes(search) ||
-          c.recipient.toLowerCase().includes(search) ||
-          c.type.toLowerCase().includes(search);
-        if (!match) return false;
-      }
-      if (filter === 'revoked') return false;
+      if (search && !(c.certId.toLowerCase().includes(search) || c.recipient.toLowerCase().includes(search) || c.type.toLowerCase().includes(search))) return false;
+      if (filter === 'valid' && c.revoked) return false;
+      if (filter === 'revoked' && !c.revoked) return false;
       return true;
     });
+    filtered = filtered.sort((a, b) => sort === 'newest' ? b.issuedAt - a.issuedAt : a.issuedAt - b.issuedAt);
 
-    filtered = filtered.sort((a, b) => {
-      if (sort === 'newest') return b.issuedAt - a.issuedAt;
-      return a.issuedAt - b.issuedAt;
-    });
-
-    if (filtered.length === 0) {
-      container.innerHTML = `
-        <div class="empty-state">
-          <strong>No certificate found</strong>
-          <p>Coba ubah filter atau search keyword.</p>
-        </div>
-      `;
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-state"><strong>No certificate found</strong><p>Events ketemu ${allCerts.length}</p></div>`;
       if (footer) footer.hidden = true;
       return;
     }
 
-    let html = '<div class="cert-table">';
-    html += `
-      <div class="cert-header">
-        <div>Certificate ID</div>
-        <div>Recipient</div>
-        <div>Type</div>
-        <div>Status</div>
-      </div>
+    let html = `
+      <div class="table-wrapper">
+        <table class="cert-table">
+          <thead>
+            <tr>
+              <th>Certificate ID</th>
+              <th>Recipient</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
     `;
 
     for (const c of filtered) {
-      const detailUrl = `/admin/certificates/detail?id=${encodeURIComponent(c.certId)}`;
       html += `
-        <a href="${detailUrl}" class="cert-row">
-          <span class="cert-id">${c.certId}</span>
-          <span class="cert-name">${c.recipient}</span>
-          <span class="cert-type">${c.type}</span>
-          <span class="cert-status valid">VALID</span>
-        </a>
+        <tr>
+          <td>
+            <a href="/admin/certificates/detail?id=${encodeURIComponent(c.certId)}" class="cert-id-link">
+              ${c.certId}
+            </a>
+          </td>
+          <td>${c.recipient}</td>
+          <td>${c.type}</td>
+          <td>
+            <span class="cert-status ${c.revoked ? 'revoked' : 'valid'}">
+              ${c.revoked ? 'REVOKED' : 'VALID'}
+            </span>
+          </td>
+          <td style="text-align: right;">
+            <a href="/admin/certificates/detail?id=${encodeURIComponent(c.certId)}" class="action-link">
+              View →
+            </a>
+          </td>
+        </tr>
       `;
     }
-    html += '</div>';
 
+    html += `</tbody></table></div>`;
     container.innerHTML = html;
 
     if (footer && countEl) {
       footer.hidden = false;
-      countEl.textContent = `Showing ${filtered.length} of ${allCerts.length} certificate${allCerts.length !== 1 ? 's' : ''}`;
+      countEl.textContent = `Showing ${filtered.length} of ${allCerts.length} certificates`;
     }
   }
 
-  // ============================================
-  // EVENT LISTENERS
-  // ============================================
-  const searchEl = document.getElementById('search-input');
-  const filterEl = document.getElementById('filter-select');
-  const sortEl = document.getElementById('sort-select');
+  document.getElementById('search-input')?.addEventListener('input', renderList);
+  document.getElementById('filter-select')?.addEventListener('change', renderList);
+  document.getElementById('sort-select')?.addEventListener('change', renderList);
 
-  searchEl?.addEventListener('input', renderList);
-  filterEl?.addEventListener('change', renderList);
-  sortEl?.addEventListener('change', renderList);
-
-  // Init
   loadAll();
 </script>

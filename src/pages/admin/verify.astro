@@ -1,0 +1,524 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Verify Certificate — Admin" active="verify" narrow>
+  <div class="adm-shell" id="adm-shell">
+    <!-- BACKDROP MOBILE -->
+    <div class="adm-backdrop" id="adm-backdrop"></div>
+
+    <!-- TOMBOL PANAH BUKA-TUTUP (akan dipindahkan menempel ke tepi sidebar via JS) -->
+    <button
+      type="button"
+      class="adm-nav-toggle"
+      id="adm-nav-toggle"
+      aria-label="Buka atau tutup navigasi admin"
+      aria-expanded="true"
+      title="Buka / Tutup Navigasi"
+    >
+      <span id="adm-nav-arrow" aria-hidden="true">‹</span>
+    </button>
+
+    <div class="adm-content-wrap" id="adm-content-wrap">
+      <!-- HEADER -->
+      <header class="adm-page-head">
+        <div>
+          <span class="adm-eyebrow">Admin Tools</span>
+          <h1 class="adm-title">Verify Certificate</h1>
+          <p class="adm-subtitle">Check the authenticity of a certificate on Sepolia Testnet directly from the dashboard.</p>
+        </div>
+      </header>
+
+      <!-- FORM INPUT -->
+      <section class="adm-card">
+        <form id="verify-form" class="vf-form">
+          <label class="adm-sr-only" for="cert-id-input">Certificate ID</label>
+          <input
+            type="text"
+            id="cert-id-input"
+            class="adm-input is-mono"
+            placeholder="Enter Certificate ID (e.g. CERT-2026-XXXXXX)"
+            required
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="submit" id="verify-btn" class="adm-btn adm-btn-primary">Verify Now →</button>
+        </form>
+      </section>
+
+      <!-- HASIL VERIFIKASI (state awal = empty state) -->
+      <div id="result-slot" class="vf-slot" aria-live="polite">
+        <div class="adm-empty">
+          <div class="adm-empty-icon">✓</div>
+          <p class="adm-empty-title">Belum ada yang diverifikasi</p>
+          <p class="adm-empty-text">Masukkan Certificate ID di atas untuk mengecek keasliannya langsung di blockchain Sepolia.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style>
+  :global(body > header),
+  :global(nav.public-nav),
+  :global(.site-header),
+  :global(.adm-topbar) {
+    display: none !important;
+  }
+
+  :global(html),
+  :global(body) {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .adm-shell {
+    position: relative;
+    min-height: 100%;
+    width: 100%;
+  }
+
+  .adm-content-wrap {
+    transition: padding-left 0.22s ease;
+  }
+
+  /* Menempel di tepi kanan sidebar saat berada di dalam sidebar */
+  .adm-nav-toggle {
+    position: absolute;
+    right: -15px;
+    top: 20px;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: #13132b;
+    color: #ffffff;
+    border: 2px solid #4f8bff;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(19, 19, 43, 0.28);
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
+    z-index: 80;
+  }
+
+  .adm-nav-toggle:hover {
+    background: #2563eb;
+    border-color: #93c5fd;
+    transform: scale(1.06);
+  }
+
+  /* Saat sidebar ditutup total (lebar 0), tombol tetap bisa diklik dari pojok kiri atas */
+  .adm-nav-toggle.is-floating-open {
+    position: fixed;
+    left: 12px;
+    right: auto;
+    top: 18px;
+    background: #2563eb;
+    border-color: #1d4ed8;
+  }
+
+  .adm-nav-toggle.is-floating-open:hover {
+    background: #1d4ed8;
+  }
+
+  :global(body.admin-nav-collapsed) .adm-content-wrap {
+    padding-left: 32px;
+  }
+
+  .adm-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 35;
+  }
+
+  .adm-backdrop.open {
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    :global(body.admin-nav-collapsed) .adm-content-wrap {
+      padding-left: 0;
+    }
+  }
+
+  .vf-form { display: flex; gap: var(--space-3); }
+  .vf-form .adm-input { flex: 1; }
+  .vf-form .adm-btn { white-space: nowrap; }
+  .vf-slot { margin-top: var(--space-6); }
+  @media (max-width: 640px) {
+    .vf-form { flex-direction: column; }
+  }
+</style>
+
+<style is:global>
+  .vf-section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin: var(--space-6) 0 var(--space-3);
+  }
+  .vf-list {
+    border: 1px solid var(--adm-card-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .vf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--adm-card-border);
+    font-size: 0.875rem;
+  }
+  .vf-row:last-child { border-bottom: none; }
+  .vf-label { color: var(--text-tertiary); font-weight: 500; flex-shrink: 0; }
+  .vf-value {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--text-primary);
+    font-weight: 500;
+    text-align: right;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .vf-value.is-mono { font-family: var(--font-mono); font-size: 0.8125rem; }
+  .vf-ok { color: var(--positive); }
+  @media (max-width: 640px) {
+    .vf-row { flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+    .vf-value { justify-content: flex-start; text-align: left; }
+  }
+</style>
+
+<script>
+  import { BLOCKCHAIN_CONFIG, CERTIFICATE_ABI } from '../../lib/blockchain';
+  import { shortenAddress } from '../../lib/format';
+  import { ethers } from 'ethers';
+
+  const navToggleBtn = document.getElementById('adm-nav-toggle') as HTMLButtonElement | null;
+  const navArrowIcon = document.getElementById('adm-nav-arrow');
+  const backdropEl = document.getElementById('adm-backdrop');
+
+  const NAV_PREF_KEY = 'akim_admin_sidebar_collapsed';
+  let isNavCollapsed = localStorage.getItem(NAV_PREF_KEY) === 'true';
+  let isMobileDrawerOpen = false;
+
+  function isMobile(): boolean {
+    return window.innerWidth <= 900;
+  }
+
+  function findSidebarEl(): HTMLElement | null {
+    return document.querySelector<HTMLElement>('aside');
+  }
+
+  function attachToggleToSidebar(sidebarEl: HTMLElement | null, collapsed: boolean) {
+    if (!navToggleBtn) return;
+
+    if (!sidebarEl || collapsed) {
+      navToggleBtn.classList.add('is-floating-open');
+      return;
+    }
+
+    navToggleBtn.classList.remove('is-floating-open');
+
+    const computedPos = window.getComputedStyle(sidebarEl).position;
+    if (computedPos === 'static') {
+      sidebarEl.style.position = 'relative';
+    }
+    // Pastikan tombol tidak terpotong overflow: hidden pada sidebar
+    sidebarEl.style.overflow = 'visible';
+
+    if (navToggleBtn.parentElement !== sidebarEl) {
+      sidebarEl.appendChild(navToggleBtn);
+    }
+  }
+
+  function applySidebarCollapsedStyle(sidebarEl: HTMLElement | null, collapsed: boolean) {
+    if (!sidebarEl) return;
+
+    // Sembunyikan/tampilkan anak-anak sidebar selain tombol toggle agar lebar bisa 0 tanpa memotong tombol
+    Array.from(sidebarEl.children).forEach((child) => {
+      if (child === navToggleBtn) return;
+      const el = child as HTMLElement;
+      if (collapsed) {
+        el.dataset.prevDisplay = el.style.display || '';
+        el.style.display = 'none';
+      } else {
+        el.style.display = el.dataset.prevDisplay || '';
+      }
+    });
+
+    if (collapsed) {
+      sidebarEl.dataset.prevWidth = sidebarEl.style.width || '';
+      sidebarEl.dataset.prevMinWidth = sidebarEl.style.minWidth || '';
+      sidebarEl.dataset.prevPadding = sidebarEl.style.padding || '';
+      sidebarEl.style.width = '0px';
+      sidebarEl.style.minWidth = '0px';
+      sidebarEl.style.padding = '0px';
+    } else {
+      sidebarEl.style.width = sidebarEl.dataset.prevWidth || '';
+      sidebarEl.style.minWidth = sidebarEl.dataset.prevMinWidth || '';
+      sidebarEl.style.padding = sidebarEl.dataset.prevPadding || '';
+    }
+  }
+
+  function syncAdminNav() {
+    const mobile = isMobile();
+    const sidebarEl = findSidebarEl();
+
+    if (mobile) {
+      document.body.classList.remove('admin-nav-collapsed');
+      if (sidebarEl) {
+        applySidebarCollapsedStyle(sidebarEl, false);
+        sidebarEl.style.position = 'fixed';
+        sidebarEl.style.left = '0';
+        sidebarEl.style.top = '0';
+        sidebarEl.style.height = '100vh';
+        sidebarEl.style.zIndex = '50';
+        sidebarEl.style.transform = isMobileDrawerOpen ? 'translateX(0)' : 'translateX(-100%)';
+        sidebarEl.style.transition = 'transform 0.22s ease';
+      }
+      backdropEl?.classList.toggle('open', isMobileDrawerOpen);
+      navToggleBtn?.setAttribute('aria-expanded', String(isMobileDrawerOpen));
+      if (navArrowIcon) {
+        navArrowIcon.textContent = isMobileDrawerOpen ? '‹' : '›';
+      }
+      attachToggleToSidebar(sidebarEl, false);
+    } else {
+      backdropEl?.classList.remove('open');
+      if (sidebarEl) {
+        sidebarEl.style.position = 'relative';
+        sidebarEl.style.left = '';
+        sidebarEl.style.top = '';
+        sidebarEl.style.height = '';
+        sidebarEl.style.zIndex = '';
+        sidebarEl.style.transform = '';
+        sidebarEl.style.transition = 'width 0.22s ease, min-width 0.22s ease';
+        applySidebarCollapsedStyle(sidebarEl, isNavCollapsed);
+      }
+      document.body.classList.toggle('admin-nav-collapsed', isNavCollapsed);
+      navToggleBtn?.setAttribute('aria-expanded', String(!isNavCollapsed));
+      if (navArrowIcon) {
+        navArrowIcon.textContent = isNavCollapsed ? '›' : '‹';
+      }
+      attachToggleToSidebar(sidebarEl, isNavCollapsed);
+    }
+  }
+
+  navToggleBtn?.addEventListener('click', () => {
+    if (isMobile()) {
+      isMobileDrawerOpen = !isMobileDrawerOpen;
+    } else {
+      isNavCollapsed = !isNavCollapsed;
+      localStorage.setItem(NAV_PREF_KEY, String(isNavCollapsed));
+    }
+    syncAdminNav();
+  });
+
+  backdropEl?.addEventListener('click', () => {
+    isMobileDrawerOpen = false;
+    syncAdminNav();
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isMobile()) {
+      isMobileDrawerOpen = false;
+    }
+    syncAdminNav();
+  });
+
+  syncAdminNav();
+
+  // ============================================
+  // VERIFY CERTIFICATE LOGIC
+  // ============================================
+  const form = document.getElementById('verify-form') as HTMLFormElement | null;
+  const input = document.getElementById('cert-id-input') as HTMLInputElement | null;
+  const btn = document.getElementById('verify-btn') as HTMLButtonElement | null;
+  const resultSlot = document.getElementById('result-slot');
+
+  const provider = new ethers.JsonRpcProvider(BLOCKCHAIN_CONFIG.rpcUrl);
+  const contract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, provider);
+
+  const CONTRACT = BLOCKCHAIN_CONFIG.contractAddress;
+  const ETHERSCAN = `https://sepolia.etherscan.io/address/${CONTRACT}`;
+
+  function esc(value: unknown): string {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const isAddress = (v: unknown) => typeof v === 'string' && /^0x[0-9a-fA-F]{40}$/.test(v);
+  const isHash32 = (v: unknown) => typeof v === 'string' && /^0x[0-9a-fA-F]{64}$/.test(v);
+
+  function copyBtn(text: string, label: string) {
+    return `<button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-copy="${esc(text)}" data-copy-label="${esc(label)}">Copy</button>`;
+  }
+
+  function row(label: string, valueHtml: string, mono = false) {
+    return `
+      <div class="vf-row">
+        <span class="vf-label">${label}</span>
+        <span class="vf-value${mono ? ' is-mono' : ''}">${valueHtml}</span>
+      </div>`;
+  }
+
+  function showLoading() {
+    if (!resultSlot) return;
+    resultSlot.innerHTML = `
+      <div class="adm-card" aria-busy="true">
+        <div class="adm-skeleton" style="height:56px;margin-bottom:16px"></div>
+        <div class="adm-skeleton" style="height:18px;width:60%;margin-bottom:12px"></div>
+        <div class="adm-skeleton" style="height:18px;width:80%;margin-bottom:12px"></div>
+        <div class="adm-skeleton" style="height:18px;width:50%"></div>
+      </div>`;
+  }
+
+  function showNotFound(certId: string) {
+    if (!resultSlot) return;
+    resultSlot.innerHTML = `
+      <div class="adm-result is-revoked">
+        <div class="adm-result-icon">✗</div>
+        <div>
+          <h2 class="adm-result-title">NOT FOUND</h2>
+          <p class="adm-result-text">ID <strong>${esc(certId)}</strong> tidak ditemukan di blockchain Sepolia.</p>
+        </div>
+      </div>`;
+  }
+
+  function showError() {
+    if (!resultSlot) return;
+    resultSlot.innerHTML = `
+      <div class="adm-empty is-error">
+        <div class="adm-empty-icon">!</div>
+        <p class="adm-empty-title">Gagal terhubung ke blockchain</p>
+        <p class="adm-empty-text">RPC Sepolia tidak merespons. Periksa koneksi internet Anda lalu coba lagi.</p>
+        <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" id="vf-retry">Coba lagi</button>
+      </div>`;
+    document.getElementById('vf-retry')?.addEventListener('click', () => {
+      if (input?.value.trim()) verify(input.value.trim());
+    });
+  }
+
+  async function verify(certId: string) {
+    if (!btn || !resultSlot) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Verifying...';
+    showLoading();
+
+    try {
+      const result = await contract.verifyCertificate(certId);
+
+      const recipient = result.recipient || result[1] || result[0] || 'Unknown';
+      const certType = result.certType || result.type || result[2] || result[1] || 'Unknown';
+      const issuedAt = Number(result.issuedAt || result[3] || result[2] || 0);
+      const isRevoked =
+        [result.revoked, result.isRevoked, result[4], result[3]].find((v) => typeof v === 'boolean') ?? false;
+      const issuer = result.issuer || result[4] || result[5] || 'Admin';
+      const hashCandidate = result.hash || result[5];
+      const certHash = isHash32(hashCandidate) ? (hashCandidate as string) : '';
+
+      if (!issuedAt || recipient === '' || recipient === 'Unknown') {
+        showNotFound(certId);
+        return;
+      }
+
+      const date = new Date(issuedAt * 1000).toLocaleString('id-ID', {
+        year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit',
+      });
+
+      const statusClass = isRevoked ? 'is-revoked' : 'is-valid';
+      const statusText = isRevoked ? 'REVOKED' : 'VALID';
+      const statusDesc = isRevoked
+        ? 'Sertifikat ini sudah dibatalkan/dicabut oleh penerbit.'
+        : 'Sertifikat ini asli dan terverifikasi di blockchain.';
+
+      const issuerHtml = isAddress(issuer)
+        ? `<span title="${esc(issuer)}">${esc(shortenAddress(issuer))}</span>${copyBtn(issuer, 'Alamat issuer')}`
+        : esc(issuer);
+
+      const hashRow = certHash
+        ? row(
+            'Certificate Hash',
+            `${esc(certHash.slice(0, 10))}...${esc(certHash.slice(-8))}${copyBtn(certHash, 'Hash')}`,
+            true
+          )
+        : '';
+
+      resultSlot.innerHTML = `
+        <div class="adm-result ${statusClass}">
+          <div class="adm-result-icon">${isRevoked ? '✗' : '✓'}</div>
+          <div>
+            <h2 class="adm-result-title">${statusText}</h2>
+            <p class="adm-result-text">${statusDesc}</p>
+          </div>
+        </div>
+
+        <section class="adm-card">
+          <p class="vf-section-title" style="margin-top:0">Certificate Information</p>
+          <div class="vf-list">
+            ${row('Certificate ID', `${esc(certId)}${copyBtn(certId, 'Certificate ID')}`, true)}
+            ${row('Recipient', esc(recipient))}
+            ${row('Certificate Type', esc(certType))}
+            ${row('Issuer', issuerHtml)}
+            ${row('Issued', esc(date))}
+          </div>
+
+          <p class="vf-section-title">Blockchain Verification <span class="adm-badge is-info">Testnet</span></p>
+          <div class="vf-list">
+            ${row('Network', 'Ethereum Sepolia Testnet')}
+            ${hashRow}
+            ${row(
+              'Contract Address',
+              `${esc(CONTRACT.slice(0, 8))}...${esc(CONTRACT.slice(-6))}${copyBtn(CONTRACT, 'Contract')}
+               <a class="adm-link" href="${ETHERSCAN}" target="_blank" rel="noopener noreferrer">Etherscan ↗</a>`,
+              true
+            )}
+            ${row('Trust', '<span class="vf-ok">✓ Verified on blockchain</span>')}
+          </div>
+        </section>`;
+    } catch (err: any) {
+      if (err?.code === 'CALL_EXCEPTION') {
+        showNotFound(certId);
+      } else {
+        console.error('Verify error:', err);
+        showError();
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Verify Now →';
+    }
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const certId = input?.value.trim();
+    if (certId) verify(certId);
+  });
+
+  const presetId = new URLSearchParams(window.location.search).get('id');
+  if (presetId && input) {
+    input.value = presetId.trim();
+    verify(input.value);
+  }
+</script>

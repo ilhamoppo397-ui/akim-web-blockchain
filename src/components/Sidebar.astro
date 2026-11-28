@@ -1,0 +1,108 @@
+---
+import { shortenAddress } from '../lib/format';
+
+interface Props {
+  active?: string;
+  wallet?: string;
+}
+
+const { active = 'dashboard', wallet = '' } = Astro.props;
+
+const items = [
+  { key: 'dashboard',    href: '/admin',                     icon: '⊞', label: 'Dashboard' },
+  { key: 'certificates', href: '/admin/certificates',        icon: '▭', label: 'Certificates' },
+  { key: 'create',       href: '/admin/certificates/create', icon: '+', label: 'Create' },
+  { key: 'verify',       href: '/admin/verify',              icon: '✓', label: 'Verify' },
+  { key: 'home',         href: '/',                          icon: '⌂', label: 'Home' },
+];
+---
+<aside class="adm-sidebar" id="adm-sidebar" aria-label="Navigasi admin">
+  <a href="/admin" class="adm-brand">
+    <span class="adm-brand-mark">A</span>
+    <span>
+      <span class="adm-brand-name">Akim</span>
+      <span class="adm-brand-sub">Certificate</span>
+    </span>
+  </a>
+
+  <ul class="adm-nav">
+    {items.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          class={`adm-nav-link${active === item.key ? ' is-active' : ''}`}
+          aria-current={active === item.key ? 'page' : undefined}
+        >
+          <span class="adm-nav-icon" aria-hidden="true">{item.icon}</span>
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div class="adm-sidebar-foot">
+    <div class="side-wallet">
+      <span class="wallet-dot"></span>
+      <span id="side-wallet-text">{wallet ? shortenAddress(wallet) : 'Connected'}</span>
+    </div>
+    <span class="side-network" id="side-network-badge">● Sepolia</span>
+    <button type="button" class="adm-nav-link logout" id="logout-btn">
+      <span class="adm-nav-icon" aria-hidden="true">↗</span>
+      Disconnect
+    </button>
+  </div>
+</aside>
+
+<style>
+  .adm-sidebar-foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+  .side-wallet {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.75rem;
+    color: #a5b4fc;
+    min-width: 0;
+  }
+  .side-wallet #side-wallet-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+  }
+  .wallet-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex-shrink: 0;
+  }
+  .side-network {
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+  }
+  .logout {
+    width: 100%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    color: #fca5a5;
+    padding-left: 0;
+  }
+  .logout:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fecaca;
+  }
+</style>
