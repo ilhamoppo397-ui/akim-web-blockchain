@@ -16,13 +16,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <p class="wallet-label">Connected Wallet</p>
         <p class="wallet-addr" id="walletAddr">-</p>
         <p class="wallet-net">Sepolia Testnet</p>
+        <button type="button" id="resetWalletBtn" class="btn-reset">Ganti / Putuskan Wallet</button>
       </div>
 
-      <button id="connectBtn" class="btn-connect">
+      <button type="button" id="connectBtn" class="btn-connect">
         <span>🦊</span> <span id="connectText">Connect MetaMask</span>
       </button>
 
-      <button id="goDashboardBtn" class="btn-dashboard" disabled>Lanjut ke Dashboard</button>
+      <button type="button" id="goDashboardBtn" class="btn-dashboard" disabled>Lanjut ke Dashboard</button>
 
       <p id="loginError" class="error" hidden></p>
 
@@ -44,11 +45,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   .wallet-label { color:#2e7d32; font-size:12px; font-weight:700; margin:0; }
   .wallet-addr { font-weight:700; margin:4px 0 0; font-size:14px; word-break:break-all; }
   .wallet-net { color:#666; font-size:12px; margin:2px 0 0; }
+  .btn-reset { margin-top:8px; background:transparent; border:1px solid #81c784; color:#1b5e20; border-radius:6px; padding:4px 8px; font-size:12px; cursor:pointer; }
   .btn-connect { width:100%; background:#4caf50; color:white; border:none; padding:13px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
-  .btn-connect:disabled { opacity:0.7; }
+  .btn-connect:disabled { opacity:0.7; cursor:not-allowed; }
   .btn-dashboard { width:100%; background:#2563eb; color:white; border:none; padding:13px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; margin-top:12px; }
   .btn-dashboard:disabled { background:#93c5fd; cursor:not-allowed; }
-  .error { color:#dc2626; font-size:13px; margin-top:12px; }
+  .error { color:#dc2626; font-size:13px; margin-top:12px; word-break:break-word; }
   .foot { margin-top:24px; border-top:1px solid #eee; padding-top:16px; color:#666; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px; }
   .dot { width:8px; height:8px; background:#22c55e; border-radius:50%; display:inline-block; }
 </style>
@@ -56,75 +58,124 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 <script>
   import { ethers } from 'ethers';
 
-  const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement;
+  const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement | null;
   const connectText = document.getElementById('connectText');
-  const goBtn = document.getElementById('goDashboardBtn') as HTMLButtonElement;
+  const resetWalletBtn = document.getElementById('resetWalletBtn');
+  const goBtn = document.getElementById('goDashboardBtn') as HTMLButtonElement | null;
   const walletBox = document.getElementById('walletBox');
   const walletAddrEl = document.getElementById('walletAddr');
   const errorEl = document.getElementById('loginError');
 
+  function getEthereumProvider() {
+    const eth = (window as any).ethereum;
+    if (!eth) return null;
+    if (Array.isArray(eth.providers) && eth.providers.length > 0) {
+      return eth.providers.find((p: any) => p.isMetaMask) || eth.providers[0];
+    }
+    return eth;
+  }
+
   function shortAddr(addr: string) {
     return addr.slice(0, 6) + '...' + addr.slice(-4);
+  }
+
+  function setError(msg: string) {
+    if (errorEl) {
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    }
   }
 
   function showConnected(addr: string) {
     if (walletBox) walletBox.hidden = false;
     if (walletAddrEl) walletAddrEl.textContent = shortAddr(addr) + '  (' + addr + ')';
     if (connectText) connectText.textContent = 'Connected';
-    if (connectBtn) { connectBtn.style.background = '#4caf50'; }
+    if (connectBtn) {
+      connectBtn.style.background = '#4caf50';
+      connectBtn.disabled = false;
+    }
     if (goBtn) goBtn.disabled = false;
     if (errorEl) errorEl.hidden = true;
   }
 
-  // Kalo udah pernah login, langsung tampil Connected, nggak usah connect ulang
+  function resetState() {
+    localStorage.removeItem('admin_wallet');
+    if (walletBox) walletBox.hidden = true;
+    if (walletAddrEl) walletAddrEl.textContent = '-';
+    if (connectText) connectText.textContent = 'Connect MetaMask';
+    if (connectBtn) {
+      connectBtn.style.background = '#4caf50';
+      connectBtn.disabled = false;
+    }
+    if (goBtn) goBtn.disabled = true;
+    if (errorEl) errorEl.hidden = true;
+  }
+
   const saved = localStorage.getItem('admin_wallet');
   if (saved) showConnected(saved);
+
+  resetWalletBtn?.addEventListener('click', () => {
+    resetState();
+  });
 
   connectBtn?.addEventListener('click', async () => {
     try {
       if (errorEl) errorEl.hidden = true;
-      const eth = (window as any).ethereum;
+      const eth = getEthereumProvider();
       if (!eth) {
-        if (errorEl) { errorEl.textContent = 'MetaMask belum ke-install. Install dulu di metamask.io'; errorEl.hidden = false; }
+        setError('MetaMask belum terdeteksi di browser ini. Pastikan ekstensi MetaMask aktif dan diizinkan untuk situs ini.');
         return;
       }
+
       if (connectText) connectText.textContent = 'Connecting...';
+      if (connectBtn) connectBtn.disabled = true;
 
       const provider = new ethers.BrowserProvider(eth);
-      // Minta connect
-      const accounts = await provider.send('eth_requestAccounts', []);
-      const addr = accounts[0];
+      const accounts: string[] = await provider.send('eth_requestAccounts', []);
+      const addr = accounts?.[0];
+      if (!addr) {
+        throw new Error('Tidak ada akun wallet yang dipilih');
+      }
 
-      // Wajib Sepolia, kalo masih di Mainnet / chain lain, pindahin otomatis
-      let network = await provider.getNetwork();
+      const network = await provider.getNetwork();
       if (Number(network.chainId) !== 11155111) {
         try {
-          await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0xaa36a7' }] });
+          await eth.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: '0xaa36a7' }],
+          });
         } catch (switchErr: any) {
-          // Kalo Sepolia belum ada di MetaMask, tambahin
-          if (switchErr.code === 4902) {
+          if (switchErr?.code === 4902) {
             await eth.request({
               method: 'wallet_addEthereumChain',
-              params: [{ chainId: '0xaa36a7', chainName: 'Sepolia Testnet', nativeCurrency: { name: 'SepoliaETH', symbol: 'ETH', decimals: 18 }, rpcUrls: ['https://ethereum-sepolia-rpc.publicnode.com'], blockExplorerUrls: ['https://sepolia.etherscan.io'] }]
+              params: [{
+                chainId: '0xaa36a7',
+                chainName: 'Sepolia Testnet',
+                nativeCurrency: { name: 'SepoliaETH', symbol: 'ETH', decimals: 18 },
+                rpcUrls: ['https://ethereum-sepolia-rpc.publicnode.com'],
+                blockExplorerUrls: ['https://sepolia.etherscan.io'],
+              }],
             });
-          } else throw switchErr;
+          } else {
+            throw switchErr;
+          }
         }
       }
 
-      // INI KUNCINYA: simpan wallet biar dashboard nggak kosong / mental
       localStorage.setItem('admin_wallet', addr);
       showConnected(addr);
     } catch (e: any) {
-      console.log(e);
+      console.error(e);
       if (connectText) connectText.textContent = 'Connect MetaMask';
-      if (errorEl) { errorEl.textContent = 'Gagal connect: ' + (e.message || 'User menolak'); errorEl.hidden = false; }
+      if (connectBtn) connectBtn.disabled = false;
+      setError('Gagal connect: ' + (e?.shortMessage || e?.message || 'User menolak atau permintaan tertunda'));
     }
   });
 
   goBtn?.addEventListener('click', () => {
     const w = localStorage.getItem('admin_wallet');
     if (!w) {
-      if (errorEl) { errorEl.textContent = 'Connect wallet dulu!'; errorEl.hidden = false; }
+      setError('Connect wallet dulu!');
       return;
     }
     window.location.href = '/admin';
