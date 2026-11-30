@@ -9,17 +9,22 @@ interface Props {
 const { active = 'dashboard', wallet = '' } = Astro.props;
 
 const items = [
-  { key: 'dashboard',    href: '/admin',                     icon: '⊞', label: 'Dashboard' },
-  { key: 'certificates', href: '/admin/certificates',        icon: '▭', label: 'Certificates' },
-  { key: 'create',       href: '/admin/certificates/create', icon: '+', label: 'Create' },
-  { key: 'verify',       href: '/admin/verify',              icon: '✓', label: 'Verify' },
-  { key: 'home',         href: '/',                          icon: '⌂', label: 'Home' },
+  { key: 'dashboard',    href: '/admin',                     icon: 'dashboard', label: 'Dashboard' },
+  { key: 'certificates', href: '/admin/certificates',        icon: 'certificate', label: 'Certificates' },
+  { key: 'create',       href: '/admin/certificates/create', icon: 'plus', label: 'Create' },
+  { key: 'verify',       href: '/admin/verify',              icon: 'verify', label: 'Verify' },
+  { key: 'home',         href: '/',                          icon: 'home', label: 'Home' },
 ];
 ---
 <aside class="adm-sidebar" id="adm-sidebar" aria-label="Navigasi admin">
   <a href="/admin" class="adm-brand">
-    <span class="adm-brand-mark">A</span>
-    <span>
+    <span class="adm-brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+    </span>
+    <span class="adm-brand-text">
       <span class="adm-brand-name">Akim</span>
       <span class="adm-brand-sub">Certificate</span>
     </span>
@@ -33,8 +38,42 @@ const items = [
           class={`adm-nav-link${active === item.key ? ' is-active' : ''}`}
           aria-current={active === item.key ? 'page' : undefined}
         >
-          <span class="adm-nav-icon" aria-hidden="true">{item.icon}</span>
-          {item.label}
+          <span class="adm-nav-icon" aria-hidden="true">
+            {item.icon === 'dashboard' && (
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+            )}
+            {item.icon === 'certificate' && (
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="12" rx="2"/>
+                <path d="M7 20h10"/>
+                <path d="M12 16v4"/>
+                <path d="m8 9 2 2 4-4"/>
+              </svg>
+            )}
+            {item.icon === 'plus' && (
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v8M8 12h8"/>
+              </svg>
+            )}
+            {item.icon === 'verify' && (
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            )}
+            {item.icon === 'home' && (
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2v-9Z"/>
+              </svg>
+            )}
+          </span>
+          <span class="adm-nav-label">{item.label}</span>
         </a>
       </li>
     ))}
@@ -42,55 +81,259 @@ const items = [
 
   <div class="adm-sidebar-foot">
     <div class="side-wallet">
-      <span class="wallet-dot"></span>
-      <span id="side-wallet-text">{wallet ? shortenAddress(wallet) : 'Connected'}</span>
+      <span class="wallet-blockie" aria-hidden="true">
+        {wallet ? (
+          <svg viewBox="0 0 8 8" width="18" height="18" shape-rendering="crispEdges">
+            {Array.from({ length: 64 }).map((_, i) => {
+              const byte = parseInt((wallet.replace(/^0x/, '').padEnd(64, '0').slice(i * 2, i * 2 + 2)) || '0', 16);
+              const on = (byte & 1) === 1;
+              return on ? (
+                <rect x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill="#a78bfa" />
+              ) : null;
+            })}
+          </svg>
+        ) : (
+          <span class="wallet-dot"></span>
+        )}
+      </span>
+      <span id="side-wallet-text" class="wallet-addr">{wallet ? shortenAddress(wallet) : 'Connected'}</span>
+      <button type="button" class="wallet-copy" data-copy={wallet} aria-label="Salin alamat wallet" title="Salin alamat">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="11" height="11" rx="2"/>
+          <path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+        </svg>
+      </button>
     </div>
-    <span class="side-network" id="side-network-badge">● Sepolia</span>
+
+    <span class="side-network" id="side-network-badge">
+      <span class="net-pulse" aria-hidden="true"></span>
+      Sepolia
+    </span>
+
     <button type="button" class="adm-nav-link logout" id="logout-btn">
-      <span class="adm-nav-icon" aria-hidden="true">↗</span>
-      Disconnect
+      <span class="adm-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <path d="m16 17 5-5-5-5"/>
+          <path d="M21 12H9"/>
+        </svg>
+      </span>
+      <span class="adm-nav-label">Disconnect</span>
     </button>
   </div>
 </aside>
 
 <style>
+  .adm-sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    padding: 1.25rem 0.85rem;
+    background: rgba(15, 15, 22, 0.72);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    overflow-x: hidden;
+  }
+
+  /* Brand */
+  .adm-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.35rem 0.5rem 1rem;
+    text-decoration: none;
+    color: var(--text, #fff);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 0.9rem;
+  }
+  .adm-brand-mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.45);
+  }
+  .adm-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    min-width: 0;
+  }
+  .adm-brand-name {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    background: linear-gradient(90deg, #a78bfa, #22d3ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .adm-brand-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  /* Nav */
+  .adm-nav {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+
+  .adm-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted, #94a3b8);
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    outline: none;
+  }
+  .adm-nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .adm-nav-link:focus-visible {
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.6);
+  }
+  .adm-nav-icon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: currentColor;
+    transition: color 0.18s ease;
+  }
+
+  /* Active */
+  .adm-nav-link.is-active {
+    color: #fff;
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.28), rgba(6, 182, 212, 0.10));
+    box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 18px -6px rgba(139, 92, 246, 0.55);
+  }
+  .adm-nav-link.is-active::before {
+    content: '';
+    position: absolute;
+    left: -0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 60%;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, #8b5cf6, #06b6d4);
+    box-shadow: 0 0 12px #8b5cf6;
+  }
+  .adm-nav-link.is-active .adm-nav-icon {
+    color: #a78bfa;
+  }
+
+  /* Footer */
   .adm-sidebar-foot {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-3);
+    gap: 0.7rem;
+    padding: 0.9rem 0.4rem 0.4rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin-top: 0.6rem;
   }
+
   .side-wallet {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    font-size: 0.75rem;
-    color: #a5b4fc;
+    gap: 0.5rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     min-width: 0;
   }
-  .side-wallet #side-wallet-text {
+  .wallet-blockie {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(139, 92, 246, 0.15);
+  }
+  .wallet-addr {
+    flex: 1;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-family: var(--font-mono);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: #c4b5fd;
   }
-  .wallet-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #22c55e;
+  .wallet-copy {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
     flex-shrink: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted, #94a3b8);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
   }
+  .wallet-copy:hover {
+    background: rgba(139, 92, 246, 0.16);
+    color: #a78bfa;
+  }
+  .wallet-copy:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.6);
+  }
+
   .side-network {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     width: fit-content;
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.6875rem;
+    font-size: 0.68rem;
     font-weight: 600;
     color: #86efac;
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.25);
+    background: rgba(34, 197, 94, 0.10);
+    border: 1px solid rgba(34, 197, 94, 0.28);
   }
+  .net-pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+    animation: net-ping 1.8s ease-out infinite;
+  }
+  @keyframes net-ping {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+    70%  { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+
   .logout {
     width: 100%;
     border: none;
@@ -99,10 +342,29 @@ const items = [
     text-align: left;
     font-family: inherit;
     color: #fca5a5;
-    padding-left: 0;
+    padding: 0.55rem 0.7rem;
   }
   .logout:hover {
     background: rgba(239, 68, 68, 0.12);
     color: #fecaca;
+  }
+  .logout:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.6);
+  }
+
+  /* Collapse-safe */
+  .adm-nav-label,
+  .adm-brand-text,
+  .wallet-addr {
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .adm-sidebar { padding: 0.9rem 0.6rem; }
+    .adm-nav-link { padding: 0.55rem 0.6rem; font-size: 0.82rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .net-pulse { animation: none; }
+    .adm-nav-link { transition: none; }
   }
 </style>

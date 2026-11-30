@@ -4,42 +4,313 @@ interface Props { network?: string; chainId?: number; contractAddress?: string; 
 const { network = 'sepolia', chainId = 11155111, contractAddress = '', wallet = '', blockNumber = 0, lastSyncedAt = Date.now() } = Astro.props;
 ---
 <section class="info-card">
+  <!-- ambient glow -->
+  <div class="info-glow" aria-hidden="true"></div>
+  <div class="info-grid-overlay" aria-hidden="true"></div>
+
   <div class="info-head">
-    <div class="info-title"><span class="dot"></span><strong>Blockchain Connected</strong><span class="badge">Sepolia</span></div>
-    <button class="refresh-btn" id="refresh-chain-btn">↻ Refresh</button>
+    <div class="info-title">
+      <span class="dot"></span>
+      <strong>Blockchain Connected</strong>
+      <span class="badge">Sepolia</span>
+    </div>
+    <button class="refresh-btn" id="refresh-chain-btn" aria-label="Refresh blockchain data">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+        <path d="M21 3v5h-5"/>
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+        <path d="M3 21v-5h5"/>
+      </svg>
+      Refresh
+    </button>
   </div>
-  <p class="synced">Last synced: <span id="last-synced">{timeAgo(lastSyncedAt)}</span> · Latest block: <span id="latest-block">#{blockNumber}</span></p>
+
+  <p class="synced">
+    Last synced: <span id="last-synced">{timeAgo(lastSyncedAt)}</span>
+    <span class="sep-dot">·</span>
+    Latest block: <span id="latest-block" class="mono">#{blockNumber}</span>
+  </p>
+
   <div class="info-grid">
-    <div class="info-item"><span class="label">Network</span><span class="value" id="chain-network">{network}</span></div>
-    <div class="info-item"><span class="label">Chain ID</span><span class="value" id="chain-id-value">{chainId}</span></div>
+    <div class="info-item">
+      <span class="label">Network</span>
+      <span class="value" id="chain-network">{network}</span>
+    </div>
+    <div class="info-item">
+      <span class="label">Chain ID</span>
+      <span class="value mono" id="chain-id-value">{chainId}</span>
+    </div>
     <div class="info-item">
       <span class="label">Contract</span>
       <span class="value mono" id="contract-value">{shortenAddress(contractAddress)}</span>
-      <span class="actions"><button data-copy={contractAddress} id="copy-contract-btn">Copy</button><a id="contract-etherscan" href={`https://sepolia.etherscan.io/address/${contractAddress}`} target="_blank" rel="noopener">Etherscan ↗</a></span>
+      <span class="actions">
+        <button data-copy={contractAddress} id="copy-contract-btn">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          Copy
+        </button>
+        <a id="contract-etherscan" href={`https://sepolia.etherscan.io/address/${contractAddress}`} target="_blank" rel="noopener">
+          Etherscan
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </span>
     </div>
     <div class="info-item">
       <span class="label">Wallet</span>
       <span class="value mono" id="wallet-value">{shortenAddress(wallet)}</span>
-      <span class="actions"><button data-copy={wallet} id="copy-wallet-btn">Copy</button><a id="wallet-etherscan" href={`https://sepolia.etherscan.io/address/${wallet}`} target="_blank" rel="noopener">Etherscan ↗</a></span>
+      <span class="actions">
+        <button data-copy={wallet} id="copy-wallet-btn">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          Copy
+        </button>
+        <a id="wallet-etherscan" href={`https://sepolia.etherscan.io/address/${wallet}`} target="_blank" rel="noopener">
+          Etherscan
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </span>
     </div>
   </div>
+
   <p class="copy-feedback" id="copy-feedback" hidden>Copied!</p>
 </section>
+
 <style>
-  .info-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; }
-  .info-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .info-title { display: flex; align-items: center; gap: 10px; } .info-title strong { font-size: 15px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px #dcfce7; animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
-  .badge { background: #dcfce7; color: #15803d; font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
-  .refresh-btn { background: #f1f5f9; border: none; padding: 7px 12px; border-radius: 999px; font-weight: 600; cursor: pointer; font-size: 13px; }
-  .synced { color: #64748b; font-size: 13px; margin: 8px 0 16px; }
-  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
-  .info-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; font-weight: 700; } .value { font-size: 14px; font-weight: 600; } .mono { font-family: 'JetBrains Mono', monospace; }
-  .actions { display: flex; gap: 12px; } .actions button, .actions a { font-size: 12px; color: #6366f1; font-weight: 600; background: none; border: none; cursor: pointer; padding: 0; }
-  .copy-feedback { color: #16a34a; font-size: 13px; font-weight: 600; margin: 10px 0 0; }
-  @media (max-width: 640px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: rgba(15, 15, 22, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      0 10px 30px -12px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    color: #f5f5f7;
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    animation: cardFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Ambient purple glow di pojok kanan atas */
+  .info-glow {
+    position: absolute;
+    top: -100px;
+    right: -80px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.35), transparent 70%);
+    filter: blur(50px);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Grid overlay halus */
+  .info-grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(139, 92, 246, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse at 100% 0%, black 20%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at 100% 0%, black 20%, transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* ---- HEADER ---- */
+  .info-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .info-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .info-title strong {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15), 0 0 12px rgba(16, 185, 129, 0.6);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.9); }
+  }
+
+  .badge {
+    background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    letter-spacing: 0.03em;
+  }
+
+  .refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    font-size: 12.5px;
+    transition: all 0.2s ease;
+  }
+
+  .refresh-btn:hover {
+    background: rgba(139, 92, 246, 0.15);
+    border-color: rgba(139, 92, 246, 0.4);
+    color: #c4b5fd;
+  }
+
+  .refresh-btn:hover .refresh-icon {
+    transform: rotate(180deg);
+  }
+
+  .refresh-icon {
+    transition: transform 0.5s ease;
+  }
+
+  /* ---- SYNC TEXT ---- */
+  .synced {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 10px 0 18px;
+    line-height: 1.5;
+  }
+
+  .synced .mono {
+    color: #c4b5fd;
+    font-weight: 600;
+  }
+
+  .sep-dot {
+    margin: 0 4px;
+    opacity: 0.5;
+  }
+
+  /* ---- GRID ---- */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #64748b;
+    font-weight: 700;
+  }
+
+  .value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- ACTIONS ---- */
+  .actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 2px;
+  }
+
+  .actions button,
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #a5b4fc;
+    font-weight: 600;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .actions button:hover,
+  .actions a:hover {
+    color: #c4b5fd;
+  }
+
+  /* ---- COPY FEEDBACK ---- */
+  .copy-feedback {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    font-size: 12.5px;
+    font-weight: 600;
+    margin: 12px 0 0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: inline-block;
+    animation: feedbackIn 0.3s ease;
+  }
+
+  @keyframes feedbackIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 640px) {
+    .info-grid { grid-template-columns: 1fr; gap: 16px; }
+    .info-card { padding: 18px; border-radius: 16px; }
+  }
 </style>
+
 <script>
   document.querySelectorAll('[data-copy]').forEach(function(btn) {
     btn.addEventListener('click', async function() {

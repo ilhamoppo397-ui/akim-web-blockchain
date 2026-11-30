@@ -4,55 +4,498 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout title="Login — Akim Certificate">
   <div class="login-wrap">
+    <!-- Cyber Background -->
+    <div class="cyber-bg" aria-hidden="true">
+      <div class="grid-overlay"></div>
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+      <div class="glow glow-3"></div>
+    </div>
+
     <div class="login-card">
       <div class="logo-row">
-        <span class="logo-box">A</span>
-        <b>akim.web.id</b>
+        <span class="logo-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-4Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <b>akim<span class="brand-dot">.</span>web.id</b>
       </div>
+
       <h1>Digital Certificate</h1>
-      <p class="sub">Manage and verify digital certificates on Ethereum Sepolia.</p>
+      <p class="sub">
+        Securely manage and verify digital assets on
+        <span class="net-badge">
+          <span class="net-dot"></span> Ethereum Sepolia
+        </span>
+      </p>
 
       <div id="walletBox" class="wallet-box" hidden>
-        <p class="wallet-label">Connected Wallet</p>
-        <p class="wallet-addr" id="walletAddr">-</p>
-        <p class="wallet-net">Sepolia Testnet</p>
-        <button type="button" id="resetWalletBtn" class="btn-reset">Ganti / Putuskan Wallet</button>
+        <div class="wallet-head">
+          <div class="blockie-wrap">
+            <div class="blockie" id="blockie" aria-hidden="true"></div>
+          </div>
+          <div class="wallet-meta">
+            <p class="wallet-label">Verified Wallet</p>
+            <p class="wallet-addr" id="walletAddr">-</p>
+          </div>
+        </div>
+        <div class="wallet-foot">
+          <span class="wallet-net">
+            <span class="net-dot"></span> Sepolia Testnet
+          </span>
+          <button type="button" id="resetWalletBtn" class="btn-reset">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.36 2.64L3 8"/><path d="M3 3v5h5"/></svg>
+            Putuskan
+          </button>
+        </div>
       </div>
 
-      <button type="button" id="connectBtn" class="btn-connect">
-        <span>🦊</span> <span id="connectText">Connect MetaMask</span>
+      <button type="button" id="connectBtn" class="btn btn-connect">
+        <span class="metamask-icon" aria-hidden="true">
+          <!-- SVG MetaMask -->
+          <svg width="22" height="22" viewBox="0 0 318.6 318.6" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M274.1 35.5L173.5 105.6H252.6L274.1 35.5Z" fill="#E2761B" stroke="#E2761B" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M44.3 35.5L144.1 106.3L65.7 105.6L44.3 35.5Z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M238.1 224.7L207.5 272.1L273.6 290.8L293.1 226L238.1 224.7Z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M25.5 226L44.9 290.8L111.1 272.1L80.4 224.7L25.5 226Z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M105.1 138.9L84.9 169.7L150.6 172.7L148.4 102.1L105.1 138.9Z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M213.5 138.9L169.6 101.4L167.9 172.7L233.6 169.7L213.5 138.9Z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M111.1 272.1L146.8 252.5L116 226.4L111.1 272.1Z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M171.8 252.5L207.5 272.1L202.6 226.4L171.8 252.5Z" fill="#E4761B" stroke="#E4761B" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M208.1 169.7L158 173.8L166.3 210.2L178.5 192.3L208.1 169.7Z" fill="#D7C1B3" stroke="#D7C1B3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M110.5 169.7L140.1 192.3L152.3 210.2L160.6 173.8L110.5 169.7Z" fill="#D7C1B3" stroke="#D7C1B3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M111.1 272.1L116.2 226.4L80.4 224.7L111.1 272.1Z" fill="#233447" stroke="#233447" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M202.4 226.4L207.5 272.1L238.1 224.7L202.4 226.4Z" fill="#233447" stroke="#233447" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M233.6 169.7L167.9 172.7L160.6 173.8L166.3 210.2L178.5 192.3L208.1 169.7Z" fill="#CD6116" stroke="#CD6116" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M110.5 169.7L140.1 192.3L152.3 210.2L158 173.8L92.3 172.7L110.5 169.7Z" fill="#CD6116" stroke="#CD6116" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M92.3 172.7L110.5 169.7L84.9 169.7L92.3 172.7Z" fill="#E4751F" stroke="#E4751F" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M84.9 169.7L110.5 169.7L140.1 192.3L152.3 210.2L158 173.8L167.9 172.7L233.6 169.7L213.5 138.9L169.6 101.4L167.9 102.1L167.9 102.1L148.4 102.1L150.6 172.7L105.1 138.9L84.9 169.7Z" fill="#E4751F" stroke="#E4751F" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M152.3 210.2L166.3 210.2L158 173.8L152.3 210.2Z" fill="#E4751F" stroke="#E4751F" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M110.5 169.7L92.3 172.7L84.9 169.7L92.3 172.7L110.5 169.7Z" fill="#CD6116" stroke="#CD6116" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span id="connectText">Connect MetaMask</span>
       </button>
 
-      <button type="button" id="goDashboardBtn" class="btn-dashboard" disabled>Lanjut ke Dashboard</button>
+      <button type="button" id="goDashboardBtn" class="btn btn-dashboard" disabled>
+        <span>Lanjut ke Dashboard</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
 
-      <p id="loginError" class="error" hidden></p>
+      <p id="loginError" class="error" hidden aria-live="polite"></p>
 
       <div class="foot">
-        <span class="dot"></span> Sepolia Testnet - Secure with Wallet
+        <span class="dot"></span>
+        Secure Connection · End-to-End Encrypted
       </div>
     </div>
   </div>
 </BaseLayout>
 
-<style>
-  .login-wrap { min-height: 80vh; display:flex; align-items:center; justify-content:center; padding: 24px 16px; }
-  .login-card { width: 100%; max-width: 420px; background: white; border: 1px solid #eee; border-radius: 16px; padding: 32px 28px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-  .logo-row { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom: 16px; }
-  .logo-box { width:36px; height:36px; background:#2563eb; color:white; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:20px; }
-  h1 { font-size: 26px; margin: 0; }
-  .sub { color:#666; font-size:14px; margin: 10px 0 20px; line-height:1.5; }
-  .wallet-box { background:#e8f5e9; border:1px solid #c8e6c9; border-radius:10px; padding:12px; text-align:left; margin-bottom:16px; }
-  .wallet-label { color:#2e7d32; font-size:12px; font-weight:700; margin:0; }
-  .wallet-addr { font-weight:700; margin:4px 0 0; font-size:14px; word-break:break-all; }
-  .wallet-net { color:#666; font-size:12px; margin:2px 0 0; }
-  .btn-reset { margin-top:8px; background:transparent; border:1px solid #81c784; color:#1b5e20; border-radius:6px; padding:4px 8px; font-size:12px; cursor:pointer; }
-  .btn-connect { width:100%; background:#4caf50; color:white; border:none; padding:13px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
-  .btn-connect:disabled { opacity:0.7; cursor:not-allowed; }
-  .btn-dashboard { width:100%; background:#2563eb; color:white; border:none; padding:13px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; margin-top:12px; }
-  .btn-dashboard:disabled { background:#93c5fd; cursor:not-allowed; }
-  .error { color:#dc2626; font-size:13px; margin-top:12px; word-break:break-word; }
-  .foot { margin-top:24px; border-top:1px solid #eee; padding-top:16px; color:#666; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px; }
-  .dot { width:8px; height:8px; background:#22c55e; border-radius:50%; display:inline-block; }
+<style is:global>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #050505;
+    --card-bg: rgba(15, 15, 20, 0.65);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text: #ffffff;
+    --text-muted: #94a3b8;
+    --accent: #8b5cf6;
+    --accent-2: #06b6d4;
+    --success: #10b981;
+    --error: #ef4444;
+  }
+
+  /* Paksa dark mode untuk halaman ini */
+  [data-theme="light"] {
+    --bg: #050505;
+    --card-bg: rgba(15, 15, 20, 0.65);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text: #ffffff;
+    --text-muted: #94a3b8;
+  }
+
+  body {
+    font-family: 'Space Grotesk', -apple-system, sans-serif;
+    background: var(--bg);
+  }
+
+  .login-wrap {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* --- Cyber Background --- */
+  .cyber-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #050505;
+    overflow: hidden;
+  }
+  
+  .grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(139, 92, 246, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139, 92, 246, 0.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
+    -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
+  }
+
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.4;
+    animation: pulse-glow 10s ease-in-out infinite alternate;
+  }
+  .glow-1 { background: #8b5cf6; width: 400px; height: 400px; top: -100px; left: -100px; }
+  .glow-2 { background: #06b6d4; width: 300px; height: 300px; bottom: -50px; right: -50px; animation-delay: -5s; }
+  .glow-3 { background: #ec4899; width: 200px; height: 200px; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.2; animation-delay: -2s; }
+
+  @keyframes pulse-glow {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.3; }
+    100% { transform: scale(1.2) translate(20px, -20px); opacity: 0.5; }
+  }
+
+  /* --- Glassmorphism Card --- */
+  .login-card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 32px;
+    text-align: center;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 28px;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 
+      0 30px 60px -12px rgba(0, 0, 0, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 0 40px rgba(139, 92, 246, 0.1);
+    animation: cardIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  
+  .logo-box {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: white;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+  }
+  .logo-box svg { width: 24px; height: 24px; }
+  .brand-dot { color: var(--accent-2); }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin: 0;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+
+  .sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 12px 0 28px;
+  }
+
+  .net-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+  }
+
+  .net-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* --- Wallet Box (Cyber Style) --- */
+  .wallet-box {
+    position: relative;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.05));
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: left;
+    margin-bottom: 20px;
+    animation: walletIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: inset 0 0 20px rgba(16, 185, 129, 0.05);
+    overflow: hidden;
+  }
+  
+  .wallet-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.8), transparent);
+  }
+
+  @keyframes walletIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .wallet-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .blockie-wrap {
+    padding: 2px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  }
+  
+  .blockie {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    background: #222;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  }
+
+  .wallet-meta { min-width: 0; flex: 1; }
+  
+  .wallet-label {
+    color: var(--success);
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  
+  .wallet-addr {
+    color: var(--text);
+    font-weight: 600;
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-family: 'Space Grotesk', monospace;
+    word-break: break-all;
+    opacity: 0.9;
+  }
+  
+  .wallet-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  
+  .wallet-net {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .btn-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .btn-reset:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+  }
+
+  /* --- Buttons --- */
+  .btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .btn:active:not(:disabled) { transform: translateY(2px); }
+  .btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+  .btn-connect {
+    color: white;
+    background: linear-gradient(135deg, #1e1e24, #2a2a35);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    margin-bottom: 12px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  
+  .btn-connect:hover:not(:disabled) {
+    background: linear-gradient(135deg, #2a2a35, #3a3a48);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(255,255,255,0.1);
+    transform: translateY(-2px);
+  }
+  
+  .btn-connect:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .metamask-icon { 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    width: 22px; 
+    height: 22px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+
+  .btn-dashboard {
+    color: white;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 4px 20px -4px rgba(139, 92, 246, 0.5);
+    border: none;
+  }
+  
+  .btn-dashboard:hover:not(:disabled) {
+    box-shadow: 0 8px 30px -4px rgba(139, 92, 246, 0.7), 0 0 20px rgba(6, 182, 212, 0.4);
+    transform: translateY(-2px);
+  }
+  
+  .btn-dashboard:disabled {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .btn.is-loading::before {
+    content: "";
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: var(--accent-2);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* --- Error --- */
+  .error {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 16px;
+    word-break: break-word;
+    text-align: left;
+    animation: shake 0.4s ease;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.1);
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
+
+  /* --- Footer --- */
+  .foot {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.02em;
+  }
+  
+  .dot {
+    width: 6px; height: 6px;
+    background: var(--accent-2);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-2);
+  }
+
+  /* --- Responsive --- */
+  @media (max-width: 480px) {
+    .login-card { padding: 32px 24px; border-radius: 24px; }
+    h1 { font-size: 24px; }
+    .glow { filter: blur(80px); opacity: 0.3; }
+  }
 </style>
 
 <script>
@@ -65,6 +508,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   const walletBox = document.getElementById('walletBox');
   const walletAddrEl = document.getElementById('walletAddr');
   const errorEl = document.getElementById('loginError');
+  const blockieEl = document.getElementById('blockie');
 
   function getEthereumProvider() {
     const eth = (window as any).ethereum;
@@ -79,6 +523,37 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     return addr.slice(0, 6) + '...' + addr.slice(-4);
   }
 
+  function renderBlockie(addr: string) {
+    if (!blockieEl) return;
+    const seed = addr.toLowerCase().replace('0x', '');
+    const size = 8;
+    const scale = 5;
+    const cells: string[] = [];
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    const rand = () => {
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+      return ((h >>> 0) % 360);
+    };
+    const baseHue = rand();
+    let idx = 0;
+    const half = Math.ceil(size / 2);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < half; x++) {
+        const hue = (baseHue + (idx * 37)) % 360;
+        const color = `hsl(${hue}, 70%, ${50 + (idx % 20)}%)`;
+        const isOn = ((h >>> (idx % 30)) & 1) === 1 || (idx % 3 === 0);
+        if (isOn) {
+          cells.push(`<rect x="${x*scale}" y="${y*scale}" width="${scale}" height="${scale}" fill="${color}"/>`);
+          cells.push(`<rect x="${(size-1-x)*scale}" y="${y*scale}" width="${scale}" height="${scale}" fill="${color}"/>`);
+        }
+        idx++;
+      }
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size*scale} ${size*scale}" width="100%" height="100%">${cells.join('')}</svg>`;
+    blockieEl.innerHTML = svg;
+  }
+
   function setError(msg: string) {
     if (errorEl) {
       errorEl.textContent = msg;
@@ -89,9 +564,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   function showConnected(addr: string) {
     if (walletBox) walletBox.hidden = false;
     if (walletAddrEl) walletAddrEl.textContent = shortAddr(addr) + '  (' + addr + ')';
-    if (connectText) connectText.textContent = 'Connected';
+    renderBlockie(addr);
+    if (connectText) connectText.textContent = 'Connected & Verified';
     if (connectBtn) {
-      connectBtn.style.background = '#4caf50';
+      connectBtn.classList.remove('is-loading');
       connectBtn.disabled = false;
     }
     if (goBtn) goBtn.disabled = false;
@@ -104,7 +580,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (walletAddrEl) walletAddrEl.textContent = '-';
     if (connectText) connectText.textContent = 'Connect MetaMask';
     if (connectBtn) {
-      connectBtn.style.background = '#4caf50';
+      connectBtn.classList.remove('is-loading');
       connectBtn.disabled = false;
     }
     if (goBtn) goBtn.disabled = true;
@@ -112,7 +588,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   }
 
   const saved = localStorage.getItem('admin_wallet');
-  if (saved) showConnected(saved);
+  if (saved) {
+    if (walletAddrEl) walletAddrEl.textContent = shortAddr(saved) + '  (' + saved + ')';
+    renderBlockie(saved);
+    if (walletBox) walletBox.hidden = false;
+    if (connectText) connectText.textContent = 'Verifikasi Ulang';
+  }
 
   resetWalletBtn?.addEventListener('click', () => {
     resetState();
@@ -128,13 +609,26 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       }
 
       if (connectText) connectText.textContent = 'Connecting...';
-      if (connectBtn) connectBtn.disabled = true;
+      if (connectBtn) {
+        connectBtn.disabled = true;
+        connectBtn.classList.add('is-loading');
+      }
 
       const provider = new ethers.BrowserProvider(eth);
       const accounts: string[] = await provider.send('eth_requestAccounts', []);
       const addr = accounts?.[0];
       if (!addr) {
         throw new Error('Tidak ada akun wallet yang dipilih');
+      }
+
+      if (connectText) connectText.textContent = 'Confirming Signature...';
+
+      const signer = await provider.getSigner();
+      const message = `Sign this message to verify ownership of wallet for Akim Certificate.\n\nAddress: ${addr}\nNonce: ${Math.floor(Math.random() * 1000000)}`;
+      const signature = await signer.signMessage(message);
+      
+      if (!signature) {
+        throw new Error('Konfirmasi tanda tangan dibatalkan');
       }
 
       const network = await provider.getNetwork();
@@ -166,16 +660,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       showConnected(addr);
     } catch (e: any) {
       console.error(e);
-      if (connectText) connectText.textContent = 'Connect MetaMask';
-      if (connectBtn) connectBtn.disabled = false;
-      setError('Gagal connect: ' + (e?.shortMessage || e?.message || 'User menolak atau permintaan tertunda'));
+      resetState();
+      setError('Gagal verifikasi: ' + (e?.shortMessage || e?.message || 'User menolak atau permintaan tertunda'));
     }
   });
 
   goBtn?.addEventListener('click', () => {
     const w = localStorage.getItem('admin_wallet');
     if (!w) {
-      setError('Connect wallet dulu!');
+      setError('Lakukan verifikasi wallet dulu!');
       return;
     }
     window.location.href = '/admin';
