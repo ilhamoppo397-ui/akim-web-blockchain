@@ -1,0 +1,101 @@
+---
+// Kerangka halaman Buat Massal, Template, dan Pengaturan.
+import '../styles/admin.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from './Sidebar.astro';
+
+interface Props {
+  title: string;
+  active: string;
+  heading: string;
+  sub: string;
+}
+
+const { title, active, heading, sub } = Astro.props;
+---
+
+<BaseLayout title={`${title} — Akim Certificate`} description={sub}>
+  <div class="admin-shell" id="admin-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
+      <div class="sidebar-inner">
+        <Sidebar active={active} />
+      </div>
+    </aside>
+
+    <button type="button" class="btn-sidebar-edge" id="sidebar-toggle-btn" aria-label="Buka atau tutup sidebar" aria-expanded="true">
+      <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
+    </button>
+
+    <main class="admin-main">
+      <div class="content-container">
+        <header class="page-head">
+          <p class="page-label">Admin</p>
+          <h1>{heading}</h1>
+          <p class="page-sub">{sub}</p>
+        </header>
+        <slot />
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  if (!localStorage.getItem('admin_wallet')) {
+    window.location.href = '/admin/login';
+  }
+
+  const shell = document.getElementById('admin-shell');
+  const toggle = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement | null;
+  const arrow = document.getElementById('sidebar-arrow-icon');
+  const aside = document.getElementById('sidebar-aside');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const KEY = 'akim_admin_sidebar_collapsed';
+  let collapsed = localStorage.getItem(KEY) === 'true';
+  let mobileOpen = false;
+  const isMobile = () => window.innerWidth <= 900;
+
+  function place() {
+    if (!toggle) return;
+    toggle.style.left =
+      isMobile() || collapsed || !aside
+        ? '14px'
+        : `${Math.max(14, Math.round(aside.getBoundingClientRect().right - 15))}px`;
+  }
+
+  function sync() {
+    const mobile = isMobile();
+    shell?.classList.toggle('is-collapsed', !mobile && collapsed);
+    aside?.classList.toggle('mobile-open', mobile && mobileOpen);
+    backdrop?.classList.toggle('open', mobile && mobileOpen);
+    const expanded = mobile ? mobileOpen : !collapsed;
+    toggle?.setAttribute('aria-expanded', String(expanded));
+    if (arrow) arrow.textContent = expanded ? '‹' : '›';
+    place();
+    window.setTimeout(place, 240);
+  }
+
+  toggle?.addEventListener('click', () => {
+    if (isMobile()) mobileOpen = !mobileOpen;
+    else {
+      collapsed = !collapsed;
+      localStorage.setItem(KEY, String(collapsed));
+    }
+    sync();
+  });
+  backdrop?.addEventListener('click', () => { mobileOpen = false; sync(); });
+  window.addEventListener('resize', () => { if (!isMobile()) mobileOpen = false; sync(); });
+  sync();
+
+  let timer: number | undefined;
+  (window as any).pageToast = (message: string) => {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => el.classList.remove('show'), 2400);
+  };
+</script>

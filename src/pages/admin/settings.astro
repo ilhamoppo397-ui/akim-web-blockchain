@@ -1,0 +1,243 @@
+---
+import { ACTIVE_NETWORK } from '../../lib/networks';
+import AdminPage from '../../components/AdminPage.astro';
+---
+
+<AdminPage title="Pengaturan" active="settings" heading="Pengaturan" sub="Kelola penerbit, wallet, jaringan blockchain, dan data panel admin.">
+  <form class="create-form" id="issuer-form" novalidate>
+    <div class="form-grid">
+      <div class="input-wrapper">
+        <label for="set-issuer">Penerbit Bawaan</label>
+        <input type="text" id="set-issuer" />
+        <small>Terisi otomatis di Buat Sertifikat, Buat Massal, dan Template.</small>
+      </div>
+    </div>
+    <div class="row-actions"><button type="submit" class="btn">Simpan</button></div>
+  </form>
+
+  <section class="set-card">
+    <h3>Jaringan Blockchain</h3>
+    <p class="muted">Sertifikat saat ini diterbitkan di <strong>{ACTIVE_NETWORK.label}</strong>. Di sini Anda menyiapkan jaringan lain: pindahkan MetaMask, lalu cek apakah kontrak sudah terpasang. Jaringan penerbitan diganti lewat file .env, bukan dari tombol di sini.</p>
+    <div class="net-grid" id="net-grid"></div>
+  </section>
+
+  <section class="set-card">
+    <h3>Tampilan</h3>
+    <div class="row-actions">
+      <button type="button" class="btn-secondary" data-theme-set="light">Mode Terang</button>
+      <button type="button" class="btn-secondary" data-theme-set="dark">Mode Gelap</button>
+    </div>
+  </section>
+
+  <section class="set-card">
+    <h3>Wallet dan Jaringan</h3>
+    <dl class="set-list" aria-live="polite">
+      <div><dt>Alamat wallet</dt><dd id="set-address">—</dd></div>
+      <div><dt>Jaringan MetaMask</dt><dd id="set-network">—</dd></div>
+      <div><dt>Saldo untuk gas</dt><dd id="set-balance">—</dd></div>
+      <div><dt>Izin menerbitkan</dt><dd id="set-owner">—</dd></div>
+      <div><dt>Alamat kontrak</dt><dd><a id="set-contract" target="_blank" rel="noopener">—</a></dd></div>
+    </dl>
+    <p class="muted" id="set-error" role="alert"></p>
+    <div class="row-actions">
+      <button type="button" class="btn" id="set-check">Cek Sekarang</button>
+      <button type="button" class="btn-secondary" id="set-copy">Salin Alamat Kontrak</button>
+    </div>
+  </section>
+
+  <section class="set-card">
+    <h3>Data dan Cadangan</h3>
+    <p class="muted">Template, penerbit bawaan, dan alamat kontrak tersimpan di browser ini saja. Unduh cadangan sebelum ganti komputer atau hapus data browser.</p>
+    <div class="row-actions">
+      <button type="button" class="btn-secondary" id="set-export">Unduh Cadangan</button>
+      <label class="btn-secondary" for="set-import">Pulihkan Cadangan</label>
+      <input type="file" id="set-import" accept="application/json,.json" hidden />
+      <button type="button" class="btn-secondary" id="set-clear-bulk">Hapus Daftar Buat Massal</button>
+    </div>
+  </section>
+
+  <section class="set-card">
+    <h3>Sesi Admin</h3>
+    <p class="muted">Masuk sebagai <span id="set-session">—</span></p>
+    <div class="row-actions"><button type="button" class="btn-danger-revoke" id="set-logout">Keluar dari Panel</button></div>
+  </section>
+</AdminPage>
+
+<script>
+  import { ethers } from 'ethers';
+  import { BLOCKCHAIN_CONFIG, CERTIFICATE_ABI, configFor } from '../../lib/blockchain';
+  import { hasMetaMask } from '../../lib/writeContract';
+  import { getDefaultIssuer, setDefaultIssuer, getTemplates, saveTemplates, escapeHtml } from '../../lib/admin-store';
+  import { NETWORKS, ACTIVE_NETWORK, getSavedContracts, saveContract, switchWalletNetwork } from '../../lib/networks';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const toast = (m: string) => (window as any).pageToast(m);
+
+  const issuerInput = $<HTMLInputElement>('set-issuer');
+  issuerInput.value = getDefaultIssuer();
+  $('issuer-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = issuerInput.value.trim();
+    if (!value) return toast('Nama penerbit tidak boleh kosong');
+    setDefaultIssuer(value);
+    toast('Penerbit bawaan disimpan');
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const theme = button.dataset.themeSet!;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    });
+  });
+
+  const contractLink = $<HTMLAnchorElement>('set-contract');
+  contractLink.textContent = BLOCKCHAIN_CONFIG.contractAddress;
+  contractLink.href = `${ACTIVE_NETWORK.explorer}/address/${BLOCKCHAIN_CONFIG.contractAddress}`;
+
+  $('set-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(BLOCKCHAIN_CONFIG.contractAddress);
+      toast('Alamat kontrak disalin');
+    } catch {
+      toast('Gagal menyalin');
+    }
+  });
+
+  async function check() {
+    const set = (id: string, text: string) => { $(id).textContent = text; };
+    $('set-error').textContent = '';
+    ['set-address', 'set-network', 'set-balance', 'set-owner'].forEach((id) => set(id, 'Memeriksa...'));
+
+    try {
+      if (!hasMetaMask()) throw new Error('MetaMask tidak ditemukan.');
+      const ethereum = (window as any).ethereum;
+      const accounts: string[] = await ethereum.request({ method: 'eth_requestAccounts' });
+      const address = accounts[0];
+      set('set-address', address);
+
+      const provider = new ethers.BrowserProvider(ethereum);
+      const chainId = Number((await provider.getNetwork()).chainId);
+      const onSepolia = chainId === BLOCKCHAIN_CONFIG.chainId;
+      set('set-network', onSepolia ? `${ACTIVE_NETWORK.label} ✓` : `Salah jaringan (chain ID ${chainId})`);
+
+      const balance = Number(ethers.formatEther(await provider.getBalance(address)));
+      set('set-balance', `${balance.toFixed(4)} ${NETWORKS.find((n) => n.chainId === chainId)?.currency || 'ETH'}`);
+
+      if (!onSepolia) return set('set-owner', `Pindah ke ${ACTIVE_NETWORK.name} dulu`);
+      const contract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, provider);
+      const owner: string = await contract.getOwner();
+      set('set-owner', owner.toLowerCase() === address.toLowerCase() ? 'Ya, pemilik kontrak ✓' : 'Tidak, bukan pemilik kontrak');
+    } catch (err: any) {
+      ['set-address', 'set-network', 'set-balance', 'set-owner'].forEach((id) => {
+        if ($(id).textContent === 'Memeriksa...') set(id, '—');
+      });
+      $('set-error').textContent = `Gagal memeriksa: ${String(err?.shortMessage || err?.message || 'tidak diketahui').slice(0, 160)}`;
+    }
+  }
+  $('set-check').addEventListener('click', check);
+
+  // ---------- Jaringan ----------
+  const grid = $('net-grid');
+
+  function renderNetworks() {
+    const saved = getSavedContracts();
+    grid.innerHTML = NETWORKS.map((n) => {
+      const active = n.chainId === BLOCKCHAIN_CONFIG.chainId;
+      const address = configFor(n.chainId).contractAddress || saved[n.chainId] || '';
+      return `
+        <article class="net-card${active ? ' is-active' : ''}" data-chain="${n.chainId}">
+          <div class="net-head"><strong>${n.name}</strong><span class="status-badge ${active ? 'valid' : 'neutral'}">${active ? 'Dipakai' : n.testnet ? 'Uji coba' : 'Uang asli'}</span></div>
+          <p class="muted">${n.note}</p>
+          <label for="net-${n.chainId}">Alamat kontrak</label>
+          <input class="net-input" id="net-${n.chainId}" type="text" spellcheck="false" placeholder="0x... (belum dipasang)" value="${escapeHtml(address)}" ${active ? 'readonly' : ''} />
+          <p class="net-status" aria-live="polite"></p>
+          <div class="row-actions">
+            <button type="button" class="btn-mini" data-net="switch">Pindahkan MetaMask</button>
+            <button type="button" class="btn-mini" data-net="check">Cek Kontrak</button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  grid.addEventListener('click', async (e) => {
+    const button = (e.target as HTMLElement).closest('button[data-net]') as HTMLButtonElement | null;
+    const card = button?.closest<HTMLElement>('.net-card');
+    const net = NETWORKS.find((n) => n.chainId === Number(card?.dataset.chain));
+    if (!button || !card || !net) return;
+    const status = card.querySelector<HTMLElement>('.net-status')!;
+    const address = card.querySelector<HTMLInputElement>('.net-input')!.value.trim();
+    button.disabled = true;
+
+    try {
+      if (button.dataset.net === 'switch') {
+        await switchWalletNetwork(net);
+        status.textContent = `MetaMask sekarang di ${net.name}.`;
+      } else if (!ethers.isAddress(address)) {
+        status.textContent = 'Isi alamat kontrak yang benar (diawali 0x, 42 karakter).';
+      } else {
+        status.textContent = 'Memeriksa...';
+        const provider = new ethers.JsonRpcProvider(net.rpcUrl, net.chainId, { staticNetwork: true });
+        if ((await provider.getCode(address)) === '0x') {
+          status.textContent = 'Tidak ada kontrak di alamat ini pada jaringan tersebut.';
+        } else {
+          const owner: string = await new ethers.Contract(address, CERTIFICATE_ABI, provider).getOwner();
+          if (net.chainId !== BLOCKCHAIN_CONFIG.chainId) saveContract(net.chainId, address);
+          status.textContent = `Kontrak ditemukan ✓ Pemilik: ${owner.slice(0, 6)}...${owner.slice(-4)}`;
+        }
+      }
+    } catch (err: any) {
+      status.textContent = `Gagal: ${String(err?.shortMessage || err?.message || 'tidak diketahui').slice(0, 140)}`;
+    }
+    button.disabled = false;
+  });
+  renderNetworks();
+
+  // ---------- Cadangan ----------
+  $('set-export').addEventListener('click', () => {
+    const data = { defaultIssuer: getDefaultIssuer(), templates: getTemplates(), contracts: getSavedContracts() };
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    link.download = 'akim-admin-cadangan.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  $<HTMLInputElement>('set-import').addEventListener('change', async (e) => {
+    const input = e.target as HTMLInputElement;
+    try {
+      const data = JSON.parse(await input.files![0].text());
+      if (!Array.isArray(data?.templates)) throw new Error('format');
+      if (!confirm('Template dan pengaturan sekarang akan diganti. Lanjutkan?')) return;
+      saveTemplates(data.templates.map((t: any) => ({
+        id: String(t.id), name: String(t.name), certType: String(t.certType), issuer: String(t.issuer),
+      })));
+      if (data.defaultIssuer) setDefaultIssuer(String(data.defaultIssuer));
+      for (const n of NETWORKS) {
+        const address = data.contracts?.[n.chainId];
+        if (ethers.isAddress(address)) saveContract(n.chainId, address);
+      }
+      issuerInput.value = getDefaultIssuer();
+      renderNetworks();
+      toast('Cadangan dipulihkan');
+    } catch {
+      toast('File cadangan tidak dikenali');
+    } finally {
+      input.value = '';
+    }
+  });
+
+  $('set-clear-bulk').addEventListener('click', () => {
+    if (!confirm('Hapus daftar Buat Massal? Sertifikat yang sudah terbit tetap ada.')) return;
+    localStorage.removeItem('akim_bulk_batch');
+    toast('Daftar Buat Massal dihapus');
+  });
+
+  // ---------- Sesi ----------
+  $('set-session').textContent = localStorage.getItem('admin_wallet') || '—';
+  $('set-logout').addEventListener('click', () => {
+    localStorage.removeItem('admin_wallet');
+    localStorage.removeItem('admin_connected_at');
+    window.location.href = '/admin/login';
+  });
+</script>

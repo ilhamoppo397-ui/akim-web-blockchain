@@ -1,4 +1,5 @@
 ---
+import { ACTIVE_NETWORK } from '../lib/networks';
 import { shortenAddress } from '../lib/format';
 
 interface Props {
@@ -9,34 +10,53 @@ interface Props {
 const { active = 'dashboard', wallet = '' } = Astro.props;
 
 const items = [
-  { key: 'dashboard',    href: '/admin',                     icon: 'dashboard', label: 'Dashboard' },
-  { key: 'certificates', href: '/admin/certificates',        icon: 'certificate', label: 'Certificates' },
-  { key: 'create',       href: '/admin/certificates/create', icon: 'plus', label: 'Create' },
-  { key: 'verify',       href: '/admin/verify',              icon: 'verify', label: 'Verify' },
-  { key: 'home',         href: '/',                          icon: 'home', label: 'Home' },
+  { key: 'dashboard',    href: '/admin',                     icon: 'dashboard',   label: 'Dashboard' },
+  { key: 'create',       href: '/admin/certificates/create', icon: 'plus',        label: 'Buat Sertifikat' },
+  { key: 'bulk',         href: '/admin/certificates/bulk',   icon: 'bulk',        label: 'Buat Massal' },
+  { key: 'certificates', href: '/admin/certificates',        icon: 'certificate', label: 'Daftar Sertifikat' },
+  { key: 'template',     href: '/admin/templates',           icon: 'template',    label: 'Template' },
+  { key: 'verify',       href: '/admin/verify',              icon: 'verify',      label: 'Verifikasi' },
+  { key: 'settings',     href: '/admin/settings',            icon: 'settings',    label: 'Pengaturan' },
+  { key: 'home',         href: '/certificate',                          icon: 'home',        label: 'Beranda' },
 ];
+
 ---
+<script is:inline>
+  try {
+    const t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+</script>
 <aside class="adm-sidebar" id="adm-sidebar" aria-label="Navigasi admin">
-  <a href="/admin" class="adm-brand">
-    <span class="adm-brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Z"/>
-        <path d="m9 12 2 2 4-4"/>
+  <div class="adm-sidebar-head">
+    <a href="/admin" class="adm-brand" aria-label="Akim Certificate">
+      <span class="adm-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </span>
+      <span class="adm-brand-text">
+        <span class="adm-brand-name">Akim</span>
+        <span class="adm-brand-sub">Certificate</span>
+      </span>
+    </a>
+    <button type="button" class="adm-sidebar-toggle" id="adm-sidebar-toggle" aria-label="Buka atau tutup sidebar" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
       </svg>
-    </span>
-    <span class="adm-brand-text">
-      <span class="adm-brand-name">Akim</span>
-      <span class="adm-brand-sub">Certificate</span>
-    </span>
-  </a>
+    </button>
+  </div>
 
   <ul class="adm-nav">
     {items.map((item) => (
       <li>
         <a
-          href={item.href}
-          class={`adm-nav-link${active === item.key ? ' is-active' : ''}`}
+          href={item.href || undefined}
+          class={`adm-nav-link${active === item.key ? ' is-active' : ''}${item.href ? '' : ' is-soon'}`}
+          aria-disabled={item.href ? undefined : 'true'}
           aria-current={active === item.key ? 'page' : undefined}
+          title={item.href ? item.label : `${item.label} (segera hadir)`}
         >
           <span class="adm-nav-icon" aria-hidden="true">
             {item.icon === 'dashboard' && (
@@ -67,6 +87,13 @@ const items = [
                 <path d="m9 12 2 2 4-4"/>
               </svg>
             )}
+            {['bulk', 'template', 'settings'].includes(item.icon) && (
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                {item.icon === 'bulk' && <path d="M12 15V3m0 0L7 8m5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>}
+                {item.icon === 'template' && <path d="M4 4h16v5H4zM4 13h7v7H4zM15 13h5v7h-5z"/>}
+                {item.icon === 'settings' && <path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 5v4m-4 6v4"/>}
+              </svg>
+            )}
             {item.icon === 'home' && (
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2v-9Z"/>
@@ -74,6 +101,7 @@ const items = [
             )}
           </span>
           <span class="adm-nav-label">{item.label}</span>
+          {!item.href && <span class="adm-soon">Segera</span>}
         </a>
       </li>
     ))}
@@ -96,7 +124,7 @@ const items = [
           <span class="wallet-dot"></span>
         )}
       </span>
-      <span id="side-wallet-text" class="wallet-addr">{wallet ? shortenAddress(wallet) : 'Connected'}</span>
+      <span id="side-wallet-text" class="wallet-addr">{wallet ? shortenAddress(wallet) : 'Terhubung'}</span>
       <button type="button" class="wallet-copy" data-copy={wallet} aria-label="Salin alamat wallet" title="Salin alamat">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="9" y="9" width="11" height="11" rx="2"/>
@@ -107,8 +135,13 @@ const items = [
 
     <span class="side-network" id="side-network-badge">
       <span class="net-pulse" aria-hidden="true"></span>
-      Sepolia
+      {ACTIVE_NETWORK.name}
     </span>
+
+    <button type="button" class="adm-nav-link adm-theme-side" aria-label="Ganti mode terang atau gelap">
+      <span class="adm-nav-icon" aria-hidden="true">◐</span>
+      <span class="adm-nav-label">Mode terang / gelap</span>
+    </button>
 
     <button type="button" class="adm-nav-link logout" id="logout-btn">
       <span class="adm-nav-icon" aria-hidden="true">
@@ -118,253 +151,145 @@ const items = [
           <path d="M21 12H9"/>
         </svg>
       </span>
-      <span class="adm-nav-label">Disconnect</span>
+      <span class="adm-nav-label">Keluar</span>
     </button>
   </div>
 </aside>
 
-<style>
-  .adm-sidebar {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-width: 0;
-    padding: 1.25rem 0.85rem;
-    background: rgba(15, 15, 22, 0.72);
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    overflow-x: hidden;
+<style is:global>
+  aside.adm-sidebar {
+    display: flex; flex-direction: column; gap: 0;
+    position: sticky; top: 0; height: 100vh; height: 100dvh;
+    width: 248px; flex-shrink: 0; padding: 1rem 0.75rem;
+    background: #121418; border-right: 1px solid #23272e;
+    color: #b9bec6; font-family: var(--font-sans);
+    z-index: 60; overflow: hidden; transition: width 0.22s ease, transform 0.22s ease;
+  }
+  .adm-sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-bottom: 0.875rem; margin-bottom: 0.875rem; border-bottom: 1px solid #23272e; }
+  .adm-sidebar .adm-brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; padding: 0; text-decoration: none; }
+  .adm-sidebar .adm-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: var(--accent-solid); color: #fff; }
+  .adm-sidebar .adm-brand-text { display: flex; flex-direction: column; line-height: 1.2; white-space: nowrap; }
+  .adm-sidebar .adm-brand-name { color: #fff; font-weight: 600; }
+  .adm-sidebar .adm-brand-sub { color: #8b929c; font-size: 0.75rem; }
+  .adm-sidebar-toggle { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 6px; border: 1px solid #2e333b; background: transparent; color: #8b929c; cursor: pointer; }
+  .adm-sidebar-toggle:hover { color: #fff; border-color: #454c56; }
+
+  .adm-sidebar .adm-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overflow-x: hidden; }
+  .adm-sidebar .adm-nav li { margin: 0; }
+  .adm-sidebar .adm-nav-link {
+    display: flex; align-items: center; gap: 0.7rem; width: 100%;
+    padding: 0.6rem 0.65rem; border: none; border-radius: 6px; background: transparent;
+    font: 500 0.875rem/1.4 var(--font-sans); color: #b9bec6; text-align: left;
+    text-decoration: none; white-space: nowrap; overflow: hidden; cursor: pointer;
+  }
+  .adm-sidebar .adm-nav-link:hover { background: #1b1f25; color: #fff; }
+  .adm-sidebar .adm-nav-link.is-active { background: var(--accent-solid); color: #fff; }
+  .adm-sidebar .adm-nav-link.is-soon { color: #69707a; cursor: default; }
+  .adm-sidebar .adm-nav-link.is-soon:hover { background: transparent; color: #69707a; }
+  .adm-soon { margin-left: auto; padding: 0 6px; border: 1px solid #2e333b; border-radius: 4px; font-size: 0.6875rem; }
+  .adm-sidebar .adm-nav-icon { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; }
+
+  .adm-sidebar .adm-sidebar-foot { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.5rem 0 0; padding: 0.75rem 0 0; border-top: 1px solid #23272e; border-radius: 0; background: none; }
+  .side-wallet { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.5rem; border: 1px solid #23272e; border-radius: 6px; overflow: hidden; }
+  .wallet-blockie { display: grid; place-items: center; width: 18px; height: 18px; flex-shrink: 0; }
+  .wallet-dot { width: 8px; height: 8px; border-radius: 50%; background: #34b77c; }
+  .adm-sidebar .wallet-addr { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 0.75rem var(--font-mono); color: #b9bec6; }
+  .wallet-copy { display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border: none; background: transparent; color: #8b929c; cursor: pointer; }
+  .wallet-copy:hover { color: #fff; }
+  .side-network { display: inline-flex; align-items: center; gap: 6px; padding: 0 0.5rem; font-size: 0.75rem; color: #34b77c; }
+  .net-pulse { width: 6px; height: 6px; border-radius: 50%; background: #34b77c; }
+  .adm-sidebar .logout { color: #ee8a86; }
+
+  aside.adm-sidebar.is-collapsed { width: 68px; padding-inline: 0.5rem; }
+  .adm-sidebar.is-collapsed :is(.adm-brand-text, .adm-nav-label, .adm-soon, .wallet-addr, .wallet-copy, .side-network) { display: none; }
+  .adm-sidebar.is-collapsed .adm-sidebar-head { flex-direction: column; }
+  .adm-sidebar.is-collapsed .adm-sidebar-toggle { transform: rotate(180deg); }
+  .adm-sidebar.is-collapsed .adm-nav-link { justify-content: center; }
+
+  @media (max-width: 900px) {
+    aside.adm-sidebar, aside.adm-sidebar.is-collapsed { position: fixed; top: 0; left: 0; width: min(272px, 84vw); transform: translateX(-100%); }
+    aside.adm-sidebar.is-open { transform: translateX(0); }
   }
 
-  /* Brand */
-  .adm-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.35rem 0.5rem 1rem;
-    text-decoration: none;
-    color: var(--text, #fff);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    margin-bottom: 0.9rem;
-  }
-  .adm-brand-mark {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    border-radius: 10px;
-    color: #fff;
-    background: linear-gradient(135deg, #8b5cf6, #06b6d4);
-    box-shadow: 0 0 18px rgba(139, 92, 246, 0.45);
-  }
-  .adm-brand-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.1;
-    min-width: 0;
-  }
-  .adm-brand-name {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-weight: 700;
-    font-size: 1rem;
-    background: linear-gradient(90deg, #a78bfa, #22d3ee);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .adm-brand-sub {
-    font-size: 0.65rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-muted, #94a3b8);
-  }
-
-  /* Nav */
-  .adm-nav {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex: 1;
-  }
-
-  .adm-nav-link {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.6rem 0.7rem;
-    border-radius: 10px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-muted, #94a3b8);
-    text-decoration: none;
-    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
-    outline: none;
-  }
-  .adm-nav-link:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.04);
-  }
-  .adm-nav-link:focus-visible {
-    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.6);
-  }
-  .adm-nav-icon {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    color: currentColor;
-    transition: color 0.18s ease;
-  }
-
-  /* Active */
-  .adm-nav-link.is-active {
-    color: #fff;
-    background: linear-gradient(90deg, rgba(139, 92, 246, 0.28), rgba(6, 182, 212, 0.10));
-    box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 18px -6px rgba(139, 92, 246, 0.55);
-  }
-  .adm-nav-link.is-active::before {
-    content: '';
-    position: absolute;
-    left: -0.85rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px;
-    height: 60%;
-    border-radius: 0 4px 4px 0;
-    background: linear-gradient(180deg, #8b5cf6, #06b6d4);
-    box-shadow: 0 0 12px #8b5cf6;
-  }
-  .adm-nav-link.is-active .adm-nav-icon {
-    color: #a78bfa;
-  }
-
-  /* Footer */
-  .adm-sidebar-foot {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    padding: 0.9rem 0.4rem 0.4rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    margin-top: 0.6rem;
-  }
-
-  .side-wallet {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.55rem;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    min-width: 0;
-  }
-  .wallet-blockie {
-    display: grid;
-    place-items: center;
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    border-radius: 4px;
-    overflow: hidden;
-    background: rgba(139, 92, 246, 0.15);
-  }
-  .wallet-addr {
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 0.72rem;
-    color: #c4b5fd;
-  }
-  .wallet-copy {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-muted, #94a3b8);
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-  .wallet-copy:hover {
-    background: rgba(139, 92, 246, 0.16);
-    color: #a78bfa;
-  }
-  .wallet-copy:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.6);
-  }
-
-  .side-network {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    width: fit-content;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: #86efac;
-    background: rgba(34, 197, 94, 0.10);
-    border: 1px solid rgba(34, 197, 94, 0.28);
-  }
-  .net-pulse {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
-    animation: net-ping 1.8s ease-out infinite;
-  }
-  @keyframes net-ping {
-    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
-    70%  { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-  }
-
-  .logout {
-    width: 100%;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    text-align: left;
-    font-family: inherit;
-    color: #fca5a5;
-    padding: 0.55rem 0.7rem;
-  }
-  .logout:hover {
-    background: rgba(239, 68, 68, 0.12);
-    color: #fecaca;
-  }
-  .logout:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.6);
-  }
-
-  /* Collapse-safe */
-  .adm-nav-label,
-  .adm-brand-text,
-  .wallet-addr {
-    white-space: nowrap;
-  }
-  @media (max-width: 640px) {
-    .adm-sidebar { padding: 0.9rem 0.6rem; }
-    .adm-nav-link { padding: 0.55rem 0.6rem; font-size: 0.82rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .net-pulse { animation: none; }
-    .adm-nav-link { transition: none; }
-  }
+  /* Halaman yang membungkus sidebar dengan .sidebar-aside: pembungkus yang buka-tutup */
+  .sidebar-aside aside.adm-sidebar { position: static; width: 100%; height: 100%; transform: none; }
+  .sidebar-aside .adm-sidebar-toggle { display: none; }
 </style>
+
+<script>
+  // ============================================
+  // Toggle sidebar desktop (simpan preferensi)
+  // + buka drawer di mobile
+  // ============================================
+  const sidebar = document.getElementById('adm-sidebar');
+  const toggle = document.getElementById('adm-sidebar-toggle');
+  const COLLAPSE_KEY = 'adm-sidebar-collapsed';
+
+  function isMobile() {
+    return window.matchMedia('(max-width: 900px)').matches;
+  }
+
+  function syncToggleLabel() {
+    if (!toggle || !sidebar) return;
+    const open = isMobile()
+      ? sidebar.classList.contains('is-open')
+      : !sidebar.classList.contains('is-collapsed');
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+
+  // Terapkan preferensi collapse hanya di desktop
+  if (!isMobile() && !sidebar?.closest('.sidebar-aside') && localStorage.getItem(COLLAPSE_KEY) === 'true') {
+    sidebar?.classList.add('is-collapsed');
+  }
+
+  toggle?.addEventListener('click', () => {
+    if (!sidebar) return;
+    if (isMobile()) {
+      sidebar.classList.toggle('is-open');
+      const open = sidebar.classList.contains('is-open');
+      document.body.style.overflow = open ? 'hidden' : '';
+      // Sinkron dengan backdrop di halaman
+      const backdrop = document.getElementById('adm-sidebar-backdrop');
+      backdrop?.classList.toggle('is-open', open);
+    } else {
+      const collapsed = sidebar.classList.toggle('is-collapsed');
+      localStorage.setItem(COLLAPSE_KEY, String(collapsed));
+    }
+    syncToggleLabel();
+  });
+
+  // Tutup drawer saat pindah viewport ke desktop
+  window.addEventListener('resize', () => {
+    if (!isMobile()) {
+      sidebar?.classList.remove('is-open');
+      document.body.style.overflow = '';
+      document.getElementById('adm-sidebar-backdrop')?.classList.remove('is-open');
+    }
+    syncToggleLabel();
+  });
+
+  syncToggleLabel();
+
+  // Tema terang / gelap
+  sidebar?.querySelector('.adm-theme-side')?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+
+  // Alamat wallet dari sesi login
+  const savedAddress = localStorage.getItem('admin_wallet');
+  const walletText = document.getElementById('side-wallet-text');
+  const walletCopy = sidebar?.querySelector('.wallet-copy');
+  if (savedAddress) {
+    if (walletText) walletText.textContent = savedAddress.slice(0, 6) + '...' + savedAddress.slice(-4);
+    walletCopy?.setAttribute('data-copy', savedAddress);
+  }
+
+  // Keluar: berlaku di semua halaman admin
+  document.getElementById('logout-btn')?.addEventListener('click', () => {
+    localStorage.removeItem('admin_wallet');
+    localStorage.removeItem('admin_connected_at');
+    window.location.href = '/admin/login';
+  });
+</script>

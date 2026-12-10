@@ -1,10 +1,12 @@
 ---
+import { ACTIVE_NETWORK } from '../../../lib/networks';
+import '../../../styles/admin.css';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Sidebar from '../../../components/Sidebar.astro';
 import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 ---
 
-<BaseLayout title="Certificate Detail — Akim Certificate" description="Detail dan verifikasi sertifikat di blockchain Sepolia.">
+<BaseLayout title="Detail Sertifikat — Akim Certificate" description={`Detail dan verifikasi sertifikat di ${ACTIVE_NETWORK.label}.`}>
   <div class="shell" id="admin-shell">
     <!-- BACKDROP MOBILE -->
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -32,15 +34,15 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
     <main class="main" id="admin-main">
       <div class="topbar">
         <div>
-          <a href="/admin/certificates" class="back-link">← Back to Certificates</a>
-          <p class="top-label">CERTIFICATE DETAIL</p>
-          <h1 id="hero-cert-id">Loading...</h1>
+          <a href="/admin/certificates" class="back-link">← Kembali ke Daftar</a>
+          <p class="top-label">Detail Sertifikat</p>
+          <h1 id="hero-cert-id">Memuat...</h1>
           <div class="hero-status-row" id="hero-status-row"></div>
         </div>
         <div class="top-actions" id="top-actions">
-          <button type="button" class="btn-secondary-top" id="btn-copy-id">Copy ID</button>
+          <button type="button" class="btn-secondary-top" id="btn-copy-id">Salin Nomor</button>
           <a id="btn-verify-page" href="/certificate/verify" target="_blank" rel="noopener noreferrer" class="btn-primary-top">
-            Open Verification Page ↗
+            Buka Halaman Verifikasi ↗
           </a>
         </div>
       </div>
@@ -48,7 +50,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
       <!-- LOADING / ERROR STATE -->
       <div id="state-loading" class="panel-card center-box">
         <div class="loader-ring"></div>
-        <p class="muted">Memuat data sertifikat dari blockchain Sepolia...</p>
+        <p class="muted">Memuat data sertifikat dari blockchain {ACTIVE_NETWORK.name}...</p>
       </div>
 
       <div id="state-error" class="panel-card error-box" style="display:none;">
@@ -62,24 +64,24 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
         <!-- STATUS BANNER (HIJAU VALID / MERAH REVOKED) -->
         <section id="status-banner" class="status-banner is-valid">
           <div id="status-icon-wrap" class="status-icon-wrap"></div>
-          <div id="status-code-text" class="status-code-text">VALID</div>
+          <div id="status-code-text" class="status-code-text">AKTIF</div>
           <p id="status-desc-text" class="status-desc-text">Sertifikat ini asli dan terverifikasi di blockchain.</p>
         </section>
 
         <!-- ADMIN ACTIONS -->
         <section class="section-block" id="admin-actions-section">
-          <h2 class="section-heading">ADMIN ACTIONS</h2>
+          <h2 class="section-heading">Tindakan Admin</h2>
           <div class="admin-action-card" id="admin-action-card">
             <div class="admin-action-copy">
-              <strong id="admin-action-title">Revoke Certificate on Blockchain</strong>
+              <strong id="admin-action-title">Cabut Sertifikat di Blockchain</strong>
               <p id="admin-action-desc" class="admin-action-desc">
-                Mencabut sertifikat akan mengubah statusnya menjadi <strong>REVOKED</strong> secara permanen di smart contract Sepolia dan memerlukan konfirmasi wallet admin.
+                Mencabut sertifikat akan mengubah statusnya menjadi <strong>DICABUT</strong> secara permanen di smart contract {ACTIVE_NETWORK.name} dan memerlukan konfirmasi wallet admin.
               </p>
               <p id="admin-action-feedback" class="admin-action-feedback" style="display:none;"></p>
             </div>
             <div class="admin-action-cta">
               <button type="button" class="btn-danger-revoke" id="btn-revoke-cert">
-                Revoke Certificate
+                Cabut Sertifikat
               </button>
             </div>
           </div>
@@ -87,34 +89,34 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 
         <!-- CERTIFICATE INFORMATION -->
         <section class="section-block">
-          <h2 class="section-heading">CERTIFICATE INFORMATION</h2>
+          <h2 class="section-heading">Informasi Sertifikat</h2>
           <div class="info-card">
             <div class="info-row">
-              <span class="info-label">CERTIFICATE ID</span>
+              <span class="info-label">Nomor Sertifikat</span>
               <div class="info-val-group">
                 <code class="mono-val" id="info-cert-id">—</code>
-                <button type="button" class="btn-mini" data-copy-target="info-cert-id">Copy</button>
+                <button type="button" class="btn-mini" data-copy-target="info-cert-id">Salin</button>
               </div>
             </div>
             <div class="info-row">
-              <span class="info-label">RECIPIENT</span>
+              <span class="info-label">Penerima</span>
               <span class="info-val strong" id="info-recipient">—</span>
             </div>
             <div class="info-row">
-              <span class="info-label">CERTIFICATE</span>
+              <span class="info-label">Acara</span>
               <span class="info-val" id="info-type">—</span>
             </div>
             <div class="info-row">
-              <span class="info-label">ISSUER</span>
-              <span class="info-val" id="info-issuer">Akim</span>
+              <span class="info-label">Penerbit</span>
+              <span class="info-val" id="info-issuer">—</span>
             </div>
             <div class="info-row">
-              <span class="info-label">ISSUED</span>
+              <span class="info-label">Tanggal Terbit</span>
               <span class="info-val" id="info-issued">—</span>
             </div>
             <div class="info-row">
-              <span class="info-label">STATUS</span>
-              <span id="info-status-badge" class="badge-pill is-valid">VALID</span>
+              <span class="info-label">Status</span>
+              <span id="info-status-badge" class="badge-pill is-valid">AKTIF</span>
             </div>
           </div>
         </section>
@@ -123,39 +125,39 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
         <section class="section-block">
           <div class="info-card">
             <div class="info-row">
-              <span class="info-label">NETWORK</span>
-              <span class="info-val mono-val" id="chain-network-label">Ethereum Sepolia Testnet</span>
+              <span class="info-label">Jaringan</span>
+              <span class="info-val mono-val" id="chain-network-label">{ACTIVE_NETWORK.label}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">CERTIFICATE HASH</span>
+              <span class="info-label">Hash Sertifikat</span>
               <div class="info-val-group">
                 <code class="mono-val" id="chain-cert-hash">—</code>
-                <button type="button" class="btn-mini" data-copy-target="chain-cert-hash">Copy</button>
+                <button type="button" class="btn-mini" data-copy-target="chain-cert-hash">Salin</button>
               </div>
             </div>
             <div class="info-row">
-              <span class="info-label">CONTRACT ADDRESS</span>
+              <span class="info-label">Alamat Kontrak</span>
               <div class="info-val-group">
                 <code class="mono-val" id="chain-contract-addr">—</code>
-                <button type="button" class="btn-mini" data-copy-target="chain-contract-addr">Copy</button>
+                <button type="button" class="btn-mini" data-copy-target="chain-contract-addr">Salin</button>
               </div>
             </div>
             <div class="info-row">
-              <span class="info-label">TRANSACTION HASH</span>
+              <span class="info-label">Hash Transaksi</span>
               <div class="info-val-group flex-wrap">
                 <code class="mono-val" id="chain-tx-hash">—</code>
-                <button type="button" class="btn-mini" data-copy-target="chain-tx-hash">Copy</button>
+                <button type="button" class="btn-mini" data-copy-target="chain-tx-hash">Salin</button>
                 <a id="link-view-tx" href="#" target="_blank" rel="noopener noreferrer" class="text-link">
-                  View Transaction ↗
+                  Lihat Transaksi ↗
                 </a>
               </div>
             </div>
             <div class="info-row">
-              <span class="info-label">TRUST</span>
+              <span class="info-label">Keaslian</span>
               <div class="trust-col">
-                <div class="trust-main" id="trust-status-text">✓ Verified on blockchain</div>
+                <div class="trust-main" id="trust-status-text">✓ Terverifikasi di blockchain</div>
                 <a id="link-view-contract" href="#" target="_blank" rel="noopener noreferrer" class="text-link">
-                  View Contract ↗
+                  Lihat Kontrak ↗
                 </a>
               </div>
             </div>
@@ -164,7 +166,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 
         <!-- VERIFY WITH QR -->
         <section class="section-block">
-          <h2 class="section-heading">VERIFY WITH QR</h2>
+          <h2 class="section-heading">Verifikasi dengan QR</h2>
           <div class="qr-card">
             <div class="qr-box">
               <canvas id="qr-canvas" width="180" height="180"></canvas>
@@ -175,10 +177,10 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
               <p class="qr-url-sub" id="qr-verify-url-label">—</p>
 
               <div class="qr-actions">
-                <button type="button" class="btn-action" id="btn-download-pdf">Download PDF</button>
-                <button type="button" class="btn-action" id="btn-download-qr">Download QR</button>
-                <button type="button" class="btn-action" id="btn-share-cert">Share Certificate</button>
-                <button type="button" class="btn-action" id="btn-copy-verify-url">Copy Verification Link</button>
+                <button type="button" class="btn-action" id="btn-download-pdf">Unduh PDF</button>
+                <button type="button" class="btn-action" id="btn-download-qr">Unduh QR</button>
+                <button type="button" class="btn-action" id="btn-share-cert">Bagikan</button>
+                <button type="button" class="btn-action" id="btn-copy-verify-url">Salin Link Verifikasi</button>
               </div>
             </div>
           </div>
@@ -188,609 +190,10 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
   </div>
 </BaseLayout>
 
-<style>
-  :global(body > header),
-  :global(body > footer),
-  :global(nav.public-nav),
-  :global(.site-header),
-  :global(.site-footer) {
-    display: none !important;
-  }
 
-  :global(html),
-  :global(body) {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: clip;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: #f3f4f8;
-    color: #13132b;
-  }
-
-  :global(body > div),
-  :global(body > main) {
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    overflow: visible !important;
-  }
-
-  a { text-decoration: none; }
-
-  .shell {
-    display: flex;
-    min-height: 100vh;
-    width: 100%;
-    max-width: 100vw;
-    background: #f3f4f8;
-    overflow-x: clip;
-  }
-
-  /* Sidebar */
-  .sidebar-aside {
-    width: 250px;
-    min-width: 250px;
-    flex-shrink: 0;
-    background: #13132b;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-    transition: width 0.22s ease, min-width 0.22s ease, opacity 0.2s ease;
-    z-index: 40;
-  }
-
-  .sidebar-inner {
-    width: 250px;
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  .shell.is-collapsed .sidebar-aside {
-    width: 0;
-    min-width: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Tombol panah buka-tutup biru kontras menempel di tepi sidebar */
-  .btn-sidebar-edge {
-    position: fixed;
-    left: 235px;
-    top: 20px;
-    width: 30px;
-    height: 30px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    background: #13132b;
-    color: #ffffff;
-    border: 2px solid #4f8bff;
-    border-radius: 999px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(19, 19, 43, 0.28);
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
-    z-index: 90;
-  }
-
-  .btn-sidebar-edge:hover {
-    background: #2563eb;
-    border-color: #93c5fd;
-    transform: scale(1.06);
-  }
-
-  .shell.is-collapsed .btn-sidebar-edge {
-    left: 14px !important;
-    top: 18px;
-    background: #2563eb;
-    border-color: #1d4ed8;
-    color: #ffffff;
-  }
-
-  .shell.is-collapsed .btn-sidebar-edge:hover {
-    background: #1d4ed8;
-  }
-
-  .sidebar-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 35;
-  }
-
-  .sidebar-backdrop.open { display: block; }
-
-  .main {
-    flex: 1 1 0%;
-    padding: 28px 32px 48px 40px;
-    min-width: 0;
-    max-width: 100%;
-    overflow-x: clip;
-    transition: padding-left 0.22s ease;
-  }
-
-  .shell.is-collapsed .main {
-    padding-left: 60px;
-  }
-
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-  }
-
-  .back-link {
-    display: inline-block;
-    font-size: 13px;
-    font-weight: 600;
-    color: #4f46e5;
-    margin-bottom: 8px;
-  }
-  .back-link:hover { text-decoration: underline; }
-
-  .top-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: #64748b;
-    font-weight: 700;
-    margin: 0 0 6px;
-  }
-
-  h1 {
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin: 0 0 8px;
-    color: #0f172a;
-    word-break: break-word;
-  }
-
-  .hero-status-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 24px;
-  }
-
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .btn-secondary-top {
-    background: #ffffff;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .btn-secondary-top:hover { background: #f8fafc; border-color: #94a3b8; }
-
-  .btn-primary-top {
-    display: inline-flex;
-    align-items: center;
-    background: #2563eb;
-    color: #ffffff;
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 13px;
-    border: none;
-    cursor: pointer;
-  }
-  .btn-primary-top:hover { background: #1d4ed8; }
-
-  /* Status Banner */
-  .status-banner {
-    border-radius: 18px;
-    padding: 36px 24px;
-    text-align: center;
-    margin-bottom: 24px;
-    background: #ffffff;
-    border: 2px solid #22c55e;
-    box-shadow: 0 6px 24px rgba(34, 197, 94, 0.08);
-  }
-
-  .status-banner.is-revoked {
-    border-color: #ef4444;
-    box-shadow: 0 6px 24px rgba(239, 68, 68, 0.08);
-  }
-
-  .status-icon-wrap {
-    width: 64px;
-    height: 64px;
-    border-radius: 999px;
-    margin: 0 auto 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #dcfce7;
-    color: #16a34a;
-  }
-
-  .status-banner.is-revoked .status-icon-wrap {
-    background: #fee2e2;
-    color: #dc2626;
-  }
-
-  .status-code-text {
-    font-size: 32px;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    color: #16a34a;
-    line-height: 1.15;
-  }
-
-  .status-banner.is-revoked .status-code-text {
-    color: #dc2626;
-  }
-
-  .status-desc-text {
-    margin: 8px 0 0;
-    font-size: 15px;
-    color: #334155;
-    font-weight: 500;
-  }
-
-  /* Admin Actions Card */
-  .admin-action-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-left: 4px solid #ef4444;
-    border-radius: 16px;
-    padding: 20px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-  }
-
-  .admin-action-card.is-already-revoked {
-    border-left-color: #94a3b8;
-    background: #f8fafc;
-  }
-
-  .admin-action-copy {
-    flex: 1 1 320px;
-    min-width: 0;
-  }
-
-  .admin-action-copy strong {
-    display: block;
-    font-size: 15px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 4px;
-  }
-
-  .admin-action-desc {
-    margin: 0;
-    font-size: 13.5px;
-    color: #475569;
-    line-height: 1.55;
-  }
-
-  .admin-action-feedback {
-    margin: 8px 0 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: #1d4ed8;
-  }
-
-  .admin-action-feedback.is-error {
-    color: #b91c1c;
-  }
-
-  .admin-action-feedback.is-success {
-    color: #15803d;
-  }
-
-  .btn-danger-revoke {
-    background: #dc2626;
-    color: #ffffff;
-    border: 1px solid #b91c1c;
-    border-radius: 10px;
-    padding: 10px 18px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.15s ease;
-  }
-
-  .btn-danger-revoke:hover:not(:disabled) {
-    background: #b91c1c;
-  }
-
-  .btn-danger-revoke:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  /* Sections & Cards */
-  .section-block {
-    margin-bottom: 24px;
-  }
-
-  .section-heading {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #64748b;
-    margin: 0 0 12px;
-  }
-
-  .info-card,
-  .qr-card,
-  .panel-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    overflow: hidden;
-  }
-
-  .info-row {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 16px;
-    align-items: center;
-    padding: 18px 24px;
-    border-bottom: 1px solid #f1f5f9;
-  }
-
-  .info-row:last-child {
-    border-bottom: none;
-  }
-
-  .info-label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #64748b;
-  }
-
-  .info-val {
-    font-size: 15px;
-    color: #0f172a;
-    word-break: break-word;
-  }
-
-  .info-val.strong {
-    font-weight: 600;
-  }
-
-  .mono-val {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 13.5px;
-    color: #0f172a;
-    word-break: break-all;
-  }
-
-  .info-val-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .btn-mini {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    color: #334155;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 11px;
-    border-radius: 7px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .btn-mini:hover {
-    background: #f8fafc;
-    border-color: #94a3b8;
-    color: #0f172a;
-  }
-
-  .text-link {
-    font-size: 13px;
-    font-weight: 600;
-    color: #2563eb;
-    white-space: nowrap;
-  }
-  .text-link:hover { text-decoration: underline; }
-
-  .badge-pill {
-    display: inline-block;
-    padding: 4px 11px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    width: fit-content;
-  }
-
-  .badge-pill.is-valid {
-    background: #dcfce7;
-    color: #15803d;
-  }
-
-  .badge-pill.is-revoked {
-    background: #fee2e2;
-    color: #b91c1c;
-  }
-
-  .trust-col {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .trust-main {
-    font-size: 14px;
-    font-weight: 600;
-    color: #0f172a;
-  }
-
-  /* QR Card */
-  .qr-card {
-    padding: 24px;
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    flex-wrap: wrap;
-  }
-
-  .qr-box {
-    width: 196px;
-    height: 196px;
-    padding: 8px;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .qr-side {
-    flex: 1 1 280px;
-    min-width: 0;
-  }
-
-  .qr-desc {
-    margin: 0 0 6px;
-    font-size: 15px;
-    color: #1e293b;
-    font-weight: 500;
-  }
-
-  .qr-code-sub {
-    margin: 0 0 4px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12.5px;
-    color: #64748b;
-  }
-
-  .qr-url-sub {
-    margin: 0 0 16px;
-    font-size: 12.5px;
-    color: #64748b;
-    word-break: break-all;
-  }
-
-  .qr-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .btn-action {
-    background: #ffffff;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    padding: 9px 15px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .btn-action:hover {
-    background: #f8fafc;
-    border-color: #94a3b8;
-  }
-  .btn-action:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  .center-box,
-  .error-box {
-    padding: 36px 24px;
-    text-align: center;
-  }
-
-  .muted { color: #64748b; font-size: 14px; }
-
-  .loader-ring {
-    width: 30px;
-    height: 30px;
-    border: 3px solid #e2e8f0;
-    border-top-color: #2563eb;
-    border-radius: 999px;
-    margin: 0 auto 12px;
-    animation: spin 0.8s linear infinite;
-  }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  @media (max-width: 900px) {
-    .main,
-    .shell.is-collapsed .main {
-      padding: 18px 14px 36px 54px;
-    }
-
-    .sidebar-aside {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 250px;
-      min-width: 250px;
-      height: 100vh;
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-100%);
-      transition: transform 0.22s ease;
-    }
-
-    .shell.is-collapsed .sidebar-aside {
-      width: 250px;
-      min-width: 250px;
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .sidebar-aside.mobile-open { transform: translateX(0); }
-
-    .btn-sidebar-edge,
-    .shell.is-collapsed .btn-sidebar-edge {
-      left: 14px !important;
-      top: 16px;
-      background: #2563eb;
-      border-color: #1d4ed8;
-      color: #ffffff;
-    }
-
-    .info-row {
-      grid-template-columns: 1fr;
-      gap: 6px;
-      padding: 14px 18px;
-    }
-
-    h1 { font-size: 24px; }
-  }
-</style>
 
 <script>
+  import { ACTIVE_NETWORK } from '../../../lib/networks';
   import { BLOCKCHAIN_CONFIG, getProvider, CERTIFICATE_ABI, getCertificateTxHash } from '../../../lib/blockchain';
   import { generateCertificatePDF } from '../../../lib/certificate-pdf';
   import QRCode from 'qrcode';
@@ -877,8 +280,8 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
   }
 
   const PUBLIC_SEPOLIA_RPCS = [
-    'https://ethereum-sepolia-rpc.publicnode.com',
-    'https://rpc.sepolia.org',
+    ACTIVE_NETWORK.rpcUrl,
+    ...(BLOCKCHAIN_CONFIG.fallbackRpcUrls || []),
   ];
 
   async function getReadProvider() {
@@ -987,7 +390,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
         if (!text || text === '—') return;
         await navigator.clipboard.writeText(text);
         const orig = elBtn.textContent;
-        elBtn.textContent = 'Copied';
+        elBtn.textContent = 'Tersalin';
         setTimeout(() => { elBtn.textContent = orig; }, 1400);
       };
     });
@@ -1012,7 +415,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
     btn.onclick = async () => {
       btn.disabled = true;
       const originalText = btn.textContent;
-      btn.textContent = 'Generating PDF...';
+      btn.textContent = 'Membuat PDF...';
 
       try {
         let txHash: string | null = fallbackTxHash || null;
@@ -1069,23 +472,23 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 
     if (isRevoked) {
       cardEl.classList.add('is-already-revoked');
-      titleEl.textContent = 'Certificate Already Revoked';
-      descEl.textContent = `Sertifikat ${certId} sudah berstatus REVOKED di blockchain dan tidak dapat dicabut ulang.`;
+      titleEl.textContent = 'Sertifikat Sudah Dicabut';
+      descEl.textContent = `Sertifikat ${certId} sudah berstatus DICABUT di blockchain dan tidak dapat dicabut ulang.`;
       revokeBtn.style.display = 'none';
       return;
     }
 
     cardEl.classList.remove('is-already-revoked');
-    titleEl.textContent = 'Revoke Certificate on Blockchain';
+    titleEl.textContent = 'Cabut Sertifikat di Blockchain';
     descEl.innerHTML =
-      'Mencabut sertifikat akan mengubah statusnya menjadi <strong>REVOKED</strong> secara permanen di smart contract Sepolia dan memerlukan konfirmasi wallet admin.';
+      `Mencabut sertifikat akan mengubah statusnya menjadi <strong>DICABUT</strong> secara permanen di smart contract ${ACTIVE_NETWORK.name} dan memerlukan konfirmasi wallet admin.`;
     revokeBtn.style.display = 'inline-flex';
     revokeBtn.disabled = false;
-    revokeBtn.textContent = 'Revoke Certificate';
+    revokeBtn.textContent = 'Cabut Sertifikat';
 
     revokeBtn.onclick = async () => {
       const confirmed = window.confirm(
-        `Yakin ingin mencabut sertifikat ${certId} milik ${recipient}?\nTindakan ini permanen di blockchain Sepolia.`
+        `Yakin ingin mencabut sertifikat ${certId} milik ${recipient}?\nTindakan ini permanen di blockchain ${ACTIVE_NETWORK.name}.`
       );
       if (!confirmed) return;
 
@@ -1100,11 +503,11 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
       }
 
       revokeBtn.disabled = true;
-      revokeBtn.textContent = 'Revoking...';
+      revokeBtn.textContent = 'Mencabut...';
       if (feedbackEl) {
         feedbackEl.style.display = 'block';
         feedbackEl.className = 'admin-action-feedback';
-        feedbackEl.textContent = 'Menyiapkan transaksi revoke di jaringan Sepolia...';
+        feedbackEl.textContent = `Menyiapkan transaksi pencabutan di jaringan ${ACTIVE_NETWORK.name}...`;
       }
 
       try {
@@ -1135,7 +538,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
       } catch (err: any) {
         console.error('Revoke failed:', err);
         revokeBtn.disabled = false;
-        revokeBtn.textContent = 'Revoke Certificate';
+        revokeBtn.textContent = 'Cabut Sertifikat';
         if (feedbackEl) {
           feedbackEl.style.display = 'block';
           feedbackEl.className = 'admin-action-feedback is-error';
@@ -1156,6 +559,8 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
     const contentEl = document.getElementById('detail-content');
 
     if (!certId) {
+      const emptyTitle = document.getElementById('hero-cert-id');
+      if (emptyTitle) emptyTitle.textContent = '—';
       if (loadingEl) loadingEl.style.display = 'none';
       if (errorEl) errorEl.style.display = 'block';
       if (errorMsgEl) errorMsgEl.textContent = 'Parameter Certificate ID (?id=...) tidak ditemukan di URL.';
@@ -1179,6 +584,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
       let revoked = false;
       let verifyRecipient = '';
       let verifyType = '';
+      let verifyIssuer = '';
       let verifyIssuedAt = 0;
       let verifyHash = '';
 
@@ -1186,6 +592,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
         const c = await contract.verifyCertificate(certId);
         verifyRecipient = String(c.recipientName ?? c[1] ?? '');
         verifyType = String(c.certificateType ?? c[2] ?? '');
+        verifyIssuer = String(c.issuer ?? c[3] ?? '');
         verifyIssuedAt = Number(c.issuedAt ?? c[4] ?? 0);
         verifyHash = String(c.certificateHash ?? c[5] ?? '');
         revoked = Boolean(c.revoked ?? c[6] ?? false);
@@ -1198,6 +605,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 
       const recipient = evInfo.recipient || verifyRecipient || '—';
       const certType = evInfo.certType || verifyType || 'Certificate';
+      const issuer = verifyIssuer || '—';
       const issuedAt = evInfo.issuedAt || verifyIssuedAt || 0;
       const computedHash =
         evInfo.certHash && evInfo.certHash.startsWith('0x')
@@ -1210,8 +618,8 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
       const heroStatusRow = document.getElementById('hero-status-row');
       if (heroStatusRow) {
         heroStatusRow.innerHTML = revoked
-          ? '<span class="badge-pill is-revoked">REVOKED</span>'
-          : '<span class="badge-pill is-valid">VALID</span>';
+          ? '<span class="badge-pill is-revoked">DICABUT</span>'
+          : '<span class="badge-pill is-valid">AKTIF</span>';
       }
 
       // Update Big Status Banner
@@ -1226,7 +634,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
         if (iconWrap) {
           iconWrap.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>`;
         }
-        if (statusCode) statusCode.textContent = 'REVOKED';
+        if (statusCode) statusCode.textContent = 'DICABUT';
         if (statusDesc) statusDesc.textContent = 'Sertifikat ini telah dicabut dan tidak lagi berlaku.';
       } else {
         banner?.classList.remove('is-revoked');
@@ -1234,7 +642,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
         if (iconWrap) {
           iconWrap.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>`;
         }
-        if (statusCode) statusCode.textContent = 'VALID';
+        if (statusCode) statusCode.textContent = 'AKTIF';
         if (statusDesc) statusDesc.textContent = 'Sertifikat ini asli dan terverifikasi di blockchain.';
       }
 
@@ -1250,17 +658,17 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
       setText('info-cert-id', certId);
       setText('info-recipient', recipient);
       setText('info-type', certType);
-      setText('info-issuer', 'Akim');
+      setText('info-issuer', issuer);
       setText('info-issued', formatDateId(issuedAt));
 
       const statusBadge = document.getElementById('info-status-badge');
       if (statusBadge) {
-        statusBadge.textContent = revoked ? 'REVOKED' : 'VALID';
+        statusBadge.textContent = revoked ? 'DICABUT' : 'AKTIF';
         statusBadge.className = `badge-pill ${revoked ? 'is-revoked' : 'is-valid'}`;
       }
 
       // Populate Blockchain Info
-      setText('chain-network-label', 'Ethereum Sepolia Testnet');
+      setText('chain-network-label', ACTIVE_NETWORK.label);
       setText('chain-cert-hash', computedHash);
       setText('chain-contract-addr', BLOCKCHAIN_CONFIG.contractAddress);
       setText('chain-tx-hash', evInfo.txHash || '—');
@@ -1268,7 +676,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
       const txLink = document.getElementById('link-view-tx') as HTMLAnchorElement | null;
       if (txLink) {
         if (evInfo.txHash) {
-          txLink.href = `https://sepolia.etherscan.io/tx/${evInfo.txHash}`;
+          txLink.href = `${ACTIVE_NETWORK.explorer}/tx/${evInfo.txHash}`;
           txLink.style.display = 'inline';
         } else {
           txLink.style.display = 'none';
@@ -1277,12 +685,12 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 
       const contractLink = document.getElementById('link-view-contract') as HTMLAnchorElement | null;
       if (contractLink) {
-        contractLink.href = `https://sepolia.etherscan.io/address/${BLOCKCHAIN_CONFIG.contractAddress}`;
+        contractLink.href = `${ACTIVE_NETWORK.explorer}/address/${BLOCKCHAIN_CONFIG.contractAddress}`;
       }
 
       const trustText = document.getElementById('trust-status-text');
       if (trustText) {
-        trustText.textContent = revoked ? '✕ Revoked on blockchain' : '✓ Verified on blockchain';
+        trustText.textContent = revoked ? '✕ Dicabut di blockchain' : '✓ Terverifikasi di blockchain';
       }
 
       // Populate QR Section
@@ -1296,7 +704,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
         topCopyBtn.onclick = async () => {
           await navigator.clipboard.writeText(certId);
           const orig = topCopyBtn.textContent;
-          topCopyBtn.textContent = 'Copied!';
+          topCopyBtn.textContent = 'Tersalin!';
           setTimeout(() => { topCopyBtn.textContent = orig; }, 1400);
         };
       }
@@ -1307,7 +715,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
         copyUrlBtn.onclick = async () => {
           await navigator.clipboard.writeText(verifyUrl);
           const orig = copyUrlBtn.textContent;
-          copyUrlBtn.textContent = 'Link Copied!';
+          copyUrlBtn.textContent = 'Link tersalin!';
           setTimeout(() => { copyUrlBtn.textContent = orig; }, 1500);
         };
       }
@@ -1335,7 +743,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
           certificateId: certId,
           recipientName: recipient,
           certificateType: certType,
-          issuer: 'Akim',
+          issuer,
           issuedAt,
           certificateHash: computedHash,
           revoked,
@@ -1352,7 +760,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
       if (loadingEl) loadingEl.style.display = 'none';
       if (errorEl) errorEl.style.display = 'block';
       if (errorMsgEl) {
-        errorMsgEl.textContent = err?.message || 'Gagal mengambil detail sertifikat dari jaringan Sepolia.';
+        errorMsgEl.textContent = err?.message || `Gagal mengambil detail sertifikat dari jaringan ${ACTIVE_NETWORK.name}.`;
       }
     }
   }

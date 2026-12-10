@@ -8,12 +8,14 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  hideChrome?: boolean;
 }
 
 const {
   title = `${profile.name} — Informatics Student, Crypto & Web3`,
   description = 'Website pribadi Akim, mahasiswa Informatika yang sedang belajar programming, crypto, blockchain, Web3, dan teknologi.',
   image = '/favicon.svg',
+  hideChrome = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://akim.web.id');
@@ -64,10 +66,10 @@ const ogImage = new URL(image, canonicalURL);
   <meta name="twitter:image" content={ogImage} />
 </head>
 <body>
-  <Header />
+  {!hideChrome && <Header />}
   <main>
     <slot />
   </main>
-  <Footer />
+  {!hideChrome && <Footer />}
 </body>
 </html>

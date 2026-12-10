@@ -1,20 +1,20 @@
 ---
+import { ACTIVE_NETWORK } from '../../../lib/networks';
+import '../../../styles/admin.css';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Sidebar from '../../../components/Sidebar.astro';
 ---
 
-<BaseLayout title="All Certificates — Akim Certificate" description="Manage all digital certificates issued on Sepolia.">
+<BaseLayout title="Daftar Sertifikat — Akim Certificate" description={`Kelola semua sertifikat digital yang terbit di ${ACTIVE_NETWORK.label}.`} hideChrome={true}>
   <div class="admin-shell" id="admin-shell">
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <!-- SIDEBAR KIRI -->
     <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
       <div class="sidebar-inner">
         <Sidebar active="certificates" wallet="" />
       </div>
     </aside>
 
-    <!-- TOMBOL PANAH BUKA-TUTUP -->
     <button
       type="button"
       class="btn-sidebar-edge"
@@ -26,12 +26,10 @@ import Sidebar from '../../../components/Sidebar.astro';
       <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
     </button>
 
-    <!-- KONTEN UTAMA -->
     <main class="admin-main" id="admin-main">
       <div class="certs-wrap">
         <div class="container">
 
-          <!-- HEADER -->
           <header class="page-head">
             <div>
               <a href="/admin" class="back-link">
@@ -39,43 +37,40 @@ import Sidebar from '../../../components/Sidebar.astro';
                 Dashboard
               </a>
               <p class="page-label">Admin</p>
-              <h1>All Certificates</h1>
-              <p class="page-sub">Manage all digital certificates issued on Sepolia Testnet.</p>
+              <h1>Daftar Sertifikat</h1>
+              <p class="page-sub">Semua sertifikat digital yang sudah terbit di {ACTIVE_NETWORK.label}.</p>
             </div>
             <a href="/admin/certificates/create" class="btn-create">
-              Create Certificate
+              Buat Sertifikat
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>
             </a>
           </header>
 
-          <!-- FILTER & SEARCH -->
           <section class="controls">
             <div class="search-wrapper">
               <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input type="text" id="search-input" class="search-input" placeholder="Search certificate, recipient..." autocomplete="off" />
+              <input type="text" id="search-input" class="search-input" placeholder="Cari ID, nama penerima, atau acara..." autocomplete="off" />
             </div>
             
             <select id="filter-select" class="filter-select">
-              <option value="all">All Status</option>
-              <option value="valid">Valid</option>
-              <option value="revoked">Revoked</option>
+              <option value="all">Semua status</option>
+              <option value="valid">Aktif</option>
+              <option value="revoked">Dicabut</option>
             </select>
             
             <select id="sort-select" class="filter-select">
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
+              <option value="newest">Terbaru</option>
+              <option value="oldest">Terlama</option>
             </select>
           </section>
 
-          <!-- LOADING STATE -->
           <div id="certs-container">
             <div class="loading-state">
               <div class="spinner"></div>
-              <p id="loading-text">Loading certificates from blockchain...</p>
+              <p id="loading-text">Memuat daftar sertifikat...</p>
             </div>
           </div>
 
-          <!-- FOOTER & DEBUG -->
           <div class="list-footer" id="list-footer" hidden>
             <span id="list-count">—</span>
           </div>
@@ -87,608 +82,339 @@ import Sidebar from '../../../components/Sidebar.astro';
   </div>
 </BaseLayout>
 
-<style>
-  /* GLOBAL DARK OVERRIDE */
-  :global(body > header),
-  :global(body > footer),
-  :global(nav.public-nav),
-  :global(.site-header),
-  :global(.site-footer) {
-    display: none !important;
-  }
 
-  :global(html),
-  :global(body) {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: clip;
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    background: #050505;
-    color: #ffffff;
-  }
-
-  :global(body > div),
-  :global(body > main) {
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    overflow: visible !important;
-  }
-
-  /* =========================================
-     ADMIN SHELL & COLLAPSIBLE SIDEBAR
-  ========================================= */
-  .admin-shell {
-    display: flex;
-    min-height: 100vh;
-    width: 100%;
-    max-width: 100vw;
-    background: #050505;
-    color: #ffffff;
-    overflow-x: clip;
-  }
-
-  .sidebar-aside {
-    width: 250px;
-    min-width: 250px;
-    flex-shrink: 0;
-    background: rgba(15, 15, 22, 0.72);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-    transition: width 0.22s ease, min-width 0.22s ease, opacity 0.2s ease;
-    z-index: 40;
-  }
-
-  .sidebar-inner {
-    width: 250px;
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  .admin-shell.is-collapsed .sidebar-aside {
-    width: 0;
-    min-width: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .btn-sidebar-edge {
-    position: fixed;
-    left: 235px;
-    top: 20px;
-    width: 30px;
-    height: 30px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    background: rgba(15, 15, 22, 0.9);
-    color: #a78bfa;
-    border: 2px solid #8b5cf6;
-    border-radius: 999px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1;
-    cursor: pointer;
-    box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
-    transition: all 0.18s ease;
-    z-index: 90;
-  }
-
-  .btn-sidebar-edge:hover {
-    background: #8b5cf6;
-    color: #ffffff;
-    border-color: #c4b5fd;
-    transform: scale(1.06);
-    box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
-  }
-
-  .admin-shell.is-collapsed .btn-sidebar-edge {
-    left: 14px !important;
-    top: 18px;
-  }
-
-  .sidebar-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    z-index: 35;
-  }
-
-  .sidebar-backdrop.open { display: block; }
-
-  .admin-main {
-    flex: 1 1 0%;
-    min-width: 0;
-    max-width: 100%;
-    padding-left: 24px;
-    transition: padding-left 0.22s ease;
-    position: relative;
-  }
-
-  .admin-main::before {
-    content: '';
-    position: absolute;
-    top: -10%;
-    right: -5%;
-    width: 50vw;
-    height: 50vw;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 60%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .admin-main > * { position: relative; z-index: 1; }
-
-  .admin-shell.is-collapsed .admin-main { padding-left: 44px; }
-
-  /* =========================================
-     LAYOUT & CONTAINER
-  ========================================= */
-  .certs-wrap { padding: 40px 32px 80px 16px; }
-  .container { max-width: 1100px; margin: 0 auto; }
-
-  /* =========================================
-     HEADER
-  ========================================= */
-  .page-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 32px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    flex-wrap: wrap;
-  }
-  
-  .back-link { 
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 13px; color: #94a3b8; margin-bottom: 12px; text-decoration: none;
-    transition: color 0.2s;
-  }
-  .back-link:hover { color: #ffffff; }
-  
-  .page-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: #8b5cf6; margin-bottom: 8px; font-weight: 700; }
-  .page-head h1 { font-size: 32px; font-weight: 700; margin-bottom: 4px; color: #ffffff; }
-  .page-sub { font-size: 15px; color: #94a3b8; margin: 0; }
-
-  .btn-create {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: linear-gradient(135deg, #8b5cf6, #06b6d4);
-    color: #ffffff; padding: 10px 18px; border-radius: 10px;
-    font-weight: 600; font-size: 14px; text-decoration: none;
-    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
-    transition: all 0.2s;
-  }
-  .btn-create:hover {
-    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
-    transform: translateY(-1px);
-  }
-
-  /* =========================================
-     CONTROLS (SEARCH & DROPDOWN)
-  ========================================= */
-  .controls {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-  }
-
-  .search-wrapper {
-    position: relative;
-    flex: 1;
-    min-width: 280px;
-  }
-  
-  .search-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #64748b;
-    pointer-events: none;
-  }
-
-  .search-input {
-    width: 100%;
-    background: rgba(15, 15, 22, 0.6) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 10px;
-    padding: 0.75rem 1rem 0.75rem 2.5rem;
-    font-family: inherit;
-    font-size: 14px;
-    color: #ffffff !important;
-    outline: none;
-    transition: all 0.2s ease;
-    backdrop-filter: blur(10px);
-  }
-  
-  .search-input::placeholder { color: #64748b; }
-  
-  .search-input:focus {
-    border-color: #8b5cf6 !important;
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
-    background: rgba(15, 15, 22, 0.9) !important;
-  }
-
-  .filter-select {
-    background: rgba(15, 15, 22, 0.6) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 10px;
-    padding: 0.75rem 1rem;
-    font-family: inherit;
-    font-size: 14px;
-    color: #ffffff !important;
-    outline: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    backdrop-filter: blur(10px);
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 1rem top 50% !important;
-    background-size: 0.65rem auto !important;
-    padding-right: 2.5rem !important;
-  }
-  
-  .filter-select:focus {
-    border-color: #8b5cf6 !important;
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
-    background: rgba(15, 15, 22, 0.9) !important;
-  }
-
-  .filter-select option { background: #0f0f16; color: #ffffff; }
-
-  /* =========================================
-     LOADING & EMPTY STATE
-  ========================================= */
-  .loading-state { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 64px 0; color: #94a3b8; font-size: 14px; justify-content: center; }
-  .spinner { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #8b5cf6; border-radius: 50%; animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  
-  .empty-state { padding: 64px 24px; text-align: center; color: #94a3b8; background: rgba(15, 15, 22, 0.72); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.08); }
-  .empty-state strong { color: #ffffff; font-size: 18px; display: block; margin-bottom: 8px; }
-
-  /* =========================================
-     TABEL
-  ========================================= */
-  .table-wrapper {
-    background: rgba(15, 15, 22, 0.72);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-  }
-  
-  .cert-table { width: 100%; text-align: left; border-collapse: collapse; }
-
-  .cert-table th {
-    padding: 16px 24px;
-    background: rgba(255, 255, 255, 0.02);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #64748b;
-    font-weight: 600;
-  }
-
-  .cert-table td {
-    padding: 16px 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    font-size: 14px;
-    color: #ffffff;
-    white-space: nowrap;
-    vertical-align: middle;
-  }
-  
-  .cert-table tr:last-child td { border-bottom: none; }
-  .cert-table tr:hover { background: rgba(255, 255, 255, 0.02); }
-
-  .cert-id-link {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 500;
-    font-size: 13px;
-    color: #a78bfa;
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-  .cert-id-link:hover { text-decoration: underline; color: #c4b5fd; }
-
-  .cert-status { font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 700; text-transform: uppercase; display: inline-block; }
-  .cert-status.valid { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-  .cert-status.revoked { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-
-  .action-link {
-    color: #06b6d4;
-    font-weight: 500;
-    text-decoration: none;
-    font-size: 13px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .action-link:hover { color: #22d3ee; text-decoration: underline; }
-
-  /* Footer & Debug */
-  .list-footer { padding: 24px 0; font-size: 13px; color: #94a3b8; text-align: center; }
-  .debug-text { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: #475569; margin-top: 16px; text-align: center; }
-
-  /* RESPONSIVE */
-  @media (max-width: 900px) {
-    .admin-main, .admin-shell.is-collapsed .admin-main { padding: 18px 14px 36px 54px; }
-    .certs-wrap { padding: 20px 12px 40px; }
-    .sidebar-aside {
-      position: fixed; left: 0; top: 0;
-      transform: translateX(-100%);
-      transition: transform 0.22s ease;
-    }
-    .admin-shell.is-collapsed .sidebar-aside { transform: translateX(-100%); width: 250px; opacity: 1; pointer-events: auto; }
-    .sidebar-aside.mobile-open { transform: translateX(0); }
-    .btn-sidebar-edge, .admin-shell.is-collapsed .btn-sidebar-edge { left: 14px !important; top: 16px; }
-  }
-
-  @media (max-width: 768px) {
-    .table-wrapper { overflow-x: auto; }
-    .cert-table th, .cert-table td { padding: 12px 16px; }
-  }
-</style>
 
 <script>
-  import { BLOCKCHAIN_CONFIG, CERTIFICATE_ABI, getProvider } from '../../../lib/blockchain';
+  import { ACTIVE_NETWORK } from '../../../lib/networks';
   import { ethers } from 'ethers';
+  import { CERTIFICATE_ABI, BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 
-  // ============================================
-  // AUTH GUARD
-  // ============================================
-  const wallet = localStorage.getItem('admin_wallet');
-  if (!wallet) window.location.href = '/admin/login';
-
-  // ============================================
-  // COLLAPSIBLE SIDEBAR
-  // ============================================
-  const adminShell = document.getElementById('admin-shell');
-  const sidebarAside = document.getElementById('sidebar-aside');
-  const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement | null;
-  const sidebarArrowIcon = document.getElementById('sidebar-arrow-icon');
-  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-
-  const SIDEBAR_PREF_KEY = 'akim_admin_sidebar_collapsed';
-  let isDesktopCollapsed = localStorage.getItem(SIDEBAR_PREF_KEY) === 'true';
-  let isMobileOpen = false;
-
-  function isMobileViewport(): boolean { return window.innerWidth <= 900; }
-
-  function updateTogglePosition() {
-    if (!sidebarToggleBtn) return;
-    if (isMobileViewport() || isDesktopCollapsed || !sidebarAside) {
-      sidebarToggleBtn.style.left = '14px'; return;
-    }
-    const rect = sidebarAside.getBoundingClientRect();
-    const edgeX = Math.max(14, Math.round(rect.right - 15));
-    sidebarToggleBtn.style.left = `${edgeX}px`;
+  interface ApiLog {
+    blockNumber: number;
+    timeStamp: number;
+    txHash: string;
+    logIndex: number;
+    topics: string[];
+    data: string;
   }
 
-  function syncSidebar() {
-    const mobile = isMobileViewport();
-    adminShell?.classList.toggle('is-collapsed', !mobile && isDesktopCollapsed);
-    sidebarAside?.classList.toggle('mobile-open', mobile && isMobileOpen);
-    sidebarBackdrop?.classList.toggle('open', mobile && isMobileOpen);
-    const expanded = mobile ? isMobileOpen : !isDesktopCollapsed;
-    sidebarToggleBtn?.setAttribute('aria-expanded', String(expanded));
-    if (sidebarArrowIcon) sidebarArrowIcon.textContent = expanded ? '‹' : '›';
-    updateTogglePosition();
-    window.setTimeout(updateTogglePosition, 240);
+  interface ApiResponse {
+    ok: boolean;
+    error?: string;
+    issued?: ApiLog[];
+    revoked?: ApiLog[];
   }
 
-  sidebarToggleBtn?.addEventListener('click', () => {
-    if (isMobileViewport()) isMobileOpen = !isMobileOpen;
-    else {
-      isDesktopCollapsed = !isDesktopCollapsed;
-      localStorage.setItem(SIDEBAR_PREF_KEY, String(isDesktopCollapsed));
+  interface CertItem {
+    id: string;
+    recipient: string;
+    type: string;
+    issueDate: number | null;
+    revoked: boolean;
+    txHash: string;
+    blockNumber: number;
+    certId?: string;
+    idFailed?: boolean;
+  }
+
+  const container = document.getElementById('certs-container');
+  const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+  const filterSelect = document.getElementById('filter-select') as HTMLSelectElement | null;
+  const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
+  const listFooter = document.getElementById('list-footer');
+  const listCount = document.getElementById('list-count');
+  const debugEl = document.getElementById('debug');
+
+  let allCerts: CertItem[] = [];
+  let currentFilter = 'all';
+  let currentSearch = '';
+  let currentSort = 'newest';
+
+  const iface = new ethers.Interface(CERTIFICATE_ABI);
+
+  function parseLogSafe(log: ApiLog): { recipientName: string; certificateType: string; issuedAt: number } {
+    try {
+      const parsed = iface.parseLog({ topics: log.topics, data: log.data });
+      if (!parsed || !parsed.args) {
+        return { recipientName: '—', certificateType: '—', issuedAt: 0 };
+      }
+      const recipientName = parsed.args.recipientName || parsed.args[1] || '—';
+      const certificateType = parsed.args.certificateType || parsed.args[2] || '—';
+      const issuedAt = Number(parsed.args.issuedAt || parsed.args[3] || 0);
+      return {
+        recipientName: String(recipientName),
+        certificateType: String(certificateType),
+        issuedAt,
+      };
+    } catch (e) {
+      console.warn('parseLogSafe gagal:', e);
+      return { recipientName: '—', certificateType: '—', issuedAt: 0 };
     }
-    syncSidebar();
+  }
+
+  function mapLogToCert(log: ApiLog, revokedSet: Set<string>): CertItem | null {
+    const topic1 = log.topics[1];
+    const id = topic1 || `0x${log.txHash.slice(0, 8)}`;
+    const parsed = parseLogSafe(log);
+    const revoked = revokedSet.has(id) || (topic1 && revokedSet.has(topic1));
+    return {
+      id,
+      recipient: parsed.recipientName,
+      type: parsed.certificateType,
+      issueDate: parsed.issuedAt,
+      revoked,
+      txHash: log.txHash,
+      blockNumber: log.blockNumber,
+    };
+  }
+
+  function escapeHtml(value: string) {
+    return value.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] as string));
+  }
+
+  // Event hanya menyimpan sidik (hash) dari ID. ID asli dibaca dari data transaksi penerbitan.
+  const ID_CACHE = 'akim_cert_id_';
+  const rpcProviders = [BLOCKCHAIN_CONFIG.rpcUrl, ...(BLOCKCHAIN_CONFIG.fallbackRpcUrls || [])].map(
+    (url) => new ethers.JsonRpcProvider(url, BLOCKCHAIN_CONFIG.chainId, { staticNetwork: true })
+  );
+
+  // Cari ID di data transaksi. Hanya dipakai kalau sidiknya cocok dengan event.
+  function findId(data: string, matches: (id: string) => boolean): string | null {
+    const candidates: string[] = [];
+    const selector = iface.getFunction('issueCertificate')!.selector.slice(2);
+    // Panggilan bisa langsung, atau terbungkus (mis. akun pintar MetaMask)
+    for (let at = data.indexOf(selector); at >= 0; at = data.indexOf(selector, at + 1)) {
+      try {
+        candidates.push(String(iface.decodeFunctionData('issueCertificate', '0x' + data.slice(at))[0]));
+      } catch {}
+    }
+    const text = Array.from(ethers.getBytes(data), (b) => String.fromCharCode(b)).join('');
+    candidates.push(...(text.match(/CERT-[A-Za-z0-9_-]+/gi) || []));
+    return candidates.find(matches) || null;
+  }
+
+  async function readCertId(cert: CertItem): Promise<string | null> {
+    const matches = (id: string) => ethers.id(id) === cert.id;
+    const cached = localStorage.getItem(ID_CACHE + cert.txHash);
+    if (cached && matches(cached)) return cached;
+
+    // Dua putaran: server publik kadang menolak kalau diminta beruntun
+    for (let round = 0; round < 2; round++) {
+      if (round) await new Promise((resolve) => setTimeout(resolve, 2000));
+      for (const provider of rpcProviders) {
+        try {
+          const tx = await Promise.race([
+            provider.getTransaction(cert.txHash),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 8000)),
+          ]);
+          if (!tx) continue;
+          const id = findId(tx.data, matches);
+          if (id) {
+            localStorage.setItem(ID_CACHE + cert.txHash, id);
+            return id;
+          }
+          console.warn('ID tidak ada di data transaksi', cert.txHash);
+          return null;
+        } catch (e) {
+          console.warn('Gagal membaca ID sertifikat:', e);
+        }
+      }
+    }
+    return null;
+  }
+
+  async function loadIds() {
+    const queue = [...allCerts].sort((a, b) => b.blockNumber - a.blockNumber);
+    const worker = async () => {
+      for (let cert = queue.shift(); cert; cert = queue.shift()) {
+        const id = await readCertId(cert);
+        if (id) cert.certId = id;
+        else cert.idFailed = true;
+        document.querySelectorAll(`[data-idcell="${cert.txHash}"]`).forEach((el) => { el.innerHTML = idHtml(cert!); });
+        // Tombol Cabut baru aktif setelah ID asli terbaca
+        const revokeBtn = document.querySelector<HTMLButtonElement>(`[data-revoke][data-tx="${cert.txHash}"]`);
+        if (revokeBtn && cert.certId) {
+          revokeBtn.setAttribute('data-revoke', cert.certId);
+          revokeBtn.disabled = cert.revoked;
+        }
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (currentSearch) renderCerts();
+  }
+
+  function idHtml(cert: CertItem): string {
+    if (cert.certId) {
+      const id = escapeHtml(cert.certId);
+      return `<a class="cert-id-link" href="/admin/certificates/detail?id=${encodeURIComponent(cert.certId)}" title="Lihat detail">${id}</a><button type="button" class="cert-id-copy" data-copyid="${id}" aria-label="Salin ${id}">Salin</button>`;
+    }
+    if (!cert.idFailed) return '<span class="muted">Memuat...</span>';
+    return `<span class="muted">Tidak terbaca</span><a class="cert-id-copy" href="${ACTIVE_NETWORK.explorer}/tx/${encodeURIComponent(cert.txHash)}" target="_blank" rel="noopener">Lihat transaksi</a>`;
+  }
+
+  container?.addEventListener('click', async (e) => {
+    const button = (e.target as HTMLElement).closest('[data-copyid]') as HTMLButtonElement | null;
+    if (!button) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copyid || '');
+      button.textContent = 'Tersalin';
+    } catch {
+      button.textContent = 'Gagal';
+    }
+    window.setTimeout(() => { button.textContent = 'Salin'; }, 1500);
   });
 
-  sidebarBackdrop?.addEventListener('click', () => { isMobileOpen = false; syncSidebar(); });
-  window.addEventListener('resize', () => { if (!isMobileViewport()) isMobileOpen = false; syncSidebar(); });
-  syncSidebar();
-
-  // ============================================
-  // FETCH LOGIC (VERSI LAMA YANG TERBUKTI JALAN)
-  // ============================================
-  
-  // Kunci sukses: tetap gunakan angka ajaib 11728000 ini.
-  const DEPLOY_BLOCK = 11728000;
-  let allCerts: any[] = [];
-
-  async function queryWithProvider(provider: any, label: string) {
-    const contract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, provider);
-    const latest = await provider.getBlockNumber();
-    const CHUNK = 9999;
-    const out: any[] = [];
-    const loadingText = document.getElementById('loading-text');
-
-    for (let from = DEPLOY_BLOCK; from <= latest; from += CHUNK) {
-      const to = Math.min(from + CHUNK - 1, latest);
-      if (loadingText) loadingText.textContent = `Loading via ${label}... scanning ${from} / ${latest} (ketemu ${out.length})`;
-      try {
-        const evs = await contract.queryFilter(contract.filters.CertificateIssued(), from, to);
-        out.push(...evs);
-      } catch (e) { console.warn(label, 'skip', from, to); }
-    }
-    return out;
-  }
-
-  // Fungsi lama untuk membaca ID dari Transaction Hash
-  async function decodeCertId(provider: any, txHash: string) {
-    try {
-      const tx = await provider.getTransaction(txHash);
-      if (!tx || !tx.data) return null;
-      const iface = new ethers.Interface(CERTIFICATE_ABI);
-      const d = iface.parseTransaction({ data: tx.data });
-      return d?.args?.[0] || null;
-    } catch { return null; }
-  }
-
   async function loadAll() {
-    const container = document.getElementById('certs-container');
-    const debugEl = document.getElementById('debug');
-    if (!container) return;
-
     try {
-      let events: any[] = [];
-      let countPublic = 0, countMeta = 0;
+      const res = await fetch('/api/certificates', { headers: { accept: 'application/json' } });
+      const body = (await res.json()) as ApiResponse;
 
-      try {
-        const pub = new ethers.JsonRpcProvider('https://ethereum-sepolia-rpc.publicnode.com');
-        const e1 = await queryWithProvider(pub, 'publicnode');
-        countPublic = e1.length;
-        events.push(...e1);
-      } catch (e) { console.warn('public gagal', e); }
-
-      try {
-        const meta = getProvider();
-        const e2 = await queryWithProvider(meta, 'MetaMask');
-        countMeta = e2.length;
-        events.push(...e2);
-      } catch (e) { console.warn('metamask gagal', e); }
-
-      const seen = new Set<string>();
-      const unique: any[] = [];
-      for (const ev of events) {
-        const key = ev.transactionHash + '-' + ev.index;
-        if (!seen.has(key)) { seen.add(key); unique.push(ev); }
-      }
-      unique.sort((a, b) => a.blockNumber - b.blockNumber);
-
-      if (debugEl) debugEl.textContent = `Public: ${countPublic} | MetaMask: ${countMeta} | Gabungan (unik): ${unique.length}`;
-
-      const decodeProvider = new ethers.JsonRpcProvider('https://ethereum-sepolia-rpc.publicnode.com');
-      const verifyContract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, decodeProvider);
-
-      allCerts = [];
-      for (const ev of unique) {
-        const certId = await decodeCertId(decodeProvider, ev.transactionHash);
-        let revoked = false;
-
-        if (!certId) continue;
-
-        try {
-          const v: any = await verifyContract.verifyCertificate(certId);
-          // ✅ Perbaikan status Revoked: baca properti revoked dari struct
-          revoked = Boolean(v.revoked);
-        } catch {}
-
-        allCerts.push({
-          certId,
-          recipient: ev.args[1],
-          type: ev.args[2],
-          issuedAt: Number(ev.args[3]),
-          revoked
-        });
+      if (!body.ok) {
+        throw new Error(body.error || 'API returned error');
       }
 
-      renderList();
-    } catch (e: any) {
-      container.innerHTML = `<div class="empty-state"><strong>Error: ${e.message}</strong></div>`;
+      const issued = body.issued || [];
+      const revokedLogs = body.revoked || [];
+
+      const revokedSet = new Set<string>();
+      for (const log of revokedLogs) {
+        if (log.topics[1]) revokedSet.add(log.topics[1]);
+      }
+
+      const certs: CertItem[] = [];
+      for (const log of issued) {
+        const cert = mapLogToCert(log, revokedSet);
+        if (cert) certs.push(cert);
+      }
+
+      allCerts = certs;
+      if (debugEl) debugEl.textContent = `Fetched ${issued.length} issued, ${revokedLogs.length} revoked via API`;
+      renderCerts();
+      loadIds();
+    } catch (err: any) {
+      console.error(err);
+      if (container) container.innerHTML = `<div class="error-state"><p>Gagal memuat: ${escapeHtml(String(err.message))}</p><button onclick="location.reload()" class="btn-secondary">Coba Lagi</button></div>`;
+      if (debugEl) debugEl.textContent = `Error: ${err.message}`;
     }
   }
 
-  // ============================================
-  // RENDER TABLE
-  // ============================================
-  function renderList() {
-    const container = document.getElementById('certs-container');
-    const footer = document.getElementById('list-footer');
-    const countEl = document.getElementById('list-count');
-    if (!container) return;
+  function renderCerts() {
+    let filtered = [...allCerts];
+    if (currentFilter === 'valid') filtered = filtered.filter(c => !c.revoked);
+    if (currentFilter === 'revoked') filtered = filtered.filter(c => c.revoked);
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      filtered = filtered.filter(c => String(c.certId || '').toLowerCase().includes(q) || String(c.id).toLowerCase().includes(q) || String(c.recipient).toLowerCase().includes(q) || String(c.type).toLowerCase().includes(q));
+    }
+    filtered.sort((a, b) => currentSort === 'newest' ? b.blockNumber - a.blockNumber : a.blockNumber - b.blockNumber);
 
-    const search = ((document.getElementById('search-input') as HTMLInputElement)?.value || '').toLowerCase().trim();
-    const filter = (document.getElementById('filter-select') as HTMLSelectElement)?.value || 'all';
-    const sort = (document.getElementById('sort-select') as HTMLSelectElement)?.value || 'newest';
-
-    let filtered = allCerts.filter((c) => {
-      if (search && !(c.certId.toLowerCase().includes(search) || c.recipient.toLowerCase().includes(search) || c.type.toLowerCase().includes(search))) return false;
-      if (filter === 'valid' && c.revoked) return false;
-      if (filter === 'revoked' && !c.revoked) return false;
-      return true;
-    });
-    filtered = filtered.sort((a, b) => sort === 'newest' ? b.issuedAt - a.issuedAt : a.issuedAt - b.issuedAt);
+    if (listFooter) listFooter.hidden = false;
+    if (listCount) listCount.textContent = `Menampilkan ${filtered.length} dari ${allCerts.length} sertifikat`;
 
     if (!filtered.length) {
-      container.innerHTML = `<div class="empty-state"><strong>No certificate found</strong><p>Events ketemu ${allCerts.length}</p></div>`;
-      if (footer) footer.hidden = true;
+      if (container) container.innerHTML = '<div class="empty-state"><h3>Belum ada sertifikat</h3><p>Ubah pencarian atau filter, atau buat sertifikat baru.</p></div>';
       return;
     }
 
-    let html = `
-      <div class="table-wrapper">
-        <table class="cert-table">
+    if (container) {
+      container.innerHTML = `
+        <div class="table-scroll"><table class="certs-table list-table">
           <thead>
             <tr>
               <th>Certificate ID</th>
-              <th>Recipient</th>
-              <th>Type</th>
+              <th>Nama Penerima</th>
+              <th>Acara</th>
+              <th>Tanggal Terbit</th>
               <th>Status</th>
-              <th style="text-align: right;">Action</th>
+              <th>Blok</th>
+              <th style="text-align:right">Aksi</th>
             </tr>
           </thead>
           <tbody>
-    `;
-
-    for (const c of filtered) {
-      html += `
-        <tr>
-          <td>
-            <a href="/admin/certificates/detail?id=${encodeURIComponent(c.certId)}" class="cert-id-link">
-              ${c.certId}
-            </a>
-          </td>
-          <td>${c.recipient}</td>
-          <td>${c.type}</td>
-          <td>
-            <span class="cert-status ${c.revoked ? 'revoked' : 'valid'}">
-              ${c.revoked ? 'REVOKED' : 'VALID'}
-            </span>
-          </td>
-          <td style="text-align: right;">
-            <a href="/admin/certificates/detail?id=${encodeURIComponent(c.certId)}" class="action-link">
-              View →
-            </a>
-          </td>
-        </tr>
+            ${filtered.map(c => `
+              <tr>
+                <td class="col-id" data-label="Certificate ID"><span data-idcell="${c.txHash}">${idHtml(c)}</span></td>
+                <td class="col-recipient" data-label="Penerima">${escapeHtml(c.recipient)}</td>
+                <td class="col-type" data-label="Acara">${escapeHtml(c.type)}</td>
+                <td class="col-date" data-label="Terbit">${c.issueDate ? new Date(c.issueDate * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
+                <td class="col-status" data-label="Status"><span class="status-badge ${c.revoked ? 'revoked' : 'valid'}">${c.revoked ? 'Dicabut' : 'Aktif'}</span></td>
+                <td class="col-block" data-label="Blok">#${c.blockNumber}</td>
+                <td class="col-actions" data-label="Aksi">
+                  <button class="btn-action btn-action-revoke" data-revoke="${escapeHtml(c.certId || '')}" data-tx="${c.txHash}" ${c.revoked || !c.certId ? 'disabled' : ''}>${c.revoked ? 'Dicabut' : 'Cabut'}</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table></div>
       `;
     }
 
-    html += `</tbody></table></div>`;
-    container.innerHTML = html;
+    container.querySelectorAll('[data-revoke]').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const target = e.currentTarget as HTMLButtonElement;
+        const id = target.getAttribute('data-revoke');
+        if (!id) return;
 
-    if (footer && countEl) {
-      footer.hidden = false;
-      countEl.textContent = `Showing ${filtered.length} of ${allCerts.length} certificates`;
-    }
+        const ok = confirm(
+          'PERINGATAN: Pencabutan bersifat permanen dan tidak bisa dibatalkan.\n\n' +
+          'Certificate ID: ' + id + '\n' +
+          'Penerima: ' + (allCerts.find((c) => c.certId === id)?.recipient || '—') + '\n\n' +
+          'Lanjutkan pencabutan?'
+        );
+        if (!ok) return;
+
+        try {
+          target.textContent = 'Mencabut...';
+          target.disabled = true;
+          const { ethers: ethersLib } = await import('ethers');
+          const provider = new ethersLib.BrowserProvider((window as any).ethereum);
+          if (Number((await provider.getNetwork()).chainId) !== BLOCKCHAIN_CONFIG.chainId) {
+            throw new Error(`MetaMask tidak di jaringan ${ACTIVE_NETWORK.label}. Pindahkan dulu.`);
+          }
+          const signer = await provider.getSigner();
+          const contract = new ethersLib.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, signer);
+          const tx = await contract.revokeCertificate(id);
+          await tx.wait();
+          alert('Sertifikat berhasil dicabut. Status sekarang permanen.');
+          location.reload();
+        } catch (err: any) {
+          console.error(err);
+          alert('Gagal mencabut: ' + (err.message || err));
+          target.textContent = 'Cabut';
+          target.disabled = false;
+        }
+      });
+    });
   }
 
-  document.getElementById('search-input')?.addEventListener('input', renderList);
-  document.getElementById('filter-select')?.addEventListener('change', renderList);
-  document.getElementById('sort-select')?.addEventListener('change', renderList);
+  searchInput?.addEventListener('input', (e: Event) => {
+    currentSearch = (e.target as HTMLInputElement).value;
+    renderCerts();
+  });
+  filterSelect?.addEventListener('change', (e: Event) => {
+    currentFilter = (e.target as HTMLSelectElement).value;
+    renderCerts();
+  });
+  sortSelect?.addEventListener('change', (e: Event) => {
+    currentSort = (e.target as HTMLSelectElement).value;
+    renderCerts();
+  });
+
+  const shell = document.getElementById('admin-shell');
+  const toggleBtn = document.getElementById('sidebar-toggle-btn');
+  const arrowIcon = document.getElementById('sidebar-arrow-icon');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  function setCollapsed(c: boolean) {
+    shell?.classList.toggle('is-collapsed', c);
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!c));
+    if (arrowIcon) arrowIcon.textContent = c ? '›' : '‹';
+    const mobile = window.innerWidth <= 900;
+    document.getElementById('sidebar-aside')?.classList.toggle('mobile-open', mobile && !c);
+    backdrop?.classList.toggle('open', mobile && !c);
+  }
+  setCollapsed(window.innerWidth <= 900);
+  toggleBtn?.addEventListener('click', () => setCollapsed(!shell?.classList.contains('is-collapsed')));
+  backdrop?.addEventListener('click', () => setCollapsed(true));
 
   loadAll();
 </script>

@@ -1,4 +1,6 @@
 import { ethers } from 'ethers';
+import { getChainConfig } from './chain-config';
+import { ACTIVE_CHAIN_ID, CHAINS, SEPOLIA, VERIFY_CHAIN_IDS } from './chains';
 
 // ============================================
 // ABI — DigitalCertificate Contract
@@ -90,20 +92,60 @@ export const CERTIFICATE_ABI = [
 ] as const;
 
 // ============================================
-// CONFIG — dari environment variables
+// CONFIG — Diambil dari chain-config.ts (.env) & fallback
 // ============================================
 
-export const BLOCKCHAIN_CONFIG = {
-  rpcUrl: import.meta.env.PUBLIC_RPC_URL || 'http://127.0.0.1:8545',
-  contractAddress:
-    import.meta.env.PUBLIC_CERTIFICATE_CONTRACT_ADDRESS ||
-    '0x5FbDB2315678afecb367f032d93F642f64180aa3',
-  network: import.meta.env.PUBLIC_BLOCKCHAIN_NETWORK || 'hardhat-local',
-  chainId: Number(import.meta.env.PUBLIC_CHAIN_ID || 31337),
-  deploymentBlock: Number(
-    import.meta.env.PUBLIC_CERTIFICATE_DEPLOYMENT_BLOCK || 0
-  ),
-};
+let config;
+try {
+  config = getChainConfig(11155111);
+} catch (e) {
+  // Fallback jika .env belum diset sepenuhnya, supaya aplikasi tidak crash total
+  config = {
+    name: import.meta.env.PUBLIC_BLOCKCHAIN_NETWORK || 'hardhat-local',
+    chainId: Number(import.meta.env.PUBLIC_CHAIN_ID || 31337),
+    contractAddress:
+      import.meta.env.PUBLIC_CERTIFICATE_CONTRACT_ADDRESS ||
+      '0x5FbDB2315678afecb367f032d93F642f64180aa3',
+    deployBlock: Number(import.meta.env.PUBLIC_CERTIFICATE_DEPLOYMENT_BLOCK || 0),
+    explorerApiUrl: '',
+    explorerAddressUrl: '',
+    explorerApiKey: ''
+  } as any;
+}
+
+// Jaringan aktif diatur di chains.ts (PUBLIC_ACTIVE_CHAIN). RPC lokal diabaikan.
+const envRpcUrl = import.meta.env.PUBLIC_RPC_URL;
+
+export function configFor(chainId: number) {
+  if (chainId !== SEPOLIA && CHAINS[chainId]) {
+    const chain = CHAINS[chainId];
+    return {
+      rpcUrl: chain.rpcUrls[0],
+      contractAddress: chain.contractAddress,
+      network: chain.key,
+      chainId,
+      deploymentBlock: chain.deployBlock,
+      fallbackRpcUrls: chain.rpcUrls,
+    };
+  }
+  return {
+    rpcUrl:
+      envRpcUrl && !/127\.0\.0\.1|localhost/.test(envRpcUrl)
+        ? envRpcUrl
+        : CHAINS[SEPOLIA].rpcUrls[0],
+    contractAddress:
+      import.meta.env.PUBLIC_CERTIFICATE_CONTRACT_ADDRESS || config.contractAddress,
+    network: 'sepolia',
+    chainId: SEPOLIA,
+    deploymentBlock:
+      Number(import.meta.env.PUBLIC_CERTIFICATE_DEPLOYMENT_BLOCK || config.deployBlock) ||
+      CHAINS[SEPOLIA].deployBlock,
+    // RPC tambahan untuk fallback saat query event (karena publicnode sering pruned)
+    fallbackRpcUrls: CHAINS[SEPOLIA].rpcUrls,
+  };
+}
+
+export const BLOCKCHAIN_CONFIG = configFor(ACTIVE_CHAIN_ID);
 
 // ============================================
 // TYPES
@@ -124,6 +166,7 @@ export interface VerifyResult {
   success: boolean;
   data?: CertificateData;
   error?: string;
+  chainId?: number;
 }
 
 export interface BlockchainStatus {
@@ -136,11 +179,16 @@ export interface BlockchainStatus {
 }
 
 // ============================================
-// PROVIDER — read-only
+// PROVIDER — read-only dengan Timeout & Fallback
 // ============================================
 
+function createTimeoutProvider(url: string): ethers.JsonRpcProvider {
+  // staticNetwork: true mencegah ethers melakukan _detectNetwork berulang yang menyebabkan loop
+  return new ethers.JsonRpcProvider(url, undefined, { staticNetwork: true });
+}
+
 export function getProvider(): ethers.JsonRpcProvider {
-  return new ethers.JsonRpcProvider(BLOCKCHAIN_CONFIG.rpcUrl);
+  return createTimeoutProvider(BLOCKCHAIN_CONFIG.rpcUrl);
 }
 
 export function getContract(): ethers.Contract {
@@ -160,28 +208,36 @@ export async function verifyCertificate(
   certificateId: string
 ): Promise<VerifyResult> {
   try {
-    const contract = getContract();
-    const result = await contract.verifyCertificate(certificateId);
+    // Jaringan aktif dulu, lalu Sepolia untuk sertifikat lama
+    for (const chainId of VERIFY_CHAIN_IDS) {
+      const cfg = configFor(chainId);
+      const contract = new ethers.Contract(
+        cfg.contractAddress,
+        CERTIFICATE_ABI,
+        createTimeoutProvider(cfg.rpcUrl)
+      );
+      const result = await contract.verifyCertificate(certificateId);
+      if (!result || !result.exists) continue;
 
-    if (!result || !result.exists) {
       return {
-        success: false,
-        error: 'Certificate tidak ditemukan di blockchain.',
+        success: true,
+        chainId,
+        data: {
+          certificateId: result.certificateId,
+          recipientName: result.recipientName,
+          certificateType: result.certificateType,
+          issuer: result.issuer,
+          issuedAt: Number(result.issuedAt),
+          certificateHash: result.certificateHash,
+          revoked: result.revoked,
+          exists: result.exists,
+        },
       };
     }
 
     return {
-      success: true,
-      data: {
-        certificateId: result.certificateId,
-        recipientName: result.recipientName,
-        certificateType: result.certificateType,
-        issuer: result.issuer,
-        issuedAt: Number(result.issuedAt),
-        certificateHash: result.certificateHash,
-        revoked: result.revoked,
-        exists: result.exists,
-      },
+      success: false,
+      error: 'Certificate tidak ditemukan di blockchain.',
     };
   } catch (err) {
     const message =
@@ -200,15 +256,18 @@ export async function verifyCertificate(
 const TX_CACHE_PREFIX = 'certificate_tx_';
 
 export async function getCertificateTxHash(
-  certificateId: string
+  certificateId: string,
+  chainId: number = ACTIVE_CHAIN_ID
 ): Promise<string | null> {
   if (!certificateId) return null;
+  const cfg = configFor(chainId);
+  const cacheKey = TX_CACHE_PREFIX + (chainId === SEPOLIA ? '' : chainId + '_') + certificateId;
 
   // Cek cache dulu (tapi cache bukan sumber kebenaran)
   try {
     const cached =
       typeof localStorage !== 'undefined'
-        ? localStorage.getItem(TX_CACHE_PREFIX + certificateId)
+        ? localStorage.getItem(cacheKey)
         : null;
     if (cached && cached.startsWith('0x')) {
       return cached;
@@ -217,51 +276,71 @@ export async function getCertificateTxHash(
     // localStorage tidak tersedia — lanjut tanpa cache
   }
 
-  try {
-    const provider = getProvider();
-    const contract = new ethers.Contract(
-      BLOCKCHAIN_CONFIG.contractAddress,
-      CERTIFICATE_ABI,
-      provider
-    );
+  const deploymentBlock = cfg.deploymentBlock || 0;
+  const filterSignature = 'CertificateIssued';
+  const contractAddress = cfg.contractAddress;
 
-    const deploymentBlock = BLOCKCHAIN_CONFIG.deploymentBlock || 0;
+  // Fungsi internal untuk mencoba query pada satu RPC
+  const tryQueryOnRpc = async (rpcUrl: string): Promise<string | null> => {
+    const provider = createTimeoutProvider(rpcUrl);
+    const contract = new ethers.Contract(contractAddress, CERTIFICATE_ABI, provider);
+    const filter = contract.filters[filterSignature](certificateId);
 
-    // Filter langsung by certificateId — ethers hash otomatis
-    const filter = contract.filters.CertificateIssued(certificateId);
+    // Waktu terbit di kontrak sama dengan waktu blok transaksinya,
+    // jadi bloknya cukup dicari dengan pencarian biner (tanpa memindai semua blok).
+    const cert = await contract.verifyCertificate(certificateId);
+    if (!cert.exists) return null;
+    const issuedAt = Number(cert.issuedAt);
 
-    const currentBlock = await provider.getBlockNumber();
-    const CHUNK = 9999;
-
-    for (let from = deploymentBlock; from <= currentBlock; from += CHUNK) {
-      const to = Math.min(from + CHUNK - 1, currentBlock);
-      try {
-        const events = await contract.queryFilter(filter, from, to);
-        if (events.length > 0) {
-          const txHash = events[0].transactionHash;
-
-          // Simpan ke cache
-          try {
-            if (typeof localStorage !== 'undefined') {
-              localStorage.setItem(TX_CACHE_PREFIX + certificateId, txHash);
-            }
-          } catch {
-            // ignore cache error
-          }
-
-          return txHash;
-        }
-      } catch {
-        // skip chunk yang error
-        continue;
-      }
+    let low = deploymentBlock;
+    let high = await provider.getBlockNumber();
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      const block = await provider.getBlock(middle);
+      if (!block) throw new Error(`Blok ${middle} tidak tersedia`);
+      if (block.timestamp < issuedAt) low = middle + 1;
+      else high = middle;
     }
 
-    return null;
-  } catch (e) {
-    console.warn('getCertificateTxHash failed:', e);
-    return null;
+    const events = await contract.queryFilter(filter, low, low);
+    return events.length > 0 ? events[0].transactionHash : null;
+  };
+
+  // 1. Coba pakai RPC utama
+  try {
+    const res = await tryQueryOnRpc(cfg.rpcUrl);
+    if (res) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(cacheKey, res);
+        }
+      } catch {}
+      return res;
+    }
+  } catch (err) {
+    console.warn(`Gagal di RPC utama (${cfg.rpcUrl}):`, err);
   }
+
+  // 2. Coba RPC fallback (publicnode, 1rpc) jika RPC utama gagal atau pruned total
+  for (const fallbackUrl of cfg.fallbackRpcUrls) {
+    try {
+      const res = await tryQueryOnRpc(fallbackUrl);
+      if (res) {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(cacheKey, res);
+          }
+        } catch {}
+        return res;
+      }
+    } catch (err) {
+      console.warn(`Gagal di RPC fallback (${fallbackUrl}):`, err);
+    }
+  }
+
+  // Jika semua gagal
+  console.warn('getCertificateTxHash gagal di semua RPC yang tersedia.');
+  return null;
 }
 
 // ============================================

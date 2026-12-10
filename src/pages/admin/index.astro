@@ -1,4 +1,5 @@
 ---
+import { ACTIVE_NETWORK } from '../../lib/networks';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import BlockchainInfoCard from '../../components/BlockchainInfoCard.astro';
@@ -7,73 +8,86 @@ import QuickActionCard from '../../components/QuickActionCard.astro';
 import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
 ---
 
-<BaseLayout title="Admin Dashboard — Akim Certificate" description="Admin dashboard untuk sertifikat di Sepolia blockchain.">
-  <div class="shell" id="admin-shell">
-    <!-- Ambient background -->
-    <div class="ambient" aria-hidden="true">
-      <div class="ambient-grid"></div>
-      <div class="ambient-glow ambient-glow-1"></div>
-      <div class="ambient-glow ambient-glow-2"></div>
+<BaseLayout
+  title="Dashboard Admin — Akim Certificate"
+  description={`Admin dashboard untuk sertifikat di ${ACTIVE_NETWORK.label}.`}
+  hideChrome={true}
+>
+  <div class="adm-shell" id="admin-shell">
+    <div class="adm-ambient" aria-hidden="true">
+      <div class="adm-orb adm-orb-1"></div>
+      <div class="adm-orb adm-orb-2"></div>
+      <div class="adm-grid"></div>
     </div>
 
-    <!-- BACKDROP MOBILE -->
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <!-- Overlay untuk drawer sidebar di HP -->
+    <div class="adm-sidebar-backdrop" id="adm-sidebar-backdrop" aria-hidden="true"></div>
 
-    <!-- SIDEBAR KIRI -->
-    <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
-      <div class="sidebar-inner">
-        <Sidebar active="dashboard" wallet="" />
-      </div>
-    </aside>
+    <Sidebar active="dashboard" wallet="" />
 
-    <!-- TOMBOL PANAH BUKA-TUTUP MENEMPEL DI TEPI SIDEBAR -->
-    <button
-      type="button"
-      class="btn-sidebar-edge"
-      id="sidebar-toggle-btn"
-      aria-label="Buka atau tutup sidebar"
-      aria-expanded="true"
-      title="Buka / Tutup Sidebar"
-    >
-      <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
-    </button>
-
-    <!-- KONTEN UTAMA -->
-    <main class="main" id="admin-main">
-      <div class="topbar flex flex-wrap gap-4">
-        <div>
-          <p class="top-label">
-            <span class="top-label-dot"></span>
-            Admin Dashboard
-          </p>
-          <h1>Certificate Overview</h1>
-          <p class="top-sub" id="overview-sub">
+    <main class="adm-main" id="admin-main">
+      <div class="adm-page-head">
+        <div class="adm-head-text">
+          <span class="adm-eyebrow">Dashboard Admin</span>
+          <h1 class="adm-title">Ringkasan Sertifikat</h1>
+          <p class="adm-subtitle" id="overview-sub">
             <span id="overview-spinner" class="spinner">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25" />
                 <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
               </svg>
             </span>
-            <span id="overview-text">Loading summary...</span>
+            <span id="overview-text">Memuat ringkasan...</span>
           </p>
         </div>
-        <div class="top-actions">
-          <a href="/admin/certificates" class="btn-secondary-top">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>
-            </svg>
-            All Certificates
-          </a>
-          <a href="/admin/certificates/create" class="btn-top">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 5v14"/><path d="M5 12h14"/>
-            </svg>
-            Create Certificate
-          </a>
+        <div class="adm-row adm-head-actions">
+          <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm adm-theme-btn" id="adm-theme-toggle" aria-label="Ganti mode terang atau gelap"></button>
+          <a href="/admin/certificates" class="adm-btn adm-btn-ghost adm-btn-sm">Daftar Sertifikat</a>
+          <a href="/admin/certificates/bulk" class="adm-btn adm-btn-ghost">Upload Massal</a>
+          <a href="/admin/certificates/create" class="adm-btn adm-btn-accent">+ Buat Sertifikat</a>
         </div>
       </div>
 
-      <div id="chain-slot" class="slot-item">
+      <section class="adm-stats" id="stats-grid">
+        <StatCard label="Total Sertifikat" value="0" icon="▭" variant="default" hint={`Di ${ACTIVE_NETWORK.label}`} loading={true} id="stat-total" />
+        <StatCard label="Sertifikat Aktif" value="0" icon="✓" variant="success" hint="Masih berlaku" loading={true} id="stat-valid" />
+        <StatCard label="Dicabut" value="0" icon="⊘" variant="danger" hint="Tidak berlaku" loading={true} id="stat-revoked" />
+        <StatCard label="Aktivitas Terakhir" value="—" icon="◈" variant="dark" hint="Dari blockchain" loading={true} id="stat-last-event" />
+      </section>
+
+      <div class="adm-insights">
+        <section class="adm-card adm-panel">
+          <h2 class="adm-card-title">Aktivitas 6 Bulan
+            <span class="adm-legend"><i class="is-issued"></i>Terbit<i class="is-revoked"></i>Dicabut</span>
+          </h2>
+          <div class="adm-chart" id="adm-chart"><span class="adm-skeleton adm-chart-wait"></span></div>
+        </section>
+        <section class="adm-card adm-panel">
+          <h2 class="adm-card-title">Sertifikat Aktif</h2>
+          <div class="adm-donut" id="adm-donut"><span id="adm-donut-value">—</span></div>
+          <p class="adm-donut-note" id="adm-donut-note">Memuat...</p>
+        </section>
+      </div>
+
+      <section class="adm-card adm-activity">
+        <div class="adm-toolbar">
+          <h2 class="adm-card-title">Transaksi Terbaru</h2>
+          <div class="adm-chips">
+            <button type="button" class="adm-chip is-active" data-filter="all">Semua</button>
+            <button type="button" class="adm-chip" data-filter="issued">Terbit</button>
+            <button type="button" class="adm-chip" data-filter="revoked">Dicabut</button>
+            <button type="button" class="adm-chip" id="adm-export" disabled>Unduh CSV</button>
+          </div>
+        </div>
+        <div class="adm-table-scroll">
+          <table>
+            <thead><tr><th>Kejadian</th><th>Waktu</th><th>Blok</th><th>Transaksi</th></tr></thead>
+            <tbody id="adm-activity-body"><tr><td colspan="4">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="adm-card adm-chain-card" id="chain-slot">
         <BlockchainInfoCard
           network={BLOCKCHAIN_CONFIG.network}
           chainId={BLOCKCHAIN_CONFIG.chainId}
@@ -84,684 +98,483 @@ import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
         />
       </div>
 
-      <section class="stats-grid" id="stats-grid">
-        <StatCard label="Total Certificates" value="0" icon="▭" variant="default" hint="On Sepolia Testnet" loading={true} id="stat-total" />
-        <StatCard label="Valid Certificates" value="0" icon="✓" variant="success" hint="Active & verified" loading={true} id="stat-valid" />
-        <StatCard label="Revoked" value="0" icon="⊘" variant="danger" hint="Invalidated" loading={true} id="stat-revoked" />
-        <StatCard label="Last Event" value="—" icon="◈" variant="dark" hint="From blockchain" loading={true} id="stat-last-event" />
-      </section>
-
-      <section class="slot-item">
+      <section class="adm-card adm-quick-card">
         <QuickActionCard />
       </section>
     </main>
   </div>
 </BaseLayout>
 
+<script is:inline>
+  try {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+</script>
+
 <style is:global>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+  /* Khusus dashboard. Warna, tombol, dan judul diatur di global.css */
+  body > header,
+  body > footer,
+  .site-header,
+  .site-footer { display: none !important; }
 
-  /* ---- Global theme tokens ---- */
-  :root {
-    --bg: #050505;
-    --bg-soft: #0a0a12;
-    --card-bg: rgba(15, 15, 22, 0.72);
-    --card-border: rgba(255, 255, 255, 0.08);
-    --text: #ffffff;
-    --text-muted: #94a3b8;
-    --text-dim: #64748b;
-    --accent: #8b5cf6;
-    --accent-2: #06b6d4;
-    --success: #10b981;
-    --danger: #ef4444;
-  }
-
-  /* Hide public chrome */
-  :global(body > header),
-  :global(body > footer),
-  :global(nav.public-nav),
-  :global(.site-header),
-  :global(.site-footer) {
-    display: none !important;
-  }
-
-  :global(html),
-  :global(body) {
+  html,
+  body {
     margin: 0 !important;
     padding: 0 !important;
     width: 100%;
     max-width: 100vw;
     overflow-x: clip;
-    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    color-scheme: dark;
+    background: var(--adm-bg);
   }
 
-  :global(body > div),
-  :global(body > main) {
+  body > div,
+  body > main {
     margin: 0 !important;
     padding: 0 !important;
     max-width: none !important;
     overflow: visible !important;
   }
 
-  a { text-decoration: none; color: inherit; }
+  .adm-shell { position: relative; overflow-x: clip; }
+  .adm-shell .adm-main { padding: 2rem 2.5rem 3rem; }
+  .adm-main > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
 
-  /* ============================================
-     SHELL + AMBIENT BACKGROUND
-     ============================================ */
-  .shell {
-    position: relative;
-    display: flex;
-    min-height: 100vh;
-    width: 100%;
-    max-width: 100vw;
-    background: var(--bg);
-    overflow-x: clip;
-    isolation: isolate;
+  /* Dekorasi glow & grid dimatikan (markup tetap ada) */
+  .adm-ambient { display: none; }
+
+  .adm-page-head {
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--adm-card-border);
   }
+  .adm-subtitle { display: flex; align-items: center; gap: 0.5rem; min-height: 1.2em; }
 
-  .ambient {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
+  .spinner { display: inline-flex; color: var(--adm-accent); animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  .ambient-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(139, 92, 246, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse at 30% 20%, black 20%, transparent 80%);
-    -webkit-mask-image: radial-gradient(ellipse at 30% 20%, black 20%, transparent 80%);
-  }
+  .adm-shell .adm-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 0 auto 0.75rem; }
+  .adm-shell .adm-chain-card, .adm-shell .adm-quick-card { margin-top: 1rem; padding: 0; border: none; background: none; }
+  .adm-head-actions .adm-btn:not(.adm-btn-sm) { min-height: 44px; padding-inline: 1.25rem; }
 
-  .ambient-glow {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(120px);
-    opacity: 0.25;
-  }
-
-  .ambient-glow-1 {
-    background: #8b5cf6;
-    width: 600px;
-    height: 600px;
-    top: -200px;
-    left: 20%;
-  }
-
-  .ambient-glow-2 {
-    background: #06b6d4;
-    width: 500px;
-    height: 500px;
-    bottom: -200px;
-    right: -100px;
-  }
-
-  /* ============================================
-     SIDEBAR SHELL
-     ============================================ */
-  .sidebar-aside {
-    width: 250px;
-    min-width: 250px;
-    flex-shrink: 0;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-    transition: width 0.22s ease, min-width 0.22s ease, opacity 0.2s ease;
-    z-index: 40;
-    background: linear-gradient(180deg, rgba(19, 19, 43, 0.9), rgba(10, 10, 18, 0.95));
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-  }
-
-  .sidebar-inner {
-    width: 250px;
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  .sidebar-inner::-webkit-scrollbar { width: 6px; }
-  .sidebar-inner::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 3px; }
-
-  .shell.is-collapsed .sidebar-aside {
-    width: 0;
-    min-width: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* ============================================
-     TOGGLE BUTTON (edge sidebar)
-     ============================================ */
-  .btn-sidebar-edge {
-    position: fixed;
-    left: 235px;
-    top: 20px;
-    width: 32px;
-    height: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    background: linear-gradient(135deg, #8b5cf6, #06b6d4);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 999px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1;
-    cursor: pointer;
-    box-shadow: 0 0 20px rgba(139, 92, 246, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
-    transition: transform 0.2s ease, box-shadow 0.25s ease;
-    z-index: 90;
-  }
-
-  .btn-sidebar-edge:hover {
-    transform: scale(1.1);
-    box-shadow: 0 0 30px rgba(139, 92, 246, 0.8), 0 6px 16px rgba(0, 0, 0, 0.5);
-  }
-
-  .shell.is-collapsed .btn-sidebar-edge {
-    left: 14px !important;
-    top: 18px;
-  }
-
-  .sidebar-backdrop {
+  /* ---- Drawer & tombol menu di HP ---- */
+  .adm-sidebar-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    z-index: 35;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 55;
   }
 
-  .sidebar-backdrop.open { display: block; }
+  /* !important diperlukan karena script memberi inline style */
+  #adm-drawer-btn {
+    border: 1px solid var(--border-default) !important;
+    border-radius: 6px !important;
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+    box-shadow: none !important;
+  }
+  body:has(.adm-sidebar.is-open) #adm-drawer-btn { left: auto !important; right: 14px; }
 
-  /* ============================================
-     MAIN CONTENT
-     ============================================ */
-  .main {
-    flex: 1 1 0%;
-    padding: 28px 28px 32px 36px;
-    min-width: 0;
-    max-width: 100%;
-    overflow-x: clip;
-    transition: padding-left 0.22s ease;
-    position: relative;
-    z-index: 1;
+
+  /* ============ TEMA & PANEL PRO ============ */
+  html { color-scheme: dark; }
+  html[data-theme="light"] { color-scheme: light; }
+
+  .adm-theme-btn::before { content: "☀  Terang"; }
+  html[data-theme="light"] .adm-theme-btn::before { content: "☾  Gelap"; }
+
+  .adm-insights { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.75rem; margin-bottom: 0.75rem; }
+  .adm-shell .adm-panel + .adm-panel { margin-top: 0; }
+  .adm-shell .adm-card-title { font-size: 0.95rem; margin: 0 0 1rem; }
+
+  .adm-legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 500; color: var(--text-tertiary); }
+  .adm-legend i { width: 8px; height: 8px; border-radius: 2px; margin-left: 0.5rem; }
+  .is-issued { background: var(--accent); }
+  .adm-legend .is-revoked, .adm-bar.is-revoked { background: var(--negative); }
+
+  .adm-chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; height: 160px; }
+  .adm-chart-wait { grid-column: 1 / -1; }
+  .adm-month { display: flex; flex-direction: column; gap: 0.4rem; text-align: center; font-size: 0.75rem; color: var(--text-tertiary); }
+  .adm-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 4px; border-bottom: 1px solid var(--adm-card-border); }
+  .adm-bar { width: 14px; border-radius: 3px 3px 0 0; }
+
+  .adm-donut {
+    --pct: 0;
+    width: 132px; height: 132px; margin: 0 auto 0.75rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background:
+      radial-gradient(closest-side, var(--adm-card) 74%, transparent 76%),
+      conic-gradient(var(--positive) calc(var(--pct) * 1%), var(--negative) 0);
+    font-size: 1.5rem; font-weight: 600; color: var(--text-primary);
+  }
+  .adm-donut.is-empty { background: radial-gradient(closest-side, var(--adm-card) 74%, transparent 76%), var(--border-default); }
+  .adm-donut-note { margin: 0; text-align: center; font-size: 0.8125rem; color: var(--text-tertiary); }
+
+  .adm-shell .adm-activity { margin: 0 auto 1.5rem; }
+  .adm-activity .adm-card-title { margin: 0; }
+  .adm-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+  .adm-table-scroll { overflow-x: auto; }
+  .adm-table-scroll table { min-width: 480px; }
+
+  @media (max-width: 1040px) {
+    .adm-insights { grid-template-columns: minmax(0, 1fr); }
   }
 
-  .shell.is-collapsed .main {
-    padding-left: 56px;
+  @media (max-width: 1040px) {
+    .adm-shell .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  .slot-item {
-    min-width: 0;
-    max-width: 100%;
-    margin-bottom: 20px;
-  }
-
-  /* ============================================
-     TOPBAR
-     ============================================ */
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-  }
-
-  .top-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: #c4b5fd;
-    font-weight: 700;
-    margin: 0 0 8px;
-  }
-
-  .top-label-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
-    animation: pulse-dot 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
-
-  h1 {
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    margin: 0 0 6px;
-    background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .top-sub {
-    color: var(--text-muted);
-    margin: 0;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 20px;
-  }
-
-  .spinner {
-    display: inline-flex;
-    color: var(--accent);
-    animation: spin 0.8s linear infinite;
-  }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ============================================
-     TOP ACTION BUTTONS
-     ============================================ */
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .btn-secondary-top,
-  .btn-top {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-radius: 999px;
-    font-weight: 600;
-    font-size: 14px;
-    white-space: nowrap;
-    flex-shrink: 0;
-    font-family: inherit;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
-  }
-
-  .btn-secondary-top {
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-  }
-
-  .btn-secondary-top:hover {
-    background: rgba(139, 92, 246, 0.1);
-    border-color: rgba(139, 92, 246, 0.4);
-    color: #c4b5fd;
-  }
-
-  .btn-top {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 4px 20px -4px rgba(139, 92, 246, 0.5);
-  }
-
-  .btn-top:hover {
-    box-shadow: 0 8px 30px -4px rgba(139, 92, 246, 0.8), 0 0 20px rgba(6, 182, 212, 0.3);
-    transform: translateY(-1px);
-  }
-
-  /* ============================================
-     STATS GRID
-     ============================================ */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-    width: 100%;
-  }
-
-  .stats-grid > * { min-width: 0; }
-
-  @media (max-width: 1100px) {
-    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  /* ============================================
-     RESPONSIVE
-     ============================================ */
   @media (max-width: 900px) {
-    .main,
-    .shell.is-collapsed .main {
-      padding: 18px 14px 18px 54px;
-    }
-
-    .sidebar-aside {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 250px;
-      min-width: 250px;
-      height: 100vh;
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-100%);
-      transition: transform 0.22s ease;
-    }
-
-    .shell.is-collapsed .sidebar-aside {
-      width: 250px;
-      min-width: 250px;
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .sidebar-aside.mobile-open {
-      transform: translateX(0);
-    }
-
-    .btn-sidebar-edge,
-    .shell.is-collapsed .btn-sidebar-edge {
-      left: 14px !important;
-      top: 16px;
-    }
-
-    h1 { font-size: 24px; }
+    .adm-shell .adm-main { padding: 4.25rem 1rem 2rem; }
+    .adm-sidebar-backdrop.is-open { display: block; }
   }
 
   @media (max-width: 640px) {
-    .stats-grid { grid-template-columns: minmax(0, 1fr); }
-    .topbar { flex-direction: column; }
-    .top-actions { width: 100%; }
-    .btn-secondary-top,
-    .btn-top { flex: 1; justify-content: center; }
+    .adm-page-head { align-items: flex-start; }
+    .adm-head-actions { width: 100%; }
+    .adm-head-actions .adm-btn { flex: 1 1 40%; }
+  }
+
+  @media (max-width: 360px) {
+    .adm-shell .adm-stats { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 
 <script>
-  import { BLOCKCHAIN_CONFIG, getProvider, CERTIFICATE_ABI } from '../../lib/blockchain';
-  import { ethers } from 'ethers';
+  import { ACTIVE_NETWORK } from '../../lib/networks';
+  import { getProvider } from '../../lib/blockchain';
 
-  // ============================================
-  // COLLAPSIBLE SIDEBAR (PERSISTED IN LOCALSTORAGE)
-  // ============================================
-  const adminShell = document.getElementById('admin-shell');
-  const sidebarAside = document.getElementById('sidebar-aside');
-  const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement | null;
-  const sidebarArrowIcon = document.getElementById('sidebar-arrow-icon');
-  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-
-  const SIDEBAR_PREF_KEY = 'akim_admin_sidebar_collapsed';
-  let isDesktopCollapsed = localStorage.getItem(SIDEBAR_PREF_KEY) === 'true';
-  let isMobileOpen = false;
-
-  function isMobileViewport(): boolean {
-    return window.innerWidth <= 900;
+  interface ApiLog {
+    blockNumber: number;
+    timeStamp: number;
+    txHash: string;
+    logIndex: number;
+    topics: string[];
+    data: string;
   }
 
-  function updateTogglePosition() {
-    if (!sidebarToggleBtn) return;
-
-    if (isMobileViewport()) {
-      sidebarToggleBtn.style.left = '14px';
-      return;
-    }
-
-    if (isDesktopCollapsed || !sidebarAside) {
-      sidebarToggleBtn.style.left = '14px';
-      return;
-    }
-
-    const rect = sidebarAside.getBoundingClientRect();
-    const edgeX = Math.max(14, Math.round(rect.right - 15));
-    sidebarToggleBtn.style.left = `${edgeX}px`;
+  interface ApiResponse {
+    ok: boolean;
+    error?: string;
+    chain?: { name: string; chainId: number };
+    issuedCount?: number;
+    revokedCount?: number;
+    validCount?: number;
+    lastEventTs?: number;
+    issued?: ApiLog[];
+    revoked?: ApiLog[];
   }
 
-  function syncSidebar() {
-    const mobile = isMobileViewport();
-    adminShell?.classList.toggle('is-collapsed', !mobile && isDesktopCollapsed);
-    sidebarAside?.classList.toggle('mobile-open', mobile && isMobileOpen);
-    sidebarBackdrop?.classList.toggle('open', mobile && isMobileOpen);
-
-    const expanded = mobile ? isMobileOpen : !isDesktopCollapsed;
-    sidebarToggleBtn?.setAttribute('aria-expanded', String(expanded));
-    if (sidebarArrowIcon) {
-      sidebarArrowIcon.textContent = expanded ? '‹' : '›';
-    }
-
-    updateTogglePosition();
-    window.setTimeout(updateTogglePosition, 240);
-  }
-
-  sidebarToggleBtn?.addEventListener('click', () => {
-    if (isMobileViewport()) {
-      isMobileOpen = !isMobileOpen;
-    } else {
-      isDesktopCollapsed = !isDesktopCollapsed;
-      localStorage.setItem(SIDEBAR_PREF_KEY, String(isDesktopCollapsed));
-    }
-    syncSidebar();
-  });
-
-  sidebarBackdrop?.addEventListener('click', () => {
-    isMobileOpen = false;
-    syncSidebar();
-  });
-
-  window.addEventListener('resize', () => {
-    if (!isMobileViewport()) {
-      isMobileOpen = false;
-    }
-    syncSidebar();
-  });
-
-  syncSidebar();
-
-  // ============================================
-  // DASHBOARD BLOCKCHAIN SUMMARY
-  // ============================================
-  function shorten(addr) {
-    if (!addr) return '—';
-    if (addr.length <= 12) return addr;
-    return addr.slice(0, 8) + '...' + addr.slice(-4);
-  }
-
-  function timeAgo(date) {
-    const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
-    if (diffSec < 10) return 'just now';
-    if (diffSec < 60) return diffSec + ' secs ago';
+  function timeAgo(ms: number) {
+    const diffSec = Math.floor((Date.now() - ms) / 1000);
+    if (diffSec < 10) return 'baru saja';
+    if (diffSec < 60) return diffSec + ' detik lalu';
     const diffMin = Math.floor(diffSec / 60);
-    if (diffMin === 1) return '1 min ago';
-    return diffMin + ' mins ago';
-  }
-
-  function toIdString(v) {
-    if (v === null || v === undefined) return '';
-    if (typeof v === 'string') return v;
-    if (typeof v === 'number' || typeof v === 'bigint') return String(v);
-    if (typeof v === 'object') {
-      if (v.value !== undefined) return String(v.value);
-      const s = String(v);
-      return s === '[object Object]' ? '' : s;
-    }
-    return String(v);
+    if (diffMin === 1) return '1 menit lalu';
+    if (diffMin < 60) return diffMin + ' menit lalu';
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return diffHour + ' jam lalu';
+    const diffDay = Math.floor(diffHour / 24);
+    return diffDay + ' hari lalu';
   }
 
   const wallet = localStorage.getItem('admin_wallet');
   if (!wallet) window.location.href = '/admin/login';
 
-  const contractAddress = BLOCKCHAIN_CONFIG.contractAddress;
-  const networkEl = document.getElementById('chain-network');
-  if (networkEl) networkEl.textContent = BLOCKCHAIN_CONFIG.network;
-  const chainIdEl = document.getElementById('chain-id-value');
-  if (chainIdEl) chainIdEl.textContent = String(BLOCKCHAIN_CONFIG.chainId);
-  const contractEl = document.getElementById('contract-value');
-  if (contractEl) contractEl.textContent = shorten(contractAddress);
-  const walletEl = document.getElementById('wallet-value');
-  if (walletEl && wallet) walletEl.textContent = shorten(wallet);
-  const copyContract = document.getElementById('copy-contract-btn');
-  if (copyContract) copyContract.setAttribute('data-copy', contractAddress);
-  const copyWallet = document.getElementById('copy-wallet-btn');
-  if (copyWallet && wallet) copyWallet.setAttribute('data-copy', wallet);
-  const contractLink = document.getElementById('contract-etherscan');
-  if (contractLink) contractLink.href = 'https://sepolia.etherscan.io/address/' + contractAddress;
-  const walletLink = document.getElementById('wallet-etherscan');
-  if (walletLink && wallet) walletLink.href = 'https://sepolia.etherscan.io/address/' + wallet;
-  const sideWallet = document.getElementById('side-wallet-text');
-  if (sideWallet && wallet) sideWallet.textContent = shorten(wallet);
-  const sideBadge = document.getElementById('side-network-badge');
-  if (sideBadge) sideBadge.textContent = '● ' + BLOCKCHAIN_CONFIG.network;
-
-  document.getElementById('logout-btn')?.addEventListener('click', function() {
+  document.getElementById('logout-btn')?.addEventListener('click', function () {
     localStorage.removeItem('admin_wallet');
     localStorage.removeItem('admin_connected_at');
     window.location.href = '/admin/login';
   });
 
-  const PUBLIC_SEPOLIA_RPCS = [
-    'https://ethereum-sepolia-rpc.publicnode.com',
-    'https://rpc.sepolia.org',
-  ];
+  // ============================================
+  // Drawer sidebar untuk HP
+  // ============================================
+  const sidebarEl = document.querySelector('.adm-sidebar');
+  const backdropEl = document.getElementById('adm-sidebar-backdrop');
 
-  async function getReadProvider() {
-    try {
-      const p = getProvider();
-      await p.getBlockNumber();
-      return p;
-    } catch {
-      for (const url of PUBLIC_SEPOLIA_RPCS) {
-        try {
-          const fallback = new ethers.JsonRpcProvider(url);
-          await fallback.getBlockNumber();
-          return fallback;
-        } catch {}
+  function isMobileViewport() {
+    return window.matchMedia('(max-width: 900px)').matches;
+  }
+
+  function closeDrawer() {
+    sidebarEl?.classList.remove('is-open');
+    backdropEl?.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  function openDrawer() {
+    if (!isMobileViewport()) return;
+    sidebarEl?.classList.add('is-open');
+    backdropEl?.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function toggleDrawer() {
+    if (sidebarEl?.classList.contains('is-open')) closeDrawer();
+    else openDrawer();
+  }
+
+  backdropEl?.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  window.addEventListener('resize', () => {
+    if (!isMobileViewport()) closeDrawer();
+  });
+
+  // Tombol burger: dibuat oleh script agar tidak perlu mengubah Sidebar.astro
+  function mountDrawerButton() {
+    if (document.getElementById('adm-drawer-btn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'adm-drawer-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Buka menu');
+    btn.style.cssText = [
+      'position: fixed',
+      'top: 14px',
+      'left: 14px',
+      'z-index: 65',
+      'display: none',
+      'align-items: center',
+      'justify-content: center',
+      'width: 40px',
+      'height: 40px',
+      'border-radius: 12px',
+      'border: 1px solid rgba(255,255,255,0.1)',
+      'background: rgba(15,15,22,0.85)',
+      'backdrop-filter: blur(10px)',
+      'color: #fff',
+      'font-size: 18px',
+      'cursor: pointer',
+      'box-shadow: 0 6px 18px rgba(0,0,0,0.35)',
+    ].join(';');
+    btn.textContent = '☰';
+    btn.addEventListener('click', toggleDrawer);
+    document.body.appendChild(btn);
+
+    const syncVisibility = () => {
+      btn.style.display = isMobileViewport() ? 'inline-flex' : 'none';
+    };
+    syncVisibility();
+    window.addEventListener('resize', syncVisibility);
+  }
+
+  mountDrawerButton();
+
+  // ============================================
+  // Data
+  // ============================================
+  function setStat(id: string, value: string) {
+    const card = document.querySelector('[data-stat-id="' + id + '"]');
+    if (!card) return;
+    const sk = card.querySelector('.skeleton-num');
+    if (sk) {
+      const span = document.createElement('span');
+      span.className = 'stat-value';
+      span.id = id;
+      span.textContent = value;
+      sk.replaceWith(span);
+    } else {
+      const existing = card.querySelector('.stat-value');
+      if (existing) existing.textContent = value;
+    }
+  }
+
+  function setOverview(text: string) {
+    const spinner = document.getElementById('overview-spinner');
+    if (spinner) spinner.style.display = 'none';
+    const el = document.getElementById('overview-text');
+    if (el) el.textContent = text;
+  }
+
+  // ============================================
+  // Tema terang / gelap
+  // ============================================
+  document.getElementById('adm-theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+
+  // ============================================
+  // Grafik, rasio, dan tabel transaksi
+  // ============================================
+  type ActivityRow = ApiLog & { type: 'issued' | 'revoked' };
+  let activity: ActivityRow[] = [];
+  let activeFilter = 'all';
+
+  function makeEl(tag: string, className = '', text = '') {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('adm-activity-body');
+    if (!tbody) return;
+    const rows = activity.filter((r) => activeFilter === 'all' || r.type === activeFilter).slice(0, 8);
+    tbody.replaceChildren();
+    if (!rows.length) {
+      const tr = makeEl('tr');
+      const td = makeEl('td', '', 'Belum ada transaksi') as HTMLTableCellElement;
+      td.colSpan = 4;
+      tr.append(td);
+      tbody.append(tr);
+      return;
+    }
+    for (const r of rows) {
+      const tr = makeEl('tr');
+      const event = makeEl('td');
+      event.append(makeEl('span', 'adm-badge ' + (r.type === 'issued' ? 'is-valid' : 'is-revoked'), r.type === 'issued' ? 'Terbit' : 'Dicabut'));
+      const link = makeEl('a', 'adm-mono', r.txHash.slice(0, 10) + '...' + r.txHash.slice(-6)) as HTMLAnchorElement;
+      link.href = ACTIVE_NETWORK.explorer + '/tx/' + r.txHash;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const tx = makeEl('td');
+      tx.append(link);
+      tr.append(event, makeEl('td', '', timeAgo(Number(r.timeStamp) * 1000)), makeEl('td', 'adm-mono', String(Number(r.blockNumber))), tx);
+      tbody.append(tr);
+    }
+  }
+
+  function renderChart() {
+    const chart = document.getElementById('adm-chart');
+    if (!chart) return;
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 5 + i, 1));
+    const counts = months.map((m) => {
+      const inMonth = activity.filter((r) => {
+        const d = new Date(Number(r.timeStamp) * 1000);
+        return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
+      });
+      return {
+        label: m.toLocaleString('id-ID', { month: 'short' }),
+        issued: inMonth.filter((r) => r.type === 'issued').length,
+        revoked: inMonth.filter((r) => r.type === 'revoked').length,
+      };
+    });
+    const max = Math.max(1, ...counts.map((c) => Math.max(c.issued, c.revoked)));
+    chart.replaceChildren();
+    for (const c of counts) {
+      const col = makeEl('div', 'adm-month');
+      const bars = makeEl('div', 'adm-bars');
+      for (const type of ['issued', 'revoked'] as const) {
+        const bar = makeEl('span', 'adm-bar is-' + type);
+        bar.style.height = (c[type] / max) * 100 + '%';
+        bar.title = c.label + ': ' + c[type] + ' ' + type;
+        bars.append(bar);
       }
-      return new ethers.JsonRpcProvider(PUBLIC_SEPOLIA_RPCS[0]);
+      col.append(bars, makeEl('span', '', c.label));
+      chart.append(col);
     }
   }
 
-  const DEPLOY_BLOCK = 11728000;
-
-  async function queryAllEvents(contract, filter) {
-    const provider = contract.runner.provider;
-    const latest = await provider.getBlockNumber();
-    const CHUNK = 9999;
-    const out = [];
-    for (let from = DEPLOY_BLOCK; from <= latest; from += CHUNK) {
-      const to = Math.min(from + CHUNK - 1, latest);
-      try {
-        const evs = await contract.queryFilter(filter, from, to);
-        out.push(...evs);
-      } catch {}
-    }
-    return out;
+  function renderDonut(valid: number, total: number) {
+    const donut = document.getElementById('adm-donut');
+    const value = document.getElementById('adm-donut-value');
+    const note = document.getElementById('adm-donut-note');
+    const pct = total ? Math.round((valid / total) * 100) : 0;
+    donut?.style.setProperty('--pct', String(pct));
+    donut?.classList.toggle('is-empty', !total);
+    if (value) value.textContent = total ? pct + '%' : '—';
+    if (note) note.textContent = total ? valid + ' dari ' + total + ' sertifikat masih aktif' : 'Belum ada sertifikat';
   }
 
-  async function decodeCertId(provider, iface, txHash, fallbackId) {
-    try {
-      const tx = await provider.getTransaction(txHash);
-      if (!tx || !tx.data) return toIdString(fallbackId);
-      const d = iface.parseTransaction({ data: tx.data });
-      return toIdString(d?.args?.[0] ?? fallbackId);
-    } catch {
-      return toIdString(fallbackId);
-    }
+  function renderInsights(body: ApiResponse) {
+    activity = [
+      ...(body.issued ?? []).map((l) => ({ ...l, type: 'issued' as const })),
+      ...(body.revoked ?? []).map((l) => ({ ...l, type: 'revoked' as const })),
+    ].sort((a, b) => Number(b.timeStamp) - Number(a.timeStamp));
+    renderTable();
+    renderChart();
+    renderDonut(body.validCount ?? 0, body.issuedCount ?? 0);
+    const exportBtn = document.getElementById('adm-export') as HTMLButtonElement | null;
+    if (exportBtn) exportBtn.disabled = !activity.length;
   }
+
+  function renderUnavailable() {
+    const chart = document.getElementById('adm-chart');
+    chart?.replaceChildren(makeEl('span', 'adm-chart-wait', 'Data tidak tersedia'));
+    const note = document.getElementById('adm-donut-note');
+    if (note) note.textContent = 'Data tidak tersedia';
+    const td = document.querySelector('#adm-activity-body td');
+    if (td) td.textContent = 'Data tidak tersedia';
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeFilter = chip.dataset.filter || 'all';
+      document.querySelectorAll('[data-filter]').forEach((c) => c.classList.toggle('is-active', c === chip));
+      renderTable();
+    });
+  });
+
+  document.getElementById('adm-export')?.addEventListener('click', () => {
+    const lines = ['event,time,block,tx_hash', ...activity.map((r) =>
+      [r.type, new Date(Number(r.timeStamp) * 1000).toISOString(), Number(r.blockNumber), r.txHash].join(','))];
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'certificate-activity.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
 
   async function load() {
-    const fetchStartedAt = Date.now();
     try {
-      const provider = await getReadProvider();
-      const contract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, provider);
-      const iface = new ethers.Interface(CERTIFICATE_ABI);
-      const blockNumber = await provider.getBlockNumber();
+      const res = await fetch('/api/certificates', { headers: { accept: 'application/json' } });
+      const body = (await res.json()) as ApiResponse;
 
-      const latestEl = document.getElementById('latest-block');
-      if (latestEl) latestEl.textContent = '#' + blockNumber;
-
-      const events = await queryAllEvents(contract, contract.filters.CertificateIssued());
-      let valid = 0;
-      let revoked = 0;
-      let lastTs = 0;
-
-      for (const ev of events) {
-        const fallback = ev.args && ev.args[0] !== undefined ? toIdString(ev.args[0]) : '';
-        const certId = await decodeCertId(provider, iface, ev.transactionHash, fallback);
-        let isRevoked = false;
-        if (certId) {
-          try {
-            const v = await contract.verifyCertificate(certId);
-            isRevoked = Boolean(v.revoked);
-          } catch {}
-        }
-        if (isRevoked) revoked++;
-        else valid++;
-
-        const ts = Number(ev.args?.[3] ?? 0);
-        if (ts > lastTs) lastTs = ts;
+      if (!body.ok) {
+        setOverview('Gagal memuat: ' + (body.error || 'unknown'));
+        renderUnavailable();
+        return;
       }
 
-      const total = events.length;
-      const lastEventLabel = lastTs > 0 ? timeAgo(new Date(lastTs * 1000)) : '—';
+      const chainEl = document.getElementById('chain-network');
+      if (chainEl && body.chain) chainEl.textContent = body.chain.name;
+      const chainIdEl = document.getElementById('chain-id-value');
+      if (chainIdEl && body.chain) chainIdEl.textContent = String(body.chain.chainId);
 
-      const spinner = document.getElementById('overview-spinner');
-      if (spinner) spinner.style.display = 'none';
-      const overviewText = document.getElementById('overview-text');
-      if (overviewText) overviewText.textContent = total + ' total · ' + valid + ' valid · ' + revoked + ' revoked';
+      const total = body.issuedCount ?? 0;
+      const revoked = body.revokedCount ?? 0;
+      const valid = body.validCount ?? 0;
+
+      setStat('stat-total', String(total));
+      setStat('stat-valid', String(valid));
+      setStat('stat-revoked', String(revoked));
+      setStat(
+        'stat-last-event',
+        body.lastEventTs && body.lastEventTs > 0 ? timeAgo(body.lastEventTs * 1000) : '—'
+      );
+
+      setOverview(total + ' total · ' + valid + ' aktif · ' + revoked + ' dicabut');
+
+      renderInsights(body);
+
       const syncedEl = document.getElementById('last-synced');
-      if (syncedEl) syncedEl.textContent = timeAgo(new Date(fetchStartedAt));
-
-      const statMap = [
-        { id: 'stat-total', value: String(total), cls: 'stat-value' },
-        { id: 'stat-valid', value: String(valid), cls: 'stat-value success' },
-        { id: 'stat-revoked', value: String(revoked), cls: 'stat-value danger' },
-        { id: 'stat-last-event', value: lastEventLabel, cls: 'stat-value' },
-      ];
-
-      statMap.forEach(function(item) {
-        const card = document.getElementById(item.id);
-        if (!card) return;
-        const sk =
-          card.parentElement?.querySelector('.h-8') ||
-          card.parentElement?.querySelector('.skeleton-num') ||
-          card.parentElement?.querySelector('.animate-pulse');
-        if (sk) {
-          const span = document.createElement('span');
-          span.className = item.cls;
-          span.id = item.id;
-          span.textContent = item.value;
-          sk.replaceWith(span);
-        } else {
-          card.textContent = item.value;
-        }
-      });
+      if (syncedEl) syncedEl.textContent = 'baru saja';
     } catch (e: any) {
-      const spinner = document.getElementById('overview-spinner');
-      if (spinner) spinner.style.display = 'none';
-      const overviewText = document.getElementById('overview-text');
-      if (overviewText) overviewText.textContent = 'Failed to load summary: ' + (e?.message || 'RPC error');
+      setOverview('Gagal memuat: ' + (e?.message || 'network error'));
+      renderUnavailable();
     }
   }
+
+  // Wallet dan blok terbaru di kartu jaringan
+  if (wallet) {
+    const walletValue = document.getElementById('wallet-value');
+    if (walletValue) walletValue.textContent = wallet.slice(0, 6) + '...' + wallet.slice(-4);
+    document.getElementById('copy-wallet-btn')?.setAttribute('data-copy', wallet);
+    document.getElementById('wallet-etherscan')?.setAttribute('href', ACTIVE_NETWORK.explorer + '/address/' + wallet);
+  }
+  getProvider().getBlockNumber().then((block) => {
+    const el = document.getElementById('latest-block');
+    if (el) el.textContent = '#' + block;
+  }).catch(() => {});
 
   load();
 </script>

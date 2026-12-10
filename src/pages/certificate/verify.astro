@@ -1,8 +1,9 @@
 ---
+import { ACTIVE_NETWORK } from '../../lib/networks';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Verify Certificate — Akim" description="Verifikasi sertifikat digital berbasis blockchain Sepolia.">
+<BaseLayout title="Verify Certificate — Akim" description={`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`}>
   <div class="container">
     <header class="page-header">
       <a href="/certificate" class="back-link">← Certificate</a>
@@ -507,7 +508,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 </style>
 
 <script>
-  import { verifyCertificate, formatDate, BLOCKCHAIN_CONFIG, getCertificateTxHash } from '../../lib/blockchain';
+  import { verifyCertificate, formatDate, BLOCKCHAIN_CONFIG, getCertificateTxHash, configFor } from '../../lib/blockchain';
+  import { NETWORKS, ACTIVE_NETWORK } from '../../lib/networks';
   import { generateCertificatePDF } from '../../lib/certificate-pdf';
   import QRCode from 'qrcode';
 
@@ -573,18 +575,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     return `https://certificate.akim.web.id/certificate/verify?id=${encodeURIComponent(certId)}`;
   }
 
+  // Jaringan tempat sertifikat yang sedang ditampilkan tercatat
+  let shownChain = BLOCKCHAIN_CONFIG.chainId;
+
+  function shownNetwork() {
+    return NETWORKS.find((n) => n.chainId === shownChain) || NETWORKS[0];
+  }
+
   function isTestnet() {
-    return BLOCKCHAIN_CONFIG.network === 'sepolia' || Number(BLOCKCHAIN_CONFIG.chainId) === 11155111;
+    return shownNetwork().testnet;
   }
 
   function getNetworkLabel() {
-    if (BLOCKCHAIN_CONFIG.network === 'sepolia') return 'Ethereum Sepolia Testnet';
-    return BLOCKCHAIN_CONFIG.network;
+    return shownChain === 11155111 ? 'Ethereum Sepolia Testnet' : shownNetwork().label;
   }
 
   function getEtherscanBase() {
-    if (BLOCKCHAIN_CONFIG.network === 'sepolia') return 'https://sepolia.etherscan.io';
-    return '';
+    return shownNetwork().explorer;
   }
 
   function renderLoading() {
@@ -621,7 +628,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   function renderEmpty() {
     if (!resultEl) return;
     setPageTitle('Verify Certificate — Akim');
-    setPageMetaDescription('Verifikasi sertifikat digital berbasis blockchain Ethereum Sepolia.');
+    setPageMetaDescription(`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`);
     resultEl.innerHTML = `
       <div class="empty-card">
         <h2>Verify a Certificate</h2>
@@ -650,7 +657,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (!resultEl) return;
     const titlePart = certId ? ` — ${certId}` : '';
     setPageTitle(`Certificate Not Found${titlePart} | Akim`);
-    setPageMetaDescription('Certificate tidak ditemukan di blockchain Ethereum Sepolia.');
+    setPageMetaDescription(`Certificate tidak ditemukan di blockchain ${ACTIVE_NETWORK.label}.`);
     resultEl.innerHTML = `
       <div class="result-wrap">
         <div class="status-card-big invalid">
@@ -750,12 +757,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
     setPageTitle(`Certificate ${d.certificateId} — ${titleStatus} | Akim`);
     setPageMetaDescription(
-      `Certificate ${d.certificateId} untuk ${d.recipientName} — ${d.certificateType}. ${titleStatus} on Ethereum Sepolia blockchain.`
+      `Certificate ${d.certificateId} untuk ${d.recipientName} — ${d.certificateType}. ${titleStatus} on ${getNetworkLabel()}.`
     );
 
     const verifyUrl = getVerifyUrl(d.certificateId);
     const fullHash = d.certificateHash;
-    const fullContract = BLOCKCHAIN_CONFIG.contractAddress;
+    const fullContract = configFor(shownChain).contractAddress;
     const networkLabel = getNetworkLabel();
     const testnet = isTestnet();
     const etherscanBase = getEtherscanBase();
@@ -952,7 +959,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       try {
         let txHash: string | null = null;
         try {
-          txHash = await getCertificateTxHash(cert.certificateId);
+          txHash = await getCertificateTxHash(cert.certificateId, shownChain);
         } catch {
         }
 
@@ -971,6 +978,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           {
             txHash,
             verifyUrl,
+            chainId: shownChain,
           }
         );
 
@@ -990,7 +998,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (!txValueEl) return;
 
     try {
-      const txHash = await getCertificateTxHash(certificateId);
+      const txHash = await getCertificateTxHash(certificateId, shownChain);
 
       if (!txHash) {
         txValueEl.innerHTML = '<span class="tx-muted">Not available</span>';
@@ -1107,15 +1115,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
     if (!result.success || !result.data) {
       const errMsg = result.error || '';
-      const isNetworkError =
-        errMsg.toLowerCase().includes('rpc') ||
-        errMsg.toLowerCase().includes('network') ||
-        errMsg.toLowerCase().includes('connect') ||
-        errMsg.toLowerCase().includes('timeout') ||
-        errMsg.toLowerCase().includes('fetch');
-
-      if (isNetworkError) {
-        renderVerificationError(errMsg);
+      if (errMsg !== 'Certificate tidak ditemukan di blockchain.') {
+        renderVerificationError(errMsg || 'Gagal menghubungi blockchain.');
       } else {
         renderNotFound(
           `Certificate dengan ID "${certificateId}" tidak ditemukan di blockchain.`,
@@ -1125,6 +1126,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       return;
     }
 
+    shownChain = result.chainId || BLOCKCHAIN_CONFIG.chainId;
     renderResult(result.data);
   }
 
@@ -1144,3 +1146,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     else renderEmpty();
   });
 </script>
+<script>
+  // daftar-admin: admin kembali ke Daftar Sertifikat
+  if (localStorage.getItem("admin_wallet")) document.querySelector(".back-link")?.setAttribute("href", "/admin/certificates");
+</script>
+

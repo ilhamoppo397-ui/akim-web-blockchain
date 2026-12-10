@@ -1,0 +1,117 @@
+---
+import AdminPage from '../../components/AdminPage.astro';
+---
+
+<AdminPage title="Template" active="template" heading="Template" sub="Simpan nama acara dan penerbit yang sering dipakai, supaya tidak mengetik ulang.">
+  <form class="create-form" id="template-form" novalidate>
+    <div class="form-grid">
+      <div class="input-wrapper">
+        <label for="tpl-name">Nama Template</label>
+        <input type="text" id="tpl-name" placeholder="Contoh: Pelatihan Blockchain" maxlength="60" />
+      </div>
+      <div class="input-wrapper">
+        <label for="tpl-type">Nama Acara / Program</label>
+        <input type="text" id="tpl-type" placeholder="Contoh: Blockchain Fundamentals" />
+      </div>
+      <div class="input-wrapper">
+        <label for="tpl-issuer">Penerbit</label>
+        <input type="text" id="tpl-issuer" />
+      </div>
+    </div>
+    <div class="row-actions">
+      <button type="submit" class="btn" id="tpl-save">Simpan Template</button>
+      <button type="button" class="btn-secondary" id="tpl-cancel" hidden>Batal</button>
+    </div>
+    <p class="muted" id="tpl-error" role="alert"></p>
+  </form>
+
+  <div class="tpl-grid" id="tpl-list"></div>
+  <p class="muted">Template berisi data teks, belum mengatur desain PDF. Tersimpan di browser ini saja.</p>
+</AdminPage>
+
+<script>
+  import { getTemplates, saveTemplates, getDefaultIssuer, escapeHtml } from '../../lib/admin-store';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('template-form');
+  const nameInput = $<HTMLInputElement>('tpl-name');
+  const typeInput = $<HTMLInputElement>('tpl-type');
+  const issuerInput = $<HTMLInputElement>('tpl-issuer');
+  const list = $('tpl-list');
+  let editing = '';
+
+  function reset() {
+    editing = '';
+    form.reset();
+    issuerInput.value = getDefaultIssuer();
+    $('tpl-save').textContent = 'Simpan Template';
+    $('tpl-cancel').hidden = true;
+    $('tpl-error').textContent = '';
+  }
+
+  function render() {
+    const templates = getTemplates();
+    list.innerHTML = templates.length
+      ? templates.map((t) => `
+          <article class="tpl-card" data-id="${escapeHtml(t.id)}">
+            <h3>${escapeHtml(t.name)}</h3>
+            <p>${escapeHtml(t.certType)}</p>
+            <p class="muted">Penerbit: ${escapeHtml(t.issuer)}</p>
+            <div class="row-actions">
+              <a class="btn" href="/admin/certificates/create?template=${encodeURIComponent(t.id)}">Pakai</a>
+              <a class="btn-secondary" href="/admin/certificates/bulk?template=${encodeURIComponent(t.id)}">Massal</a>
+              <button type="button" class="btn-mini" data-act="edit">Ubah</button>
+              <button type="button" class="btn-mini" data-act="delete">Hapus</button>
+            </div>
+          </article>`).join('')
+      : '<div class="empty-state"><h3>Belum ada template</h3><p>Isi formulir di atas untuk membuat template pertama.</p></div>';
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    const certType = typeInput.value.trim();
+    const issuer = issuerInput.value.trim();
+    if (!name || !certType || !issuer) {
+      $('tpl-error').textContent = 'Lengkapi nama template, nama acara, dan penerbit.';
+      return;
+    }
+    const templates = getTemplates();
+    const item = { id: editing || `t${Date.now().toString(36)}`, name, certType, issuer };
+    const index = templates.findIndex((t) => t.id === item.id);
+    if (index >= 0) templates[index] = item;
+    else templates.push(item);
+    saveTemplates(templates);
+    reset();
+    render();
+    (window as any).pageToast('Template disimpan');
+  });
+
+  list.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest('button[data-act]') as HTMLButtonElement | null;
+    const id = button?.closest<HTMLElement>('.tpl-card')?.dataset.id;
+    if (!button || !id) return;
+    const templates = getTemplates();
+    const item = templates.find((t) => t.id === id);
+    if (!item) return;
+
+    if (button.dataset.act === 'delete') {
+      if (!confirm(`Hapus template "${item.name}"?`)) return;
+      saveTemplates(templates.filter((t) => t.id !== id));
+      if (editing === id) reset();
+      render();
+      return;
+    }
+    editing = id;
+    nameInput.value = item.name;
+    typeInput.value = item.certType;
+    issuerInput.value = item.issuer;
+    $('tpl-save').textContent = 'Simpan Perubahan';
+    $('tpl-cancel').hidden = false;
+    nameInput.focus();
+  });
+
+  $('tpl-cancel').addEventListener('click', reset);
+  reset();
+  render();
+</script>

@@ -1,7 +1,8 @@
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import QRCode from 'qrcode';
-import { BLOCKCHAIN_CONFIG } from './blockchain';
+import { BLOCKCHAIN_CONFIG, configFor } from './blockchain';
+import { NETWORKS } from './networks';
 
 // ============================================
 // TYPES
@@ -21,6 +22,8 @@ export interface CertificatePDFOptions {
   txHash?: string | null;
   verifyUrl?: string;
   onProgress?: (stage: string) => void;
+  /** Jaringan tempat sertifikat tercatat, kalau berbeda dari jaringan aktif */
+  chainId?: number;
 }
 
 // ============================================
@@ -52,6 +55,25 @@ function validateCert(cert: CertificatePDFData): void {
   if (!cert.recipientName) throw new Error('recipientName wajib diisi');
   if (!cert.issuer) throw new Error('issuer wajib diisi');
   if (!cert.certificateType) throw new Error('certificateType wajib diisi');
+}
+
+/**
+ * Muat gambar opsional dari folder public/. Kalau file tidak ada, hasilnya ''.
+ */
+async function loadOptionalImage(path: string): Promise<string> {
+  try {
+    const res = await fetch(path, { cache: 'no-store' });
+    if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) return '';
+    const blob = await res.blob();
+    return await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return '';
+  }
 }
 
 // ============================================
@@ -91,6 +113,21 @@ export async function generateCertificatePDF(
     console.warn('QR generation failed:', e);
   }
 
+  // Gambar opsional: public/tanda-tangan.png dan public/logo-lembaga.png
+  const [signatureUrl, partnerLogoUrl] = await Promise.all([
+    loadOptionalImage('/tanda-tangan.png'),
+    loadOptionalImage('/logo-lembaga.png'),
+  ]);
+
+  // Alamat yang dicetak harus sama dengan isi QR
+  let verifyLabel = 'certificate.akim.web.id/certificate/verify';
+  let siteLabel = 'certificate.akim.web.id';
+  try {
+    const url = new URL(verificationUrl);
+    verifyLabel = url.host + url.pathname;
+    siteLabel = url.host;
+  } catch {}
+
   // ============================================
   // FORMAT DATA
   // ============================================
@@ -100,12 +137,11 @@ export async function generateCertificatePDF(
     day: 'numeric',
   });
 
-  const networkLabel =
-    BLOCKCHAIN_CONFIG.network === 'sepolia'
-      ? 'Ethereum Sepolia Testnet'
-      : BLOCKCHAIN_CONFIG.network;
+  const chainId = options.chainId || BLOCKCHAIN_CONFIG.chainId;
+  const network = NETWORKS.find((n) => n.chainId === chainId) || NETWORKS[0];
+  const networkLabel = chainId === 11155111 ? `Ethereum ${network.label}` : network.label;
 
-  const contract = BLOCKCHAIN_CONFIG.contractAddress;
+  const contract = configFor(chainId).contractAddress;
   const contractShort =
     contract.length > 30
       ? `${contract.slice(0, 14)}...${contract.slice(-10)}`
@@ -167,6 +203,12 @@ export async function generateCertificatePDF(
         pointer-events: none;
       "></div>
 
+      <!-- ORNAMEN SUDUT -->
+      <div style="position:absolute; left:22px; top:22px; width:46px; height:46px; border-left:6px solid #1e40af; border-top:6px solid #1e40af;"></div>
+      <div style="position:absolute; right:22px; top:22px; width:46px; height:46px; border-right:6px solid #1e40af; border-top:6px solid #1e40af;"></div>
+      <div style="position:absolute; left:22px; bottom:22px; width:46px; height:46px; border-left:6px solid #1e40af; border-bottom:6px solid #1e40af;"></div>
+      <div style="position:absolute; right:22px; bottom:22px; width:46px; height:46px; border-right:6px solid #1e40af; border-bottom:6px solid #1e40af;"></div>
+
       <!-- CONTENT -->
       <div style="
         position: relative;
@@ -196,14 +238,19 @@ export async function generateCertificatePDF(
             ">A</div>
             <div style="font-size: 18px; font-weight: 700; color: #111827; letter-spacing: 0.5px;">AKIM</div>
           </div>
-          <div style="
-            font-size: 11px;
-            font-weight: 500;
-            color: #6b7280;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-          ">Digital Certificate</div>
+          <div style="display: flex; align-items: center; gap: 18px;">
+            <div style="
+              font-size: 11px;
+              font-weight: 500;
+              color: #6b7280;
+              letter-spacing: 3px;
+              text-transform: uppercase;
+            ">Digital Certificate</div>
+            ${partnerLogoUrl ? `<img src="${partnerLogoUrl}" style="max-height: 46px; max-width: 150px; display: block;" alt="" />` : ''}
+          </div>
         </div>
+
+        <div style="flex: 0.6;"></div>
 
         <!-- TITLE -->
         <div style="text-align: center; margin-bottom: 20px;">
@@ -381,8 +428,7 @@ export async function generateCertificatePDF(
               grid-template-columns: 70px 1fr;
               gap: 3px 12px;
               font-size: 11px;
-              margin-bottom: 14px;
-            ">
+              ">
               <div style="color: #6b7280;">Network</div>
               <div style="color: #111827; font-weight: 600;">${escapeHtml(networkLabel)}</div>
 
@@ -396,32 +442,22 @@ export async function generateCertificatePDF(
                   : `<div style="color: #d97706; font-weight: 600; font-size: 10px;">Pending confirmation</div>`
               }
             </div>
+          </div>
 
-            <!-- AUTHORIZED BY -->
-            <div style="margin-top: 4px;">
-              <div style="
-                font-size: 9px;
-                font-weight: 600;
-                color: #6b7280;
-                letter-spacing: 2px;
-                text-transform: uppercase;
-                margin-bottom: 3px;
-              ">Authorized by</div>
-              <div style="
-                font-size: 14px;
-                font-weight: 700;
-                color: #111827;
-                border-bottom: 1px solid #6b7280;
-                padding-bottom: 2px;
-                display: inline-block;
-                min-width: 130px;
-              ">${escapeHtml(cert.issuer)}</div>
-              <div style="
-                font-size: 10px;
-                color: #6b7280;
-                margin-top: 3px;
-              ">Certificate Issuer</div>
+          <!-- TENGAH — TANDA TANGAN -->
+          <div style="width: 250px; flex-shrink: 0; text-align: center;">
+            <div style="
+              font-size: 9px;
+              font-weight: 600;
+              color: #6b7280;
+              letter-spacing: 2px;
+              text-transform: uppercase;
+            ">Authorized by</div>
+            <div style="height: 62px; display: flex; align-items: flex-end; justify-content: center;">
+              ${signatureUrl ? `<img src="${signatureUrl}" style="max-height: 58px; max-width: 200px; display: block;" alt="" />` : ''}
             </div>
+            <div style="border-top: 1px solid #6b7280; margin: 4px 20px 0; padding-top: 6px; font-size: 14px; font-weight: 700; color: #111827;">${escapeHtml(cert.issuer)}</div>
+            <div style="font-size: 10px; color: #6b7280; margin-top: 3px;">Certificate Issuer</div>
           </div>
 
           <!-- RIGHT — QR -->
@@ -460,7 +496,7 @@ export async function generateCertificatePDF(
               font-size: 8px;
               color: #9ca3af;
               margin-top: 2px;
-            ">akim.web.id/certificate/verify</div>
+            ">${escapeHtml(verifyLabel)}</div>
           </div>
         </div>
 
@@ -470,7 +506,7 @@ export async function generateCertificatePDF(
           font-size: 9px;
           color: #9ca3af;
           margin-top: 14px;
-        ">Generated from akim.web.id • Certificate ${escapeHtml(cert.certificateId)}</div>
+        ">Generated from ${escapeHtml(siteLabel)} • Certificate ${escapeHtml(cert.certificateId)}</div>
 
       </div>
     </div>
@@ -487,12 +523,15 @@ export async function generateCertificatePDF(
       await document.fonts.ready;
     }
 
+    // Pastikan semua gambar selesai dimuat sebelum dipotret
+    await Promise.all(Array.from(wrapper.querySelectorAll('img'), (img) => img.decode().catch(() => {})));
+
     // ============================================
     // RENDER HTML → CANVAS
     // ============================================
     onProgress?.('Rendering certificate...');
     const canvas = await html2canvas(wrapper, {
-      scale: 2,
+      scale: 2.5,
       backgroundColor: '#ffffff',
       logging: false,
       useCORS: true,
@@ -506,6 +545,7 @@ export async function generateCertificatePDF(
       orientation: 'landscape',
       unit: 'mm',
       format: 'a4',
+      compress: true,
     });
 
     // Metadata PDF
@@ -520,8 +560,9 @@ export async function generateCertificatePDF(
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
 
-    const imgData = canvas.toDataURL('image/png');
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+    // JPEG membuat file jauh lebih kecil daripada PNG
+    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+    pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
 
     // ============================================
     // SAVE

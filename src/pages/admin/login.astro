@@ -1,4 +1,5 @@
 ---
+import { ACTIVE_NETWORK } from '../../lib/networks';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
@@ -12,7 +13,27 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <div class="glow glow-3"></div>
     </div>
 
+    <div class="login-grid">
+    <section class="login-hero">
+      <p class="hero-chip"><span class="net-dot"></span> Panel Web3</p>
+      <h2>Sertifikat digital yang <em>tercatat di blockchain</em></h2>
+      <ul class="hero-list">
+        <li><b>Terbitkan</b> sertifikat langsung dari wallet Anda</li>
+        <li><b>Verifikasi</b> keaslian lewat QR code</li>
+        <li><b>Kelola</b> satu per satu atau massal</li>
+      </ul>
+      <dl class="chain-panel">
+        <div><dt>Jaringan</dt><dd>{ACTIVE_NETWORK.label}</dd></div>
+        <div><dt>Blok terbaru</dt><dd id="loginBlock">Memuat...</dd></div>
+        <div><dt>Kontrak</dt><dd id="loginContract">—</dd></div>
+      </dl>
+    </section>
+
     <div class="login-card">
+      <div class="wallet-orb" aria-hidden="true">
+        <svg id="orbFallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v3"/><path d="M3 6v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4z"/></svg>
+        <img id="orbIcon" alt="" hidden />
+      </div>
       <div class="logo-row">
         <span class="logo-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -23,11 +44,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <b>akim<span class="brand-dot">.</span>web.id</b>
       </div>
 
-      <h1>Digital Certificate</h1>
+      <h1>Masuk Admin Sertifikat</h1>
       <p class="sub">
-        Securely manage and verify digital assets on
+        Hubungkan wallet pemilik untuk mengelola sertifikat di
         <span class="net-badge">
-          <span class="net-dot"></span> Ethereum Sepolia
+          <span class="net-dot"></span> {ACTIVE_NETWORK.label}
         </span>
       </p>
 
@@ -37,13 +58,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             <div class="blockie" id="blockie" aria-hidden="true"></div>
           </div>
           <div class="wallet-meta">
-            <p class="wallet-label">Verified Wallet</p>
+            <p class="wallet-label">Wallet terverifikasi</p>
             <p class="wallet-addr" id="walletAddr">-</p>
           </div>
         </div>
         <div class="wallet-foot">
           <span class="wallet-net">
-            <span class="net-dot"></span> Sepolia Testnet
+            <span class="net-dot"></span> {ACTIVE_NETWORK.label}
           </span>
           <button type="button" id="resetWalletBtn" class="btn-reset">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.36 2.64L3 8"/><path d="M3 3v5h5"/></svg>
@@ -76,7 +97,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             <path d="M110.5 169.7L92.3 172.7L84.9 169.7L92.3 172.7L110.5 169.7Z" fill="#CD6116" stroke="#CD6116" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span id="connectText">Connect MetaMask</span>
+        <span id="connectText">Hubungkan MetaMask</span>
       </button>
 
       <button type="button" id="goDashboardBtn" class="btn btn-dashboard" disabled>
@@ -88,418 +109,85 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
       <div class="foot">
         <span class="dot"></span>
-        Secure Connection · End-to-End Encrypted
+        Private key tetap di MetaMask Anda
       </div>
+    </div>
     </div>
   </div>
 </BaseLayout>
 
 <style is:global>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+  /* Halaman login selalu gelap, mengikuti palet panel admin */
+  .login-wrap { position: relative; isolation: isolate; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; overflow: hidden; background: #070a12; color: #e8ecf6;
+    --bg-elevated: #0f1422; --bg-hover: #1a2134; --border-subtle: #222b42; --border-default: #2c3753; --border-strong: #3b486b;
+    --text-primary: #eef1fa; --text-tertiary: #98a3bd; --accent: #6c9cff; --positive: #34d399; --negative: #f87171; }
+  .login-wrap [hidden] { display: none !important; }
+  .cyber-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(rgba(108,156,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(108,156,255,.09) 1px, transparent 1px); background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%); }
+  .glow { position: absolute; width: 520px; height: 520px; border-radius: 50%; }
+  .glow-1 { top: -220px; left: -160px; background: radial-gradient(circle, rgba(43,98,217,.45), transparent 68%); }
+  .glow-2 { right: -180px; bottom: -240px; background: radial-gradient(circle, rgba(116,76,220,.35), transparent 68%); }
+  .glow-3 { top: 30%; right: 22%; width: 320px; height: 320px; background: radial-gradient(circle, rgba(246,133,27,.14), transparent 70%); }
 
-  :root {
-    --bg: #050505;
-    --card-bg: rgba(15, 15, 20, 0.65);
-    --card-border: rgba(255, 255, 255, 0.1);
-    --text: #ffffff;
-    --text-muted: #94a3b8;
-    --accent: #8b5cf6;
-    --accent-2: #06b6d4;
-    --success: #10b981;
-    --error: #ef4444;
-  }
+  .login-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 4rem; align-items: center; width: 100%; max-width: 980px; }
+  .hero-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 1.25rem; padding: 0.35rem 0.8rem; border: 1px solid var(--border-default); border-radius: 999px; font: 0.75rem var(--font-mono); color: var(--text-tertiary); }
+  .login-wrap .login-hero h2 { margin: 0 0 1.25rem; font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.2; color: var(--text-primary); }
+  .login-hero h2 em { font-style: normal; color: var(--accent); }
+  .hero-list { margin: 0 0 2rem; padding: 0; list-style: none; color: var(--text-tertiary); }
+  .hero-list li { position: relative; margin-bottom: 0.6rem; padding-left: 1.4rem; }
+  .hero-list li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 8px; height: 8px; border: 2px solid var(--accent); transform: rotate(45deg); }
+  .hero-list b { color: var(--text-primary); }
+  .chain-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--border-subtle); }
+  .chain-panel > div { padding: 0.75rem 0.9rem; background: #0b0f1b; }
+  .chain-panel dt { font-size: 0.6875rem; color: var(--text-tertiary); }
+  .chain-panel dd { margin: 0.2rem 0 0; font: 0.8125rem var(--font-mono); color: var(--text-primary); overflow-wrap: anywhere; }
 
-  /* Paksa dark mode untuk halaman ini */
-  [data-theme="light"] {
-    --bg: #050505;
-    --card-bg: rgba(15, 15, 20, 0.65);
-    --card-border: rgba(255, 255, 255, 0.1);
-    --text: #ffffff;
-    --text-muted: #94a3b8;
-  }
-
-  body {
-    font-family: 'Space Grotesk', -apple-system, sans-serif;
-    background: var(--bg);
-  }
-
-  .login-wrap {
-    position: relative;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 16px;
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-  /* --- Cyber Background --- */
-  .cyber-bg {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #050505;
-    overflow: hidden;
-  }
-  
-  .grid-overlay {
-    position: absolute;
-    inset: 0;
-    background-image: 
-      linear-gradient(rgba(139, 92, 246, 0.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(139, 92, 246, 0.07) 1px, transparent 1px);
-    background-size: 40px 40px;
-    mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
-    -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
-  }
-
-  .glow {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(100px);
-    opacity: 0.4;
-    animation: pulse-glow 10s ease-in-out infinite alternate;
-  }
-  .glow-1 { background: #8b5cf6; width: 400px; height: 400px; top: -100px; left: -100px; }
-  .glow-2 { background: #06b6d4; width: 300px; height: 300px; bottom: -50px; right: -50px; animation-delay: -5s; }
-  .glow-3 { background: #ec4899; width: 200px; height: 200px; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.2; animation-delay: -2s; }
-
-  @keyframes pulse-glow {
-    0% { transform: scale(1) translate(0, 0); opacity: 0.3; }
-    100% { transform: scale(1.2) translate(20px, -20px); opacity: 0.5; }
-  }
-
-  /* --- Glassmorphism Card --- */
-  .login-card {
-    position: relative;
-    width: 100%;
-    max-width: 420px;
-    padding: 40px 32px;
-    text-align: center;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 28px;
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    box-shadow: 
-      0 30px 60px -12px rgba(0, 0, 0, 0.8),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      0 0 40px rgba(139, 92, 246, 0.1);
-    animation: cardIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(30px) scale(0.95); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  .logo-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 24px;
-    color: var(--text);
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-  
-  .logo-box {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    color: white;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
-  }
-  .logo-box svg { width: 24px; height: 24px; }
-  .brand-dot { color: var(--accent-2); }
-
-  h1 {
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: var(--text);
-    margin: 0;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-  }
-
-  .sub {
-    color: var(--text-muted);
-    font-size: 14px;
-    line-height: 1.6;
-    margin: 12px 0 28px;
-  }
-
-  .net-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text);
-    font-weight: 500;
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: rgba(139, 92, 246, 0.15);
-    border: 1px solid rgba(139, 92, 246, 0.3);
-    box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
-  }
-
-  .net-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--success);
-    box-shadow: 0 0 8px var(--success);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.8); }
-  }
-
-  /* --- Wallet Box (Cyber Style) --- */
-  .wallet-box {
-    position: relative;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.05));
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    border-radius: 16px;
-    padding: 16px;
-    text-align: left;
-    margin-bottom: 20px;
-    animation: walletIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: inset 0 0 20px rgba(16, 185, 129, 0.05);
-    overflow: hidden;
-  }
-  
-  .wallet-box::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.8), transparent);
-  }
-
-  @keyframes walletIn {
-    from { opacity: 0; transform: scale(0.95) translateY(10px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .wallet-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .blockie-wrap {
-    padding: 2px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
-  }
-  
-  .blockie {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    flex-shrink: 0;
-    background: #222;
-    box-shadow: 0 0 10px rgba(0,0,0,0.5);
-  }
-
-  .wallet-meta { min-width: 0; flex: 1; }
-  
-  .wallet-label {
-    color: var(--success);
-    font-size: 11px;
-    font-weight: 700;
-    margin: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  
-  .wallet-addr {
-    color: var(--text);
-    font-weight: 600;
-    margin: 4px 0 0;
-    font-size: 13px;
-    font-family: 'Space Grotesk', monospace;
-    word-break: break-all;
-    opacity: 0.9;
-  }
-  
-  .wallet-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-  }
-  
-  .wallet-net {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-muted);
-    font-size: 12px;
-  }
-
-  .btn-reset {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 11px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  
-  .btn-reset:hover {
-    background: rgba(239, 68, 68, 0.2);
-    border-color: rgba(239, 68, 68, 0.4);
-    box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
-  }
-
-  /* --- Buttons --- */
-  .btn {
-    width: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 14px 20px;
-    border-radius: 14px;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: inherit;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    overflow: hidden;
-  }
-  
-  .btn:active:not(:disabled) { transform: translateY(2px); }
-  .btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
-
-  .btn-connect {
-    color: white;
-    background: linear-gradient(135deg, #1e1e24, #2a2a35);
-    border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-    margin-bottom: 12px;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-  }
-  
-  .btn-connect:hover:not(:disabled) {
-    background: linear-gradient(135deg, #2a2a35, #3a3a48);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(255,255,255,0.1);
-    transform: translateY(-2px);
-  }
-  
-  .btn-connect:disabled { opacity: 0.6; cursor: not-allowed; }
-
-  .metamask-icon { 
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    width: 22px; 
-    height: 22px;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-  }
-
-  .btn-dashboard {
-    color: white;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    box-shadow: 0 4px 20px -4px rgba(139, 92, 246, 0.5);
-    border: none;
-  }
-  
-  .btn-dashboard:hover:not(:disabled) {
-    box-shadow: 0 8px 30px -4px rgba(139, 92, 246, 0.7), 0 0 20px rgba(6, 182, 212, 0.4);
-    transform: translateY(-2px);
-  }
-  
-  .btn-dashboard:disabled {
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: none;
-    cursor: not-allowed;
-  }
-
-  .btn.is-loading::before {
-    content: "";
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.2);
-    border-top-color: var(--accent-2);
-    animation: spin 0.8s linear infinite;
-  }
+  .login-card { width: 100%; padding: 2rem 1.75rem 1.5rem; background: rgba(15,20,34,.9); border: 1px solid var(--border-default); border-radius: 18px; box-shadow: 0 30px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05); text-align: center; }
+  .wallet-orb { display: grid; place-items: center; width: 88px; height: 88px; margin: 0 auto 1.25rem; border-radius: 24px; border: 1px solid var(--border-strong); background: linear-gradient(160deg, #1b2440, #0d1120); box-shadow: 0 0 40px rgba(108,156,255,.25); color: var(--accent); }
+  .wallet-orb :is(img, svg) { width: 52px; height: 52px; }
+  .logo-row { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--text-tertiary); }
+  .logo-box { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: #2b62d9; color: #fff; }
+  .logo-box svg { width: 14px; height: 14px; }
+  .login-wrap .login-card h1 { margin: 0; font-size: 1.4rem; color: var(--text-primary); }
+  .login-card .sub { margin: 0.5rem 0 1.5rem; font-size: 0.875rem; color: var(--text-tertiary); }
+  .net-badge, .wallet-net { display: inline-flex; align-items: center; gap: 6px; }
+  .net-badge { margin-left: 4px; color: var(--text-primary); font-weight: 500; }
+  .net-dot, .login-card .dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--positive); }
+  .wallet-box { margin-bottom: 1rem; padding: 0.875rem; border: 1px solid var(--positive); border-radius: var(--radius-lg); background: rgba(52,211,153,.06); text-align: left; }
+  .wallet-head { display: flex; align-items: center; gap: 0.75rem; }
+  .blockie { width: 40px; height: 40px; flex-shrink: 0; overflow: hidden; border-radius: var(--radius-md); background: var(--bg-hover); }
+  .wallet-meta { min-width: 0; }
+  .login-card .wallet-label { margin: 0; font-size: 0.8125rem; font-weight: 600; color: var(--positive); }
+  .login-card .wallet-addr { margin: 0; font: 0.75rem var(--font-mono); color: var(--text-primary); overflow-wrap: anywhere; }
+  .wallet-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); font-size: 0.8125rem; }
+  .btn-reset { display: inline-flex; align-items: center; gap: 6px; padding: 0.35rem 0.7rem; background: transparent; border: 1px solid var(--negative); border-radius: var(--radius-md); color: var(--negative); font: 500 0.75rem var(--font-sans); cursor: pointer; }
+  .login-wrap .login-card .btn { display: flex; align-items: center; justify-content: center; gap: 0.65rem; width: 100%; min-height: 50px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+  .login-wrap .login-card .btn-connect { margin-bottom: 0.6rem; background: #f4f6fc; border: 1px solid #f4f6fc; color: #0b0f1b; }
+  .login-wrap .login-card .btn-connect:hover:not(:disabled) { background: #fff; box-shadow: 0 0 0 3px rgba(246,133,27,.45); }
+  .login-wrap .login-card .btn-dashboard { background: #2b62d9; border: 1px solid #2b62d9; color: #fff; }
+  .metamask-icon { display: flex; }
+  .metamask-icon img { width: 22px; height: 22px; }
+  .login-wrap .login-card .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.is-loading::before { content: ""; width: 15px; height: 15px; border: 2px solid rgba(11,15,27,.2); border-top-color: #2b62d9; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .login-card .error { margin: 1rem 0 0; padding: 0.75rem 1rem; border: 1px solid var(--negative); border-radius: var(--radius-md); color: var(--negative); font-size: 0.875rem; overflow-wrap: anywhere; text-align: left; }
+  .foot { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); font-size: 0.75rem; color: var(--text-tertiary); }
 
-  /* --- Error --- */
-  .error {
-    color: #fca5a5;
-    background: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    border-radius: 12px;
-    padding: 12px 16px;
-    font-size: 13px;
-    line-height: 1.5;
-    margin-top: 16px;
-    word-break: break-word;
-    text-align: left;
-    animation: shake 0.4s ease;
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.1);
-  }
-  
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-5px); }
-    40% { transform: translateX(5px); }
-    60% { transform: translateX(-3px); }
-    80% { transform: translateX(3px); }
-  }
-
-  /* --- Footer --- */
-  .foot {
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    color: var(--text-muted);
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    letter-spacing: 0.02em;
-  }
-  
-  .dot {
-    width: 6px; height: 6px;
-    background: var(--accent-2);
-    border-radius: 50%;
-    box-shadow: 0 0 10px var(--accent-2);
-  }
-
-  /* --- Responsive --- */
-  @media (max-width: 480px) {
-    .login-card { padding: 32px 24px; border-radius: 24px; }
-    h1 { font-size: 24px; }
-    .glow { filter: blur(80px); opacity: 0.3; }
+  @media (max-width: 860px) {
+    .login-grid { grid-template-columns: minmax(0, 420px); justify-content: center; gap: 1.5rem; }
+    .login-card { order: -1; }
+    .login-hero { text-align: center; }
+    .hero-list { display: none; }
+    .login-wrap .login-hero h2 { font-size: 1.25rem; }
+    .chain-panel { text-align: left; }
+    .chain-panel > div { padding: 0.6rem; }
+    .chain-panel dd { font-size: 0.6875rem; }
   }
 </style>
 
 <script>
   import { ethers } from 'ethers';
+  import { ACTIVE_NETWORK, switchWalletNetwork } from '../../lib/networks';
 
   const connectBtn = document.getElementById('connectBtn') as HTMLButtonElement | null;
   const connectText = document.getElementById('connectText');
@@ -517,6 +205,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       return eth.providers.find((p: any) => p.isMetaMask) || eth.providers[0];
     }
     return eth;
+  }
+
+  // Kode error asli dari MetaMask (ethers membungkusnya)
+  function walletCode(e: any): number | undefined {
+    const code = e?.error?.code ?? e?.info?.error?.code ?? e?.code;
+    return typeof code === 'number' ? code : undefined;
   }
 
   function shortAddr(addr: string) {
@@ -565,7 +259,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (walletBox) walletBox.hidden = false;
     if (walletAddrEl) walletAddrEl.textContent = shortAddr(addr) + '  (' + addr + ')';
     renderBlockie(addr);
-    if (connectText) connectText.textContent = 'Connected & Verified';
+    if (connectText) connectText.textContent = 'Wallet terhubung';
     if (connectBtn) {
       connectBtn.classList.remove('is-loading');
       connectBtn.disabled = false;
@@ -578,7 +272,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     localStorage.removeItem('admin_wallet');
     if (walletBox) walletBox.hidden = true;
     if (walletAddrEl) walletAddrEl.textContent = '-';
-    if (connectText) connectText.textContent = 'Connect MetaMask';
+    if (connectText) connectText.textContent = 'Hubungkan MetaMask';
     if (connectBtn) {
       connectBtn.classList.remove('is-loading');
       connectBtn.disabled = false;
@@ -595,8 +289,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (connectText) connectText.textContent = 'Verifikasi Ulang';
   }
 
+  const endSession = () => fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json' } }).catch(() => {});
+  // Tombol Keluar di halaman lain mengarah ke sini: akhiri juga sesi di server
+  if (!saved) endSession();
+
   resetWalletBtn?.addEventListener('click', () => {
     resetState();
+    endSession();
   });
 
   connectBtn?.addEventListener('click', async () => {
@@ -608,7 +307,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         return;
       }
 
-      if (connectText) connectText.textContent = 'Connecting...';
+      if (connectText) connectText.textContent = 'Menghubungkan...';
       if (connectBtn) {
         connectBtn.disabled = true;
         connectBtn.classList.add('is-loading');
@@ -621,39 +320,37 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         throw new Error('Tidak ada akun wallet yang dipilih');
       }
 
-      if (connectText) connectText.textContent = 'Confirming Signature...';
+      if (connectText) connectText.textContent = 'Menunggu tanda tangan...';
 
       const signer = await provider.getSigner();
-      const message = `Sign this message to verify ownership of wallet for Akim Certificate.\n\nAddress: ${addr}\nNonce: ${Math.floor(Math.random() * 1000000)}`;
-      const signature = await signer.signMessage(message);
-      
+      // Pesan dibuat dan tanda tangannya diperiksa oleh server
+      const nonce = await (await fetch('/api/auth/nonce', { cache: 'no-store' })).json();
+      if (!nonce.ok) throw new Error(nonce.error);
+      let signature: string;
+      try {
+        signature = await signer.signMessage(nonce.message);
+      } catch (signError: any) {
+        if (walletCode(signError) !== 4100) throw signError;
+        // Izin situs ini hilang atau basi: minta izin baru, lalu tanda tangani lagi
+        await provider.send('wallet_requestPermissions', [{ eth_accounts: {} }]);
+        signature = await (await provider.getSigner()).signMessage(nonce.message);
+      }
+
       if (!signature) {
         throw new Error('Konfirmasi tanda tangan dibatalkan');
       }
 
+      const login = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ signature }),
+      });
+      const result = await login.json();
+      if (!result.ok) throw new Error(result.error);
+
       const network = await provider.getNetwork();
-      if (Number(network.chainId) !== 11155111) {
-        try {
-          await eth.request({
-            method: 'wallet_switchEthereumChain',
-            params: [{ chainId: '0xaa36a7' }],
-          });
-        } catch (switchErr: any) {
-          if (switchErr?.code === 4902) {
-            await eth.request({
-              method: 'wallet_addEthereumChain',
-              params: [{
-                chainId: '0xaa36a7',
-                chainName: 'Sepolia Testnet',
-                nativeCurrency: { name: 'SepoliaETH', symbol: 'ETH', decimals: 18 },
-                rpcUrls: ['https://ethereum-sepolia-rpc.publicnode.com'],
-                blockExplorerUrls: ['https://sepolia.etherscan.io'],
-              }],
-            });
-          } else {
-            throw switchErr;
-          }
-        }
+      if (Number(network.chainId) !== ACTIVE_NETWORK.chainId) {
+        await switchWalletNetwork(ACTIVE_NETWORK);
       }
 
       localStorage.setItem('admin_wallet', addr);
@@ -661,7 +358,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     } catch (e: any) {
       console.error(e);
       resetState();
-      setError('Gagal verifikasi: ' + (e?.shortMessage || e?.message || 'User menolak atau permintaan tertunda'));
+      const code = walletCode(e);
+      const reason = e?.error?.message || e?.info?.error?.message || e?.shortMessage || e?.message;
+      setError(
+        code === -32002
+          ? 'Ada permintaan MetaMask yang masih menunggu. Klik ikon MetaMask, selesaikan, lalu coba lagi.'
+          : 'Gagal verifikasi: ' + (reason || 'User menolak atau permintaan tertunda') + (code ? ` (kode ${code})` : '')
+      );
     }
   });
 
@@ -673,4 +376,41 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     }
     window.location.href = '/admin';
   });
+</script>
+
+<script>
+  import { BLOCKCHAIN_CONFIG, getBlockchainStatus } from '../../lib/blockchain';
+
+  // Logo resmi dikirim oleh ekstensi MetaMask sendiri (standar EIP-6963)
+  window.addEventListener('eip6963:announceProvider', (event: any) => {
+    const info = event.detail?.info;
+    if (info?.rdns !== 'io.metamask' || !String(info.icon).startsWith('data:image/')) return;
+    const orb = document.getElementById('orbIcon') as HTMLImageElement | null;
+    if (orb) {
+      orb.src = info.icon;
+      orb.hidden = false;
+      document.getElementById('orbFallback')?.setAttribute('hidden', '');
+    }
+    const slot = document.querySelector('.metamask-icon');
+    if (slot) {
+      const img = new Image();
+      img.src = info.icon;
+      img.alt = '';
+      slot.replaceChildren(img);
+    }
+  });
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+
+  const address = BLOCKCHAIN_CONFIG.contractAddress;
+  const contractEl = document.getElementById('loginContract');
+  if (contractEl) contractEl.textContent = `${address.slice(0, 6)}...${address.slice(-4)}`;
+
+  const blockEl = document.getElementById('loginBlock');
+  getBlockchainStatus()
+    .then((status: any) => {
+      if (blockEl) blockEl.textContent = status.connected ? `#${status.blockNumber}` : 'Tidak terhubung';
+    })
+    .catch(() => {
+      if (blockEl) blockEl.textContent = 'Tidak terhubung';
+    });
 </script>

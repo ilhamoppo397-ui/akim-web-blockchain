@@ -1,3 +1,4 @@
+import { ACTIVE_NETWORK } from './networks';
 import { ethers } from 'ethers';
 import { CERTIFICATE_ABI, BLOCKCHAIN_CONFIG } from './blockchain';
 
@@ -51,10 +52,10 @@ export async function connectMetaMask(): Promise<WalletInfo> {
     const chainIdHex = await ethereum.request({ method: 'eth_chainId' });
     const chainId = parseInt(chainIdHex, 16);
 
-    // Check network — Sepolia = 11155111
+    // Check network
     if (chainId !== BLOCKCHAIN_CONFIG.chainId) {
       throw new Error(
-        `Wrong network. Please switch MetaMask to Sepolia Testnet.`
+        `Wrong network. Please switch MetaMask to ${ACTIVE_NETWORK.label}.`
       );
     }
 
@@ -80,7 +81,10 @@ export async function connectMetaMask(): Promise<WalletInfo> {
 
 export async function checkIfOwner(address: string): Promise<boolean> {
   try {
-    const provider = new ethers.JsonRpcProvider(BLOCKCHAIN_CONFIG.rpcUrl);
+    // Utamakan MetaMask; RPC publik hanya cadangan
+    const provider = hasMetaMask()
+      ? new ethers.BrowserProvider((window as any).ethereum)
+      : new ethers.JsonRpcProvider(BLOCKCHAIN_CONFIG.rpcUrl);
     const contract = new ethers.Contract(
       BLOCKCHAIN_CONFIG.contractAddress,
       CERTIFICATE_ABI,
@@ -122,7 +126,7 @@ export async function issueCertificate(
     if (Number(network.chainId) !== BLOCKCHAIN_CONFIG.chainId) {
       return {
         success: false,
-        error: 'Wrong network. Please switch to Sepolia Testnet in MetaMask.',
+        error: `Wrong network. Please switch to ${ACTIVE_NETWORK.label} in MetaMask.`,
       };
     }
 
@@ -176,7 +180,7 @@ export async function issueCertificate(
     if (err.code === 'INSUFFICIENT_FUNDS') {
       return {
         success: false,
-        error: 'Insufficient ETH for gas. Please add SepoliaETH to your wallet.',
+        error: `Insufficient ${ACTIVE_NETWORK.currency} for gas on ${ACTIVE_NETWORK.label}.`,
       };
     }
     if (err.message?.includes('Certificate already exists')) {

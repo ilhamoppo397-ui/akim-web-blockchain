@@ -1,7 +1,30 @@
 import { defineMiddleware } from 'astro:middleware';
+import { SESSION_COOKIE, json, open } from './lib/auth';
+
+// Halaman dan API yang hanya boleh dibuka admin
+function needsAdmin(pathname: string, routePattern: string): boolean {
+  let path = pathname;
+  try { path = decodeURIComponent(pathname); } catch {}
+  path = path.toLowerCase().replace(/\/{2,}/g, '/').replace(/(.)\/+$/, '$1');
+
+  if (path === '/admin/login') return false;
+  return [path, routePattern.toLowerCase()].some(
+    (p) => p === '/admin' || p.startsWith('/admin/') || p === '/api/certificates'
+  );
+}
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const response = await next();
+  let response: Response | null = null;
+
+  if (needsAdmin(context.url.pathname, context.routePattern || '')) {
+    if (!open('session', context.cookies.get(SESSION_COOKIE)?.value)) {
+      response = context.url.pathname.startsWith('/api/')
+        ? json({ ok: false, error: 'Silakan login sebagai admin.' }, 401)
+        : context.redirect('/admin/login');
+    }
+  }
+
+  response ??= await next();
 
   // Security Headers
   response.headers.set('X-Frame-Options', 'DENY');

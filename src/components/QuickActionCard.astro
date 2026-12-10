@@ -1,4 +1,5 @@
 ---
+import { ACTIVE_NETWORK } from '../lib/networks';
 ---
 <div class="purple-card">
   <div class="purple-glow" aria-hidden="true"></div>
@@ -7,14 +8,14 @@
   <div class="purple-content">
     <p class="purple-label">
       <span class="purple-dot" aria-hidden="true"></span>
-      Quick Action
+      Aksi cepat
     </p>
 
-    <h3 class="purple-title">Grow without<br />limits.</h3>
-    <p class="purple-sub">Create a new certificate in less than a minute, verified on Sepolia.</p>
+    <h3 class="purple-title">Terbitkan sertifikat baru</h3>
+    <p class="purple-sub">Isi data penerima, periksa, lalu terbitkan di jaringan {ACTIVE_NETWORK.name}.</p>
 
     <a href="/admin/certificates/create" class="btn-white">
-      <span>Create Now</span>
+      <span>+ Buat Sertifikat</span>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 12h14"/>
         <path d="m13 6 6 6-6 6"/>
@@ -22,7 +23,7 @@
     </a>
 
     <a href="/admin/certificates" class="link-white">
-      <span>View all certificates</span>
+      <span>Lihat semua sertifikat</span>
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 12h14"/>
         <path d="m13 6 6 6-6 6"/>
@@ -32,160 +33,12 @@
 </div>
 
 <style>
-  .purple-card {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    border-radius: 20px;
-    padding: 22px 20px;
-    color: #fff;
-    background:
-      radial-gradient(120% 120% at 0% 0%, rgba(139, 92, 246, 0.85) 0%, rgba(99, 102, 241, 0.9) 45%, rgba(55, 48, 163, 0.95) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow:
-      0 24px 48px -20px rgba(139, 92, 246, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-  .purple-card:hover {
-    transform: translateY(-3px);
-    box-shadow:
-      0 32px 60px -20px rgba(139, 92, 246, 0.7),
-      inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  }
-
-  /* Ambient decoration */
-  .purple-glow {
-    position: absolute;
-    inset: auto -40% -50% auto;
-    width: 240px;
-    height: 240px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(34, 211, 238, 0.55), transparent 65%);
-    filter: blur(20px);
-    pointer-events: none;
-    z-index: 0;
-  }
-  .purple-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-    background-size: 24px 24px;
-    mask-image: radial-gradient(circle at 80% 20%, #000 0%, transparent 70%);
-    -webkit-mask-image: radial-gradient(circle at 80% 20%, #000 0%, transparent 70%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .purple-content {
-    position: relative;
-    z-index: 1;
-  }
-
-  .purple-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #ddd6fe;
-    font-weight: 700;
-    margin: 0 0 12px;
-  }
-  .purple-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #22d3ee;
-    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7);
-    animation: qa-ping 1.8s ease-out infinite;
-  }
-  @keyframes qa-ping {
-    0%   { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.6); }
-    70%  { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
-  }
-
-  .purple-title {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-size: 26px;
-    line-height: 1.1;
-    margin: 0 0 8px;
-    letter-spacing: -0.01em;
-  }
-  .purple-sub {
-    font-size: 13px;
-    color: #e0e7ff;
-    margin: 0 0 18px;
-    line-height: 1.55;
-    max-width: 30ch;
-  }
-
-  .btn-white {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #fff;
-    color: #13132b;
-    padding: 10px 18px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 13px;
-    margin-bottom: 12px;
-    text-decoration: none;
-    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-  .btn-white svg {
-    transition: transform 0.18s ease;
-  }
-  .btn-white:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.55);
-  }
-  .btn-white:hover svg {
-    transform: translateX(3px);
-  }
-  .btn-white:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5), 0 0 0 5px rgba(139, 92, 246, 0.6);
-  }
-
-  .link-white {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    opacity: 0.9;
-    transition: opacity 0.18s ease, gap 0.18s ease;
-  }
-  .link-white svg {
-    transition: transform 0.18s ease;
-  }
-  .link-white:hover {
-    opacity: 1;
-  }
-  .link-white:hover svg {
-    transform: translateX(3px);
-  }
-  .link-white:focus-visible {
-    outline: none;
-    border-radius: 4px;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .purple-card,
-    .btn-white,
-    .link-white,
-    .purple-dot { transition: none; animation: none; }
-    .btn-white:hover svg,
-    .link-white:hover svg { transform: none; }
-  }
+  .purple-card { padding: 1.25rem; background: var(--adm-card); border: 1px solid var(--adm-card-border); border-left: 4px solid var(--accent); border-radius: var(--radius-xl); }
+  .purple-glow, .purple-grid, .purple-dot { display: none; }
+  .purple-label { margin: 0 0 0.25rem; font-size: 0.8125rem; color: var(--text-tertiary); }
+  .purple-title { margin: 0 0 0.25rem; font-size: 1.125rem; color: var(--text-primary); }
+  .purple-sub { margin: 0 0 1rem; font-size: 0.875rem; color: var(--text-secondary); }
+  .btn-white { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 42px; margin-right: 1rem; padding: 0 1.125rem; background: var(--accent-solid); color: #fff; border-radius: var(--radius-md); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+  .btn-white:hover { background: var(--accent-solid-hover); color: #fff; }
+  .link-white { display: inline-flex; align-items: center; gap: 6px; padding: 0.5rem 0; font-size: 0.875rem; color: var(--accent); text-decoration: none; }
 </style>

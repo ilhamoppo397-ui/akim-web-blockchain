@@ -1,0 +1,284 @@
+---
+import AdminPage from '../../../components/AdminPage.astro';
+---
+
+<AdminPage title="Buat Massal" active="bulk" heading="Buat Massal" sub="Terbitkan banyak sertifikat dari daftar nama atau file CSV.">
+  <ol class="steps" aria-label="Langkah buat massal">
+    <li>Isi acara dan nama</li>
+    <li>Periksa daftar</li>
+    <li>Terbitkan satu per satu</li>
+    <li>Unduh hasil</li>
+  </ol>
+
+  <form class="create-form" id="bulk-form" novalidate>
+    <div class="form-grid">
+      <div class="input-wrapper">
+        <label for="bulk-template">Template (opsional)</label>
+        <select id="bulk-template"><option value="">Tanpa template</option></select>
+      </div>
+      <div class="input-wrapper">
+        <label for="bulk-type">Nama Acara / Program</label>
+        <input type="text" id="bulk-type" placeholder="Contoh: Blockchain Fundamentals" />
+      </div>
+      <div class="input-wrapper">
+        <label for="bulk-issuer">Penerbit</label>
+        <input type="text" id="bulk-issuer" />
+      </div>
+      <div class="input-wrapper">
+        <label for="bulk-names">Nama Penerima (satu nama per baris)</label>
+        <textarea id="bulk-names" rows="7" placeholder={'Ilham Hakim\nSiti Aminah\nBudi Santoso'}></textarea>
+      </div>
+      <div class="input-wrapper">
+        <label for="bulk-file">Atau pilih file CSV</label>
+        <input type="file" id="bulk-file" accept=".csv,.txt,text/csv" />
+        <small>Kolom: nama, acara (opsional), penerbit (opsional). Isi file masuk ke kotak nama di atas.</small>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button type="submit" class="btn" id="bulk-preview">Periksa Daftar</button>
+    </div>
+  </form>
+
+  <div id="bulk-message" aria-live="polite"></div>
+
+  <section id="bulk-result" hidden>
+    <div class="bulk-bar">
+      <strong id="bulk-summary"></strong>
+      <div class="row-actions">
+        <button type="button" class="btn" id="bulk-start">Terbitkan Semua</button>
+        <button type="button" class="btn-secondary" id="bulk-stop" hidden>Berhenti</button>
+        <button type="button" class="btn-secondary" id="bulk-export">Unduh Hasil (CSV)</button>
+        <button type="button" class="btn-secondary" id="bulk-clear">Kosongkan</button>
+      </div>
+    </div>
+    <p class="muted">Setiap sertifikat adalah satu transaksi: MetaMask akan meminta konfirmasi untuk tiap baris. Biarkan halaman ini terbuka sampai selesai.</p>
+    <div class="table-scroll">
+      <table class="certs-table bulk-table">
+        <thead><tr><th>Nomor</th><th>Nama Penerima</th><th>Acara</th><th>Status</th></tr></thead>
+        <tbody id="bulk-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</AdminPage>
+
+<script>
+  import { issueCertificate, hasMetaMask } from '../../../lib/writeContract';
+  import { getTemplates, getDefaultIssuer, newCertificateId, escapeHtml } from '../../../lib/admin-store';
+
+  interface Row {
+    id: string;
+    name: string;
+    type: string;
+    issuer: string;
+    status: 'wait' | 'run' | 'done' | 'fail';
+    note?: string;
+    tx?: string;
+  }
+
+  const BATCH_KEY = 'akim_bulk_batch';
+  const MAX_ROWS = 100;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const form = $<HTMLFormElement>('bulk-form');
+  const templateSelect = $<HTMLSelectElement>('bulk-template');
+  const typeInput = $<HTMLInputElement>('bulk-type');
+  const issuerInput = $<HTMLInputElement>('bulk-issuer');
+  const namesInput = $<HTMLTextAreaElement>('bulk-names');
+  const fileInput = $<HTMLInputElement>('bulk-file');
+
+  let rows: Row[] = [];
+  let running = false;
+  let stopRequested = false;
+
+  const templates = getTemplates();
+  for (const t of templates) templateSelect.add(new Option(t.name, t.id));
+  issuerInput.value = getDefaultIssuer();
+
+  function applyTemplate(id: string) {
+    const t = templates.find((x) => x.id === id);
+    if (!t) return;
+    templateSelect.value = id;
+    typeInput.value = t.certType;
+    issuerInput.value = t.issuer;
+  }
+  templateSelect.addEventListener('change', () => applyTemplate(templateSelect.value));
+  applyTemplate(new URLSearchParams(location.search).get('template') || '');
+
+  function message(kind: 'error' | 'info', title: string, text: string) {
+    $('bulk-message').innerHTML = title
+      ? `<div class="result-box ${kind}"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></div>`
+      : '';
+  }
+
+  // Pemisah koma atau titik koma (Excel Indonesia), dengan dukungan tanda kutip
+  function splitLine(line: string, sep: string): string[] {
+    const out: string[] = [];
+    let cell = '';
+    let quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (quoted) {
+        if (c === '"' && line[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else cell += c;
+      } else if (c === '"' && cell.trim() === '') { quoted = true; cell = ''; }
+      else if (c === sep) { out.push(cell); cell = ''; }
+      else cell += c;
+    }
+    out.push(cell);
+    return out.map((v) => v.trim());
+  }
+
+  let csvRows: string[][] | null = null;
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    const lines = (await file.text()).replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
+    const sep = (lines[0] || '').includes(';') ? ';' : ',';
+    let parsed = lines.map((l) => splitLine(l, sep));
+    if (/^(nama|name)/i.test(parsed[0]?.[0] || '')) parsed = parsed.slice(1);
+    csvRows = parsed.filter((r) => r[0]);
+    namesInput.value = csvRows.map((r) => r[0]).join('\n');
+    (window as any).pageToast(`${csvRows.length} nama dibaca dari file`);
+  });
+  // Kalau kotak nama diedit manual, kolom tambahan dari CSV tidak dipakai lagi
+  namesInput.addEventListener('input', () => { csvRows = null; });
+
+  function save() {
+    localStorage.setItem(BATCH_KEY, JSON.stringify(rows));
+  }
+
+  function render() {
+    $('bulk-result').hidden = rows.length === 0;
+    const done = rows.filter((r) => r.status === 'done').length;
+    const failed = rows.filter((r) => r.status === 'fail').length;
+    $('bulk-summary').textContent = `${rows.length} sertifikat · ${done} berhasil · ${failed} gagal`;
+
+    $('bulk-rows').innerHTML = rows.map((r) => {
+      const status =
+        r.status === 'done'
+          ? `<span class="status-badge valid">Berhasil</span> <a href="/admin/certificates/detail?id=${encodeURIComponent(r.id)}" target="_blank">Unduh</a>`
+          : r.status === 'fail'
+            ? `<span class="status-badge revoked">Gagal</span><small class="row-note">${escapeHtml(r.note || '')}</small>`
+            : r.status === 'run'
+              ? 'Menunggu MetaMask...'
+              : 'Belum diterbitkan';
+      return `<tr><td class="col-block">${escapeHtml(r.id)}</td><td class="col-recipient">${escapeHtml(r.name)}</td><td>${escapeHtml(r.type)}</td><td>${status}</td></tr>`;
+    }).join('');
+
+    const left = rows.filter((r) => r.status !== 'done').length;
+    const start = $<HTMLButtonElement>('bulk-start');
+    start.disabled = running || left === 0;
+    start.textContent = running ? 'Sedang menerbitkan...' : failed ? `Coba Lagi (${left})` : `Terbitkan Semua (${left})`;
+    $('bulk-stop').hidden = !running;
+    $<HTMLButtonElement>('bulk-clear').disabled = running;
+    $<HTMLButtonElement>('bulk-preview').disabled = running;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (running) return;
+    const type = typeInput.value.trim();
+    const issuer = issuerInput.value.trim();
+    const source = csvRows ?? namesInput.value.split(/\r?\n/).map((n) => [n.trim()]).filter((r) => r[0]);
+
+    if (!source.length) return message('error', 'Belum ada nama', 'Tulis minimal satu nama penerima atau pilih file CSV.');
+    if (source.length > MAX_ROWS) return message('error', 'Terlalu banyak', `Maksimal ${MAX_ROWS} nama sekali proses.`);
+    if (source.some((r) => !(r[1] || type) || !(r[2] || issuer))) {
+      return message('error', 'Data belum lengkap', 'Isi Nama Acara dan Penerbit.');
+    }
+    if (rows.some((r) => r.status === 'done') && !confirm('Daftar sebelumnya akan diganti. Sudah unduh hasilnya? Lanjutkan?')) return;
+
+    const used = new Set<string>();
+    rows = source.map((r) => {
+      let id = newCertificateId();
+      while (used.has(id)) id = newCertificateId();
+      used.add(id);
+      return { id, name: r[0], type: r[1] || type, issuer: r[2] || issuer, status: 'wait' as const };
+    });
+    message('info', '', '');
+    save();
+    render();
+    $('bulk-result').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  $('bulk-start').addEventListener('click', async () => {
+    if (running) return;
+    if (!hasMetaMask()) return message('error', 'MetaMask tidak ditemukan', 'Pasang MetaMask untuk menerbitkan sertifikat.');
+    running = true;
+    stopRequested = false;
+    message('info', '', '');
+
+    for (const row of rows) {
+      if (row.status === 'done') continue;
+      if (stopRequested) break;
+      row.status = 'run';
+      render();
+      const result = await issueCertificate(row.id, row.name, row.type, row.issuer);
+      if (result.success) {
+        row.status = 'done';
+        row.tx = result.txHash;
+        row.note = '';
+      } else {
+        row.status = 'fail';
+        const reason = String(result.error || 'Transaksi gagal');
+        row.note = /rejected|user denied/i.test(reason) ? 'Transaksi ditolak di MetaMask.' : reason.slice(0, 160);
+        // Ditolak, salah jaringan, tanpa izin, atau saldo habis: hentikan semua
+        if (/rejected|wrong network|not authorized|insufficient|user denied/i.test(reason)) {
+          message('error', 'Proses dihentikan', row.note);
+          save();
+          break;
+        }
+      }
+      save();
+      render();
+    }
+
+    running = false;
+    render();
+  });
+
+  $('bulk-stop').addEventListener('click', () => {
+    stopRequested = true;
+    message('info', 'Akan berhenti', 'Berhenti setelah transaksi yang sedang berjalan selesai.');
+  });
+
+  $('bulk-clear').addEventListener('click', () => {
+    if (!confirm('Hapus daftar ini dari layar? Sertifikat yang sudah terbit tetap ada di blockchain.')) return;
+    rows = [];
+    csvRows = null;
+    localStorage.removeItem(BATCH_KEY);
+    message('info', '', '');
+    render();
+  });
+
+  $('bulk-export').addEventListener('click', () => {
+    const labels = { wait: 'Belum', run: 'Belum pasti', done: 'Berhasil', fail: 'Gagal' };
+    const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
+    const csv = [
+      ['Nomor', 'Nama', 'Acara', 'Penerbit', 'Status', 'Hash Transaksi', 'Keterangan'],
+      ...rows.map((r) => [r.id, r.name, r.type, r.issuer, labels[r.status], r.tx || '', r.note || '']),
+    ].map((line) => line.map(cell).join(',')).join('\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+    link.download = `sertifikat-massal-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (running) e.preventDefault();
+  });
+
+  // Pulihkan daftar terakhir supaya nomor sertifikat tidak berubah setelah refresh
+  try {
+    const saved = JSON.parse(localStorage.getItem(BATCH_KEY) || '[]');
+    if (Array.isArray(saved)) {
+      rows = saved.map((r: Row) =>
+        r.status === 'run' ? { ...r, status: 'fail', note: 'Terputus. Cek di Daftar Sertifikat sebelum mencoba lagi.' } : r
+      );
+    }
+  } catch {}
+  render();
+</script>

@@ -1,9 +1,11 @@
 ---
+import { ACTIVE_NETWORK } from '../../../lib/networks';
+import '../../../styles/admin.css';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Sidebar from '../../../components/Sidebar.astro';
 ---
 
-<BaseLayout title="Create Certificate — Akim Certificate" description="Issue certificate baru di Sepolia blockchain.">
+<BaseLayout title="Buat Sertifikat — Akim Certificate" description={`Terbitkan sertifikat baru di ${ACTIVE_NETWORK.label}.`}>
   <div class="admin-shell" id="admin-shell">
     <!-- BACKDROP MOBILE -->
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -33,30 +35,44 @@ import Sidebar from '../../../components/Sidebar.astro';
         <!-- HEADER -->
         <header class="page-head">
           <p class="page-label">Admin</p>
-          <h1>Create Certificate</h1>
+          <h1>Buat Sertifikat</h1>
           <p class="page-sub">
-            Issue a new digital certificate verified on Sepolia Testnet.
+            Terbitkan sertifikat digital baru yang bisa dicek keasliannya.
           </p>
         </header>
+
+        <ol class="steps" aria-label="Langkah membuat sertifikat">
+          <li>Isi data</li>
+          <li>Periksa pratinjau</li>
+          <li>Terbitkan</li>
+          <li>Unduh atau bagikan</li>
+        </ol>
 
         <!-- WALLET STATUS ALERT -->
         <section class="wallet-status" id="wallet-status" aria-live="polite">
           <div class="wallet-status-left">
             <div class="status-dot status-checking"></div>
             <div class="wallet-info">
-              <strong>Checking wallet...</strong>
-              <small>Verifying MetaMask, Sepolia network, and contract owner.</small>
+              <strong>Memeriksa wallet...</strong>
+              <small>Mengecek MetaMask, jaringan {ACTIVE_NETWORK.name}, dan pemilik kontrak.</small>
             </div>
           </div>
         </section>
 
+        <div class="create-layout">
         <!-- FORM CARD -->
         <form class="create-form" id="create-form" novalidate>
           <div class="form-grid">
+            <div class="input-wrapper">
+              <label for="cert-template">Template (opsional)</label>
+              <select id="cert-template"><option value="">Tanpa template</option></select>
+              <small><a href="/admin/templates">Kelola template</a></small>
+            </div>
+
             <!-- KOLOM KIRI -->
             <div class="form-group">
               <div class="input-wrapper">
-                <label for="cert-id">Certificate ID</label>
+                <label for="cert-id">Nomor Sertifikat</label>
                 <div class="input-with-btn">
                   <input
                     type="text"
@@ -71,21 +87,21 @@ import Sidebar from '../../../components/Sidebar.astro';
                     type="button"
                     id="regenerate-id"
                     class="btn-regen"
-                    title="Regenerate Certificate ID"
-                    aria-label="Regenerate Certificate ID"
+                    title="Buat nomor baru"
+                    aria-label="Buat nomor baru"
                   >
                     ↻
                   </button>
                 </div>
-                <small>ID auto-generated. Klik ↻ untuk membuat ID baru.</small>
+                <small>Dibuat otomatis. Klik ↻ untuk nomor baru.</small>
               </div>
 
               <div class="input-wrapper">
-                <label for="cert-type">Certificate Type</label>
+                <label for="cert-type">Nama Acara / Program</label>
                 <input
                   type="text"
                   id="cert-type"
-                  placeholder="e.g. Blockchain Fundamentals"
+                  placeholder="Contoh: Blockchain Fundamentals"
                   required
                 />
                 <small>Jenis program, pelatihan, atau pencapaian sertifikat.</small>
@@ -95,11 +111,11 @@ import Sidebar from '../../../components/Sidebar.astro';
             <!-- KOLOM KANAN -->
             <div class="form-group">
               <div class="input-wrapper">
-                <label for="recipient">Recipient Name</label>
+                <label for="recipient">Nama Penerima</label>
                 <input
                   type="text"
                   id="recipient"
-                  placeholder="e.g. Ilham Hakim"
+                  placeholder="Contoh: Ilham Hakim"
                   required
                 />
                 <small class="warning-note">
@@ -108,7 +124,7 @@ import Sidebar from '../../../components/Sidebar.astro';
               </div>
 
               <div class="input-wrapper">
-                <label for="issuer">Issuer</label>
+                <label for="issuer">Penerbit</label>
                 <input
                   type="text"
                   id="issuer"
@@ -124,10 +140,24 @@ import Sidebar from '../../../components/Sidebar.astro';
           <!-- FORM ACTIONS -->
           <div class="form-actions">
             <button type="submit" class="btn-submit" id="submit-btn" disabled>
-              Issue Certificate on Sepolia →
+              Terbitkan Sertifikat →
             </button>
           </div>
         </form>
+
+        <aside class="preview-card" aria-label="Pratinjau sertifikat">
+          <strong>Pratinjau</strong>
+          <div class="preview-paper">
+            <p>Diberikan kepada</p>
+            <strong id="preview-recipient">Nama Penerima</strong>
+            <p>untuk</p>
+            <span id="preview-type">Nama Acara</span>
+            <p>Penerbit: <b id="preview-issuer">Akim</b></p>
+            <p id="preview-id">—</p>
+          </div>
+          <p class="preview-note">Pratinjau isi data, bukan desain PDF akhir.</p>
+        </aside>
+        </div>
 
         <!-- RESULT SLOT -->
         <div id="result-slot" aria-live="polite"></div>
@@ -139,636 +169,15 @@ import Sidebar from '../../../components/Sidebar.astro';
   </div>
 </BaseLayout>
 
-<style>
-  :global(body > header),
-  :global(body > footer),
-  :global(nav.public-nav),
-  :global(.site-header),
-  :global(.site-footer) {
-    display: none !important;
-  }
 
-  :global(html),
-  :global(body) {
-    margin: 0 !important;
-    padding: 0 !important;
-    background: var(--bg-base);
-    color: var(--text-primary);
-    overflow-x: clip;
-  }
-
-  :global(body > div),
-  :global(body > main) {
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    overflow: visible !important;
-  }
-
-  /* =========================================
-     ADMIN SHELL & SIDEBAR
-  ========================================= */
-  .admin-shell {
-    display: flex;
-    min-height: 100vh;
-    width: 100%;
-    background: var(--bg-base);
-    color: var(--text-primary);
-    overflow: visible;
-  }
-
-  .sidebar-aside {
-    width: 250px;
-    flex-shrink: 0;
-    background: #13132b;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-    transition: width 0.22s ease, opacity 0.2s ease;
-    z-index: 40;
-  }
-
-  .sidebar-inner {
-    width: 250px;
-    height: 100%;
-  }
-
-  .admin-shell.is-collapsed .sidebar-aside {
-    width: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Tombol panah fixed agar tidak pernah terpotong parent overflow */
-  .btn-sidebar-edge {
-    position: fixed;
-    left: 235px;
-    top: 20px;
-    width: 30px;
-    height: 30px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    background: #13132b;
-    color: #ffffff;
-    border: 2px solid #4f8bff;
-    border-radius: 999px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(19, 19, 43, 0.28);
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
-    z-index: 90;
-  }
-
-  .btn-sidebar-edge:hover {
-    background: #2563eb;
-    border-color: #93c5fd;
-    transform: scale(1.06);
-  }
-
-  .admin-shell.is-collapsed .btn-sidebar-edge {
-    left: 14px !important;
-    top: 18px;
-    background: #2563eb;
-    border-color: #1d4ed8;
-    color: #ffffff;
-  }
-
-  .admin-shell.is-collapsed .btn-sidebar-edge:hover {
-    background: #1d4ed8;
-  }
-
-  .sidebar-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 35;
-  }
-
-  .sidebar-backdrop.open {
-    display: block;
-  }
-
-  /* =========================================
-     MAIN CONTENT
-  ========================================= */
-  .admin-main {
-    flex: 1;
-    min-width: 0;
-    padding: var(--space-6) var(--space-8) var(--space-12);
-    transition: padding-left 0.22s ease;
-  }
-
-  .admin-shell.is-collapsed .admin-main {
-    padding-left: calc(var(--space-8) + 28px);
-  }
-
-  .content-container {
-    max-width: 960px;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 900px) {
-    .admin-main {
-      padding: var(--space-5);
-    }
-
-    .admin-shell.is-collapsed .admin-main {
-      padding-left: var(--space-5);
-    }
-
-    .sidebar-aside {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 250px;
-      height: 100vh;
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-100%);
-      transition: transform 0.22s ease;
-    }
-
-    .admin-shell.is-collapsed .sidebar-aside {
-      width: 250px;
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .sidebar-aside.mobile-open {
-      transform: translateX(0);
-    }
-
-    .btn-sidebar-edge,
-    .admin-shell.is-collapsed .btn-sidebar-edge {
-      left: 14px !important;
-      top: 16px;
-      background: #2563eb;
-      border-color: #1d4ed8;
-      color: #ffffff;
-    }
-  }
-
-  /* =========================================
-     HEADER
-  ========================================= */
-  .page-head {
-    margin-bottom: var(--space-6);
-  }
-
-  .page-label {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: var(--text-tertiary);
-    margin: 0 0 var(--space-1);
-    font-weight: 600;
-  }
-
-  .page-head h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    margin: 0 0 var(--space-1);
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
-  }
-
-  .page-sub {
-    font-size: 0.9375rem;
-    color: var(--text-tertiary);
-    margin: 0;
-  }
-
-  /* =========================================
-     WALLET STATUS
-  ========================================= */
-  .wallet-status {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    margin-bottom: var(--space-6);
-    font-size: 0.875rem;
-  }
-
-  .wallet-status-left {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-width: 0;
-    flex: 1;
-  }
-
-  .wallet-info {
-    min-width: 0;
-  }
-
-  .status-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .status-dot.status-checking {
-    background: var(--text-tertiary);
-    animation: pulse 1.5s ease-in-out infinite;
-  }
-
-  .status-dot.status-online {
-    background: var(--positive, #10b981);
-  }
-
-  .status-dot.status-offline {
-    background: var(--negative, #ef4444);
-  }
-
-  @keyframes pulse {
-    0%, 100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.35;
-    }
-  }
-
-  .wallet-status strong {
-    color: var(--text-primary);
-    display: block;
-    font-weight: 600;
-  }
-
-  .wallet-status small {
-    display: block;
-    font-size: 0.75rem;
-    color: var(--text-tertiary);
-    margin-top: 2px;
-    font-family: var(--font-mono);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .btn-copy-addr {
-    padding: 0.45rem 0.85rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    background: var(--bg-base);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: all 0.18s ease;
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-
-  .btn-copy-addr:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  @media (max-width: 600px) {
-    .wallet-status {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .wallet-status small {
-      white-space: normal;
-      word-break: break-all;
-    }
-  }
-
-  /* =========================================
-     FORM CARD & GRID
-  ========================================= */
-  .create-form {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6) var(--space-8);
-    margin-bottom: var(--space-6);
-    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.06);
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-6);
-    margin-bottom: var(--space-6);
-  }
-
-  @media (max-width: 768px) {
-    .form-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .create-form {
-      padding: var(--space-5);
-    }
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  /* =========================================
-     INPUT FIELDS
-  ========================================= */
-  .input-wrapper {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .input-wrapper label {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: var(--space-2);
-  }
-
-  .create-form input {
-    width: 100%;
-    background: var(--bg-base);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    padding: 0.75rem 1rem;
-    font-family: inherit;
-    font-size: 0.9375rem;
-    color: var(--text-primary);
-    outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    box-sizing: border-box;
-  }
-
-  .create-form input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(79, 139, 255, 0.15);
-  }
-
-  .create-form input::placeholder {
-    color: var(--text-tertiary);
-    opacity: 0.75;
-  }
-
-  .create-form input[readonly] {
-    background: var(--bg-base);
-    color: var(--text-tertiary);
-    cursor: not-allowed;
-  }
-
-  .input-wrapper small {
-    font-size: 0.75rem;
-    color: var(--text-tertiary);
-    margin-top: var(--space-2);
-    line-height: 1.45;
-  }
-
-  .input-wrapper small.warning-note {
-    color: var(--text-secondary);
-  }
-
-  .input-with-btn {
-    display: flex;
-    gap: var(--space-2);
-  }
-
-  .input-with-btn input {
-    flex: 1;
-    font-family: var(--font-mono);
-  }
-
-  .btn-regen {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    flex-shrink: 0;
-    background: var(--bg-base);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-size: 1.2rem;
-    transition: all 0.2s ease;
-  }
-
-  .btn-regen:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  /* =========================================
-     FOOTER & SUBMIT BUTTON
-  ========================================= */
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  #submit-btn {
-    width: 100%;
-    background: var(--text-primary, #111111);
-    color: var(--bg-base, #ffffff);
-    padding: 0.8rem 1.75rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    border: none;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: opacity 0.2s ease;
-  }
-
-  @media (min-width: 769px) {
-    #submit-btn {
-      width: auto;
-      min-width: 240px;
-    }
-  }
-
-  #submit-btn:hover:not(:disabled) {
-    opacity: 0.88;
-  }
-
-  #submit-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  /* =========================================
-     RESULT BOXES & ACTION BUTTONS
-  ========================================= */
-  .result-box {
-    padding: var(--space-6);
-    border-radius: var(--radius-lg);
-    margin-top: var(--space-6);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-  }
-
-  .result-box.success {
-    border-left: 4px solid var(--positive, #10b981);
-  }
-
-  .result-box.error {
-    border-left: 4px solid var(--negative, #ef4444);
-  }
-
-  .result-box.info {
-    border-left: 4px solid var(--accent);
-  }
-
-  .result-box h3 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin: 0 0 var(--space-2);
-  }
-
-  .result-box.success h3 {
-    color: var(--positive, #10b981);
-  }
-
-  .result-box.error h3 {
-    color: var(--negative, #ef4444);
-  }
-
-  .result-box.info h3 {
-    color: var(--accent);
-  }
-
-  .result-box p {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    margin: 0 0 var(--space-4);
-  }
-
-  .result-details {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-4) 0;
-    margin-bottom: var(--space-5);
-    border-top: 1px solid var(--border-subtle);
-    border-bottom: 1px solid var(--border-subtle);
-    font-size: 0.875rem;
-  }
-
-  .result-details > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-4);
-  }
-
-  @media (max-width: 600px) {
-    .result-details > div {
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .result-details span:last-child {
-      text-align: left;
-    }
-  }
-
-  .result-details span:first-child {
-    color: var(--text-tertiary);
-    flex-shrink: 0;
-  }
-
-  .result-details span:last-child {
-    font-family: var(--font-mono);
-    color: var(--text-primary);
-    word-break: break-all;
-    text-align: right;
-  }
-
-  .result-actions {
-    display: flex;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-  }
-
-  .btn,
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.65rem 1.2rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    transition: all 0.18s ease;
-  }
-
-  .btn {
-    background: var(--text-primary, #111111);
-    color: var(--bg-base, #ffffff);
-  }
-
-  .btn:hover {
-    opacity: 0.88;
-  }
-
-  .btn-secondary {
-    background: var(--bg-base);
-    color: var(--text-primary);
-    border: 1px solid var(--border-default);
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  /* =========================================
-     TOAST
-  ========================================= */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    padding: 0.7rem 1.1rem;
-    background: #13132b;
-    color: #ffffff;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    border-radius: var(--radius-md);
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
-    opacity: 0;
-    transform: translateY(10px);
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 60;
-  }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-</style>
 
 <script>
+  import { ACTIVE_NETWORK } from '../../../lib/networks';
   import { BLOCKCHAIN_CONFIG, CERTIFICATE_ABI } from '../../../lib/blockchain';
   import { issueCertificate, hasMetaMask } from '../../../lib/writeContract';
   import { shortenAddress } from '../../../lib/format';
   import { ethers } from 'ethers';
+  import { getTemplates, getDefaultIssuer } from '../../../lib/admin-store';
 
   const savedWallet = localStorage.getItem('admin_wallet');
   if (!savedWallet) {
@@ -864,12 +273,12 @@ import Sidebar from '../../../components/Sidebar.astro';
     }, 2400);
   }
 
-  async function copyText(value: string, label = 'Copied to clipboard') {
+  async function copyText(value: string, label = 'Berhasil disalin') {
     try {
       await navigator.clipboard.writeText(value);
       showToast(label);
     } catch {
-      showToast('Gagal menyalin ke clipboard');
+      showToast('Gagal menyalin');
     }
   }
 
@@ -896,14 +305,14 @@ import Sidebar from '../../../components/Sidebar.astro';
       </div>
       ${
         copyValue
-          ? `<button type="button" class="btn-copy-addr" id="copy-wallet-btn">Copy Address</button>`
+          ? `<button type="button" class="btn-copy-addr" id="copy-wallet-btn">Salin Alamat</button>`
           : ''
       }
     `;
 
     if (copyValue) {
       document.getElementById('copy-wallet-btn')?.addEventListener('click', () => {
-        copyText(copyValue, 'Wallet address copied');
+        copyText(copyValue, 'Alamat wallet disalin');
       });
     }
   }
@@ -927,7 +336,7 @@ import Sidebar from '../../../components/Sidebar.astro';
   regenBtn?.addEventListener('click', () => {
     if (certIdInput) {
       certIdInput.value = generateCertificateId();
-      showToast('Certificate ID baru dibuat');
+      showToast('Nomor sertifikat baru dibuat');
     }
   });
 
@@ -937,8 +346,8 @@ import Sidebar from '../../../components/Sidebar.astro';
     if (!hasMetaMask()) {
       renderWalletState(
         'status-offline',
-        'MetaMask not detected',
-        'Install MetaMask to issue certificates on Sepolia.'
+        'MetaMask tidak ditemukan',
+        'Pasang MetaMask untuk menerbitkan sertifikat.'
       );
       if (submitBtn) submitBtn.disabled = true;
       return;
@@ -951,8 +360,8 @@ import Sidebar from '../../../components/Sidebar.astro';
       if (!accounts || accounts.length === 0) {
         renderWalletState(
           'status-offline',
-          'Wallet disconnected',
-          'Reconnect MetaMask on the admin login page.'
+          'Wallet belum terhubung',
+          'Hubungkan lagi MetaMask di halaman login admin.'
         );
         if (submitBtn) submitBtn.disabled = true;
         return;
@@ -966,19 +375,19 @@ import Sidebar from '../../../components/Sidebar.astro';
       if (Number(network.chainId) !== BLOCKCHAIN_CONFIG.chainId) {
         renderWalletState(
           'status-offline',
-          'Wrong network',
-          `Current chain ID: ${Number(network.chainId)}. Switch to Sepolia Testnet.`,
+          'Jaringan salah',
+          `Chain ID sekarang: ${Number(network.chainId)}. Pindah ke ${ACTIVE_NETWORK.label}.`,
           signerAddress
         );
         if (submitBtn) submitBtn.disabled = true;
         return;
       }
 
-      const readProvider = new ethers.JsonRpcProvider(BLOCKCHAIN_CONFIG.rpcUrl);
+      // Baca lewat MetaMask (sudah dipastikan di Sepolia), tidak lewat RPC publik
       const readContract = new ethers.Contract(
         BLOCKCHAIN_CONFIG.contractAddress,
         CERTIFICATE_ABI,
-        readProvider
+        provider
       );
       const owner: string = await readContract.getOwner();
       const isOwner = owner.toLowerCase() === signerAddress.toLowerCase();
@@ -986,8 +395,8 @@ import Sidebar from '../../../components/Sidebar.astro';
       if (!isOwner) {
         renderWalletState(
           'status-offline',
-          'Wallet not authorized',
-          'Connected account is not the contract owner.',
+          'Wallet tidak punya izin',
+          'Akun ini bukan pemilik kontrak.',
           signerAddress
         );
         if (submitBtn) submitBtn.disabled = true;
@@ -997,16 +406,17 @@ import Sidebar from '../../../components/Sidebar.astro';
       localStorage.setItem('admin_wallet', signerAddress);
       renderWalletState(
         'status-online',
-        'Wallet connected · Contract Owner',
+        'Wallet terhubung · Pemilik kontrak',
         BLOCKCHAIN_CONFIG.network,
         signerAddress
       );
       if (submitBtn) submitBtn.disabled = false;
-    } catch {
+    } catch (err: any) {
+      console.error('checkWallet:', err);
       renderWalletState(
         'status-offline',
-        'Unable to verify wallet',
-        'Check MetaMask connection or Sepolia RPC availability.'
+        'Wallet tidak bisa diperiksa',
+        String(err?.shortMessage || err?.message || `Cek koneksi MetaMask atau jaringan ${ACTIVE_NETWORK.name}.`).replace(/[<>"&]/g, ' ').slice(0, 200)
       );
       if (submitBtn) submitBtn.disabled = true;
     }
@@ -1025,19 +435,19 @@ import Sidebar from '../../../components/Sidebar.astro';
       resultSlot.innerHTML = `
         <div class="result-box error">
           <h3>Form belum lengkap</h3>
-          <p>Mohon lengkapi Certificate ID, Recipient Name, Certificate Type, dan Issuer.</p>
+          <p>Mohon lengkapi nomor sertifikat, nama penerima, nama acara, dan penerbit.</p>
         </div>
       `;
       return;
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Waiting for MetaMask...';
+    submitBtn.textContent = 'Menunggu MetaMask...';
 
     resultSlot.innerHTML = `
       <div class="result-box info">
         <h3>Menunggu konfirmasi transaksi</h3>
-        <p>Silakan konfirmasi transaksi di MetaMask dan tunggu proses blok di Sepolia Testnet.</p>
+        <p>Silakan konfirmasi transaksi di MetaMask dan tunggu proses blok di ${ACTIVE_NETWORK.label}.</p>
       </div>
     `;
 
@@ -1052,33 +462,36 @@ import Sidebar from '../../../components/Sidebar.astro';
           </div>
         `;
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Issue Certificate on Sepolia →';
+        submitBtn.textContent = 'Terbitkan Sertifikat →';
         return;
       }
 
       resultSlot.innerHTML = `
         <div class="result-box success">
-          <h3>Certificate Issued Successfully</h3>
-          <p>Sertifikat telah diterbitkan dan tercatat permanen di Sepolia Testnet.</p>
+          <h3>Sertifikat berhasil diterbitkan</h3>
+          <p>Sertifikat telah diterbitkan dan tercatat permanen di ${ACTIVE_NETWORK.label}.</p>
 
           <div class="result-details">
-            <div><span>Certificate ID</span><span>${result.certificateId}</span></div>
-            <div><span>Recipient</span><span>${recipient}</span></div>
-            <div><span>Type</span><span>${certType}</span></div>
-            <div><span>Network</span><span>${BLOCKCHAIN_CONFIG.network}</span></div>
-            <div><span>Tx Hash</span><span>${result.txHash}</span></div>
-            <div><span>Block</span><span>#${result.blockNumber}</span></div>
+            <div><span>Nomor</span><span>${result.certificateId}</span></div>
+            <div><span>Penerima</span><span>${recipient}</span></div>
+            <div><span>Acara</span><span>${certType}</span></div>
+            <div><span>Jaringan</span><span>${ACTIVE_NETWORK.label}</span></div>
+            <div><span>Hash Transaksi</span><span>${result.txHash}</span></div>
+            <div><span>Blok</span><span>#${result.blockNumber}</span></div>
           </div>
 
           <div class="result-actions">
-            <a href="/certificate/verify?id=${encodeURIComponent(result.certificateId)}" class="btn" target="_blank">
-              Verify Certificate →
+            <a href="/admin/certificates/detail?id=${encodeURIComponent(result.certificateId)}" class="btn">
+              Unduh atau Bagikan →
             </a>
-            <a href="https://sepolia.etherscan.io/tx/${result.txHash}" class="btn-secondary" target="_blank" rel="noopener">
-              View on Etherscan
+            <a href="/certificate/verify?id=${encodeURIComponent(result.certificateId)}" class="btn-secondary" target="_blank">
+              Cek Keaslian
+            </a>
+            <a href="${ACTIVE_NETWORK.explorer}/tx/${result.txHash}" class="btn-secondary" target="_blank" rel="noopener">
+              Lihat di Explorer
             </a>
             <a href="/admin" class="btn-secondary">
-              Back to Dashboard
+              Kembali ke Dashboard
             </a>
           </div>
         </div>
@@ -1086,23 +499,56 @@ import Sidebar from '../../../components/Sidebar.astro';
 
       form?.reset();
       const issuerInput = document.getElementById('issuer') as HTMLInputElement | null;
-      if (issuerInput) issuerInput.value = 'Akim';
+      if (issuerInput) issuerInput.value = getDefaultIssuer();
       if (certIdInput) certIdInput.value = generateCertificateId();
 
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Issue Certificate on Sepolia →';
+      submitBtn.textContent = 'Terbitkan Sertifikat →';
       showToast('Sertifikat berhasil diterbitkan');
     } catch (err: any) {
       resultSlot.innerHTML = `
         <div class="result-box error">
           <h3>Terjadi kesalahan</h3>
-          <p>${err?.message || 'Unknown error occurred.'}</p>
+          <p>${err?.message || 'Terjadi kesalahan yang tidak diketahui.'}</p>
         </div>
       `;
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Issue Certificate on Sepolia →';
+      submitBtn.textContent = 'Terbitkan Sertifikat →';
     }
   }
+
+  // Pratinjau langsung
+  function updatePreview() {
+    const pairs = [['recipient', 'preview-recipient', 'Nama Penerima'], ['cert-type', 'preview-type', 'Nama Acara'], ['issuer', 'preview-issuer', '—'], ['cert-id', 'preview-id', '—']];
+    for (const [inputId, previewId, fallback] of pairs) {
+      const input = document.getElementById(inputId) as HTMLInputElement | null;
+      const target = document.getElementById(previewId);
+      if (target) target.textContent = input?.value.trim() || fallback;
+    }
+  }
+  // Penerbit bawaan dan template
+  const templates = getTemplates();
+  const templateSelect = document.getElementById('cert-template') as HTMLSelectElement | null;
+  const issuerField = document.getElementById('issuer') as HTMLInputElement | null;
+  const typeField = document.getElementById('cert-type') as HTMLInputElement | null;
+  for (const t of templates) templateSelect?.add(new Option(t.name, t.id));
+  if (issuerField) issuerField.value = getDefaultIssuer();
+
+  function applyTemplate(id: string) {
+    const t = templates.find((x) => x.id === id);
+    if (!t) return;
+    if (templateSelect) templateSelect.value = id;
+    if (typeField) typeField.value = t.certType;
+    if (issuerField) issuerField.value = t.issuer;
+    updatePreview();
+  }
+  templateSelect?.addEventListener('change', () => applyTemplate(templateSelect.value));
+  applyTemplate(new URLSearchParams(window.location.search).get('template') || '');
+
+  form?.addEventListener('input', updatePreview);
+  form?.addEventListener('reset', () => window.setTimeout(updatePreview, 0));
+  regenBtn?.addEventListener('click', updatePreview);
+  updatePreview();
 
   checkWallet();
   form?.addEventListener('submit', handleSubmit);
