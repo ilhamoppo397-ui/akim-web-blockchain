@@ -27,8 +27,8 @@ export const CHAINS: Record<number, ChainInfo> = {
   },
   137: {
     key: 'polygon',
-    contractAddress: '', // isi setelah kontrak dipasang di Polygon
-    deployBlock: 0,
+    contractAddress: '0x328c04ccF7E8ceb14EfEc32ADD1F35C122aDA110', // versi 3 (penerbitan massal + pindah pemilik)
+    deployBlock: 98876635,
     explorer: 'https://polygonscan.com',
     rpcUrls: ['https://polygon-bor-rpc.publicnode.com', 'https://polygon.drpc.org'],
   },
