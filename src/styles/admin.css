@@ -230,3 +230,10 @@ body > div, body > main { margin: 0 !important; padding: 0 !important; max-width
 @media (max-width: 640px) {
   .col-id .cert-id-copy { display: inline; margin: 0 0 0 0.5rem; }
 }
+
+/* Tombol menu di HP sama dengan Dashboard */
+@media (max-width: 900px) {
+  .btn-sidebar-edge { width: 40px; height: 40px; }
+  .btn-sidebar-edge span { font-size: 0; }
+  .btn-sidebar-edge span::before { content: '☰'; font-size: 1.125rem; }
+}

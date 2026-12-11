@@ -255,7 +255,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     }
   }
 
+  function setWalletLabel(text: string) {
+    const label = document.querySelector('.wallet-label');
+    if (label) label.textContent = text;
+  }
+
   function showConnected(addr: string) {
+    setWalletLabel('Wallet terverifikasi');
     if (walletBox) walletBox.hidden = false;
     if (walletAddrEl) walletAddrEl.textContent = shortAddr(addr) + '  (' + addr + ')';
     renderBlockie(addr);
@@ -287,6 +293,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     renderBlockie(saved);
     if (walletBox) walletBox.hidden = false;
     if (connectText) connectText.textContent = 'Verifikasi Ulang';
+    // Sesi di server masih berlaku? Kalau ya, tombol Dashboard langsung aktif
+    fetch('/admin', { redirect: 'manual', cache: 'no-store' })
+      .then((res) => (res.ok ? showConnected(saved) : setWalletLabel('Sesi berakhir, verifikasi ulang')))
+      .catch(() => {});
   }
 
   const endSession = () => fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json' } }).catch(() => {});

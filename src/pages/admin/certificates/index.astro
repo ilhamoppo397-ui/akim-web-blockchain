@@ -288,7 +288,7 @@ import Sidebar from '../../../components/Sidebar.astro';
       }
 
       allCerts = certs;
-      if (debugEl) debugEl.textContent = `Fetched ${issued.length} issued, ${revokedLogs.length} revoked via API`;
+      if (debugEl) debugEl.textContent = '';
       renderCerts();
       loadIds();
     } catch (err: any) {

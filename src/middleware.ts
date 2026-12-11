@@ -16,6 +16,9 @@ function needsAdmin(pathname: string, routePattern: string): boolean {
 export const onRequest = defineMiddleware(async (context, next) => {
   let response: Response | null = null;
 
+  // Domain ini khusus sertifikat: halaman depan langsung ke cek sertifikat
+  if (context.url.pathname === '/') response = context.redirect('/certificate');
+
   if (needsAdmin(context.url.pathname, context.routePattern || '')) {
     if (!open('session', context.cookies.get(SESSION_COOKIE)?.value)) {
       response = context.url.pathname.startsWith('/api/')

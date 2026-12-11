@@ -1,10 +1,10 @@
 ---
 import '../../styles/verify.css';
 import { ACTIVE_NETWORK } from '../../lib/networks';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdminPage from '../../components/AdminPage.astro';
 ---
 
-<BaseLayout title="Verify Certificate — Akim" description={`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`} hideChrome={true}>
+<AdminPage title="Verifikasi" active="verify" sub={`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`} bare>
   <div class="container">
     <header class="page-header">
       <a href="/certificate" class="back-link">← Certificate</a>
@@ -41,7 +41,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</BaseLayout>
+</AdminPage>
 
 <style is:global>
   .page-header {

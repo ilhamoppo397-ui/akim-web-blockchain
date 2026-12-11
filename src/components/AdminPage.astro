@@ -7,11 +7,13 @@ import Sidebar from './Sidebar.astro';
 interface Props {
   title: string;
   active: string;
-  heading: string;
+  heading?: string;
   sub: string;
+  /** Halaman yang sudah punya judul dan toast sendiri */
+  bare?: boolean;
 }
 
-const { title, active, heading, sub } = Astro.props;
+const { title, active, heading, sub, bare = false } = Astro.props;
 ---
 
 <BaseLayout title={`${title} — Akim Certificate`} description={sub}>
@@ -30,13 +32,15 @@ const { title, active, heading, sub } = Astro.props;
 
     <main class="admin-main">
       <div class="content-container">
-        <header class="page-head">
-          <p class="page-label">Admin</p>
-          <h1>{heading}</h1>
-          <p class="page-sub">{sub}</p>
-        </header>
+        {!bare && (
+          <header class="page-head">
+            <p class="page-label">Admin</p>
+            <h1>{heading}</h1>
+            <p class="page-sub">{sub}</p>
+          </header>
+        )}
         <slot />
-        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        {!bare && <div class="toast" id="toast" role="status" aria-live="polite"></div>}
       </div>
     </main>
   </div>

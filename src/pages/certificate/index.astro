@@ -1,9 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
+import { ACTIVE_NETWORK as net } from '../../lib/networks';
+
+const family = net.chainId === 11155111 ? 'Ethereum' : 'Polygon';
+const explorerName = net.chainId === 11155111 ? 'Etherscan' : 'PolygonScan';
 ---
 
-<BaseLayout title="Digital Certificate — Akim" description="Sistem sertifikat digital berbasis blockchain Sepolia testnet.">
+<BaseLayout title="Digital Certificate — Akim" description={`Sistem sertifikat digital berbasis blockchain ${net.label}.`}>
   <div class="container">
     <header class="page-header">
       <p class="page-label">Certificate</p>
@@ -14,6 +18,16 @@ import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
       </p>
     </header>
 
+    <section class="actions">
+      <form class="cek-form" action="/certificate/verify" method="get">
+        <label for="cek-id">Certificate ID</label>
+        <div class="cek-row">
+          <input id="cek-id" name="id" type="text" placeholder="CERT-2026-A7K9M2" autocomplete="off" spellcheck="false" />
+          <button type="submit" class="btn">Verifikasi Sertifikat →</button>
+        </div>
+      </form>
+    </section>
+
     <section class="intro">
       <p>
         Gue bikin sistem ini sambil belajar gimana blockchain bisa dipakai buat
@@ -21,25 +35,23 @@ import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
         unik yang tercatat di smart contract, dan bisa diverifikasi siapa aja.
       </p>
       <p>
-        Sistem ini jalan di <strong>Sepolia Testnet</strong> — jaringan pengujian
-        publik Ethereum. Bukan mainnet, tapi data di sini <strong>permanen</strong>
-        dan bisa diliat siapa aja di Etherscan.
+        Sistem ini jalan di <strong>{net.label}</strong> — {net.testnet ? 'jaringan pengujian publik' : 'jaringan utama'} {family}.{' '}
+        {net.testnet ? 'Bukan mainnet, tapi data' : 'Data'} di sini <strong>permanen</strong>{' '}
+        dan bisa diliat siapa aja di {explorerName}.
       </p>
     </section>
 
-    <section class="warning-box">
-      <p>
-        <strong>ℹ️ Testnet Mode.</strong>
-        Sistem ini berjalan di Sepolia Testnet — jaringan uji publik untuk
-        development. Data tersimpan permanen di blockchain Sepolia, tapi ini
-        <strong>bukan mainnet</strong>. Jangan digunakan untuk sertifikat produksi
-        tanpa audit.
-      </p>
-    </section>
-
-    <section class="actions">
-      <a href="/certificate/verify" class="btn">Verifikasi Sertifikat →</a>
-    </section>
+    {net.testnet && (
+      <section class="warning-box">
+        <p>
+          <strong>ℹ️ Testnet Mode.</strong>{' '}
+          Sistem ini berjalan di {net.label} — jaringan uji publik untuk
+          development. Data tersimpan permanen di blockchain {net.name}, tapi ini{' '}
+          <strong>bukan mainnet</strong>. Jangan digunakan untuk sertifikat produksi
+          tanpa audit.
+        </p>
+      </section>
+    )}
 
     <section class="info-grid">
       <div class="info-block">
@@ -62,10 +74,10 @@ import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
 
     <p class="etherscan-link">
       Lihat contract di <a
-        href={`https://sepolia.etherscan.io/address/${BLOCKCHAIN_CONFIG.contractAddress}`}
+        href={`${net.explorer}/address/${BLOCKCHAIN_CONFIG.contractAddress}`}
         target="_blank"
         rel="noopener"
-      >Sepolia Etherscan →</a>
+      >{net.name} {explorerName} →</a>
     </p>
 
     <section class="status" id="blockchain-status">
@@ -137,8 +149,32 @@ import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
   }
 
   .actions {
+    max-width: 640px;
     margin-bottom: var(--space-12);
   }
+  .cek-form label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .cek-row { display: flex; gap: var(--space-2); }
+  .cek-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+  .cek-row input:focus { border-color: var(--accent); outline: none; }
+  .cek-row button { flex-shrink: 0; cursor: pointer; }
 
   .info-grid {
     display: grid;
@@ -236,6 +272,8 @@ import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
   @media (max-width: 640px) {
     .page-header h1 { font-size: 1.75rem; }
     .info-grid { grid-template-columns: 1fr; }
+    .cek-row { flex-direction: column; }
+    .cek-row button { justify-content: center; }
   }
 </style>
 
