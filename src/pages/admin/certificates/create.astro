@@ -172,6 +172,7 @@ import Sidebar from '../../../components/Sidebar.astro';
 
 
 <script>
+  import { suggestPenerbit } from '../../../lib/penerbit-list';
   import { ACTIVE_NETWORK } from '../../../lib/networks';
   import { BLOCKCHAIN_CONFIG, CERTIFICATE_ABI } from '../../../lib/blockchain';
   import { issueCertificate, hasMetaMask } from '../../../lib/writeContract';
@@ -527,6 +528,7 @@ import Sidebar from '../../../components/Sidebar.astro';
     }
   }
   // Penerbit bawaan dan template
+  suggestPenerbit('issuer');
   const templates = getTemplates();
   const templateSelect = document.getElementById('cert-template') as HTMLSelectElement | null;
   const issuerField = document.getElementById('issuer') as HTMLInputElement | null;

@@ -1,0 +1,208 @@
+---
+import AdminPage from '../../components/AdminPage.astro';
+---
+
+<AdminPage title="Pelanggan" active="pelanggan" heading="Pelanggan" sub="Logo dan tanda tangan pelanggan otomatis tampil di PDF sertifikat mereka.">
+  <form class="create-form" id="plg-form" novalidate>
+    <div class="form-grid">
+      <div class="input-wrapper">
+        <label for="plg-nama">Nama Lembaga</label>
+        <input type="text" id="plg-nama" maxlength="80" placeholder="Contoh: Yayasan Cerdas Bangsa" />
+        <p class="muted">Harus sama persis dengan isian Penerbit saat membuat sertifikat.</p>
+      </div>
+      <div class="input-wrapper">
+        <label for="plg-ttd-nama">Nama Penanda Tangan</label>
+        <input type="text" id="plg-ttd-nama" maxlength="80" placeholder="Contoh: Siti Aminah, M.Pd." />
+      </div>
+      <div class="input-wrapper">
+        <label for="plg-jabatan">Jabatan</label>
+        <input type="text" id="plg-jabatan" maxlength="80" placeholder="Contoh: Ketua Yayasan" />
+      </div>
+      <div class="input-wrapper">
+        <label for="plg-logo">Logo (PNG atau JPG)</label>
+        <input type="file" id="plg-logo" accept="image/png,image/jpeg" />
+        <div class="plg-preview" id="plg-logo-preview"></div>
+      </div>
+      <div class="input-wrapper">
+        <label for="plg-ttd">Tanda Tangan (PNG latar transparan paling bagus)</label>
+        <input type="file" id="plg-ttd" accept="image/png,image/jpeg" />
+        <div class="plg-preview" id="plg-ttd-preview"></div>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button type="submit" class="btn" id="plg-save">Simpan Pelanggan</button>
+      <button type="button" class="btn-secondary" id="plg-cancel" hidden>Batal</button>
+    </div>
+    <p class="muted" id="plg-error" role="alert"></p>
+  </form>
+
+  <div class="tpl-grid" id="plg-list">
+    <div class="empty-state"><p>Memuat data pelanggan...</p></div>
+  </div>
+  <p class="muted">Minta izin pelanggan sebelum mengunggah tanda tangan. Gambar ini ikut tercetak di PDF yang bisa diunduh siapa saja yang membuka halaman verifikasi.</p>
+</AdminPage>
+
+<style is:global>
+  .plg-preview:empty { display: none; }
+  .plg-preview { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+  .plg-preview img, .plg-thumb { max-height: 56px; max-width: 160px; padding: 6px; background: #fff; border-radius: 6px; object-fit: contain; }
+  .plg-thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+</style>
+
+<script>
+  import { escapeHtml } from '../../lib/admin-store';
+
+  type Item = { nama: string; penanda_tangan: string; jabatan: string; logo: string; tanda_tangan: string };
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('plg-form');
+  const nama = $<HTMLInputElement>('plg-nama');
+  const signer = $<HTMLInputElement>('plg-ttd-nama');
+  const jabatan = $<HTMLInputElement>('plg-jabatan');
+  const list = $('plg-list');
+  const images = { logo: '', tanda_tangan: '' };
+  const inputs = { logo: 'plg-logo', tanda_tangan: 'plg-ttd' } as const;
+  let items: Item[] = [];
+  let editing = '';
+
+  function preview(key: keyof typeof images) {
+    const box = $(`${inputs[key]}-preview`);
+    box.innerHTML = images[key]
+      ? `<img src="${escapeHtml(images[key])}" alt="" /><button type="button" class="btn-mini">Buang gambar</button>`
+      : '';
+    box.querySelector('button')?.addEventListener('click', () => {
+      images[key] = '';
+      $<HTMLInputElement>(inputs[key]).value = '';
+      preview(key);
+    });
+  }
+
+  // Perkecil gambar di browser supaya ringan disimpan
+  async function shrink(file: File): Promise<string> {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 600 / bitmap.width, 300 / bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png');
+  }
+
+  (Object.keys(inputs) as (keyof typeof images)[]).forEach((key) => {
+    $<HTMLInputElement>(inputs[key]).addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      try {
+        images[key] = await shrink(file);
+        preview(key);
+        $('plg-error').textContent = '';
+      } catch {
+        $('plg-error').textContent = 'Gambar tidak bisa dibaca. Pakai PNG atau JPG.';
+      }
+    });
+  });
+
+  function reset() {
+    editing = '';
+    form.reset();
+    images.logo = images.tanda_tangan = '';
+    preview('logo');
+    preview('tanda_tangan');
+    nama.readOnly = false;
+    $('plg-save').textContent = 'Simpan Pelanggan';
+    $('plg-cancel').hidden = true;
+    $('plg-error').textContent = '';
+  }
+
+  function empty(title: string, text: string) {
+    list.innerHTML = `<div class="empty-state"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></div>`;
+  }
+
+  async function load() {
+    try {
+      const res = await fetch('/api/penerbit', { cache: 'no-store' });
+      const body = await res.json();
+      if (!body.ok) return empty('Data pelanggan belum bisa dibuka', body.error);
+      items = body.data;
+    } catch {
+      return empty('Data pelanggan belum bisa dibuka', 'Periksa koneksi lalu muat ulang halaman.');
+    }
+    if (!items.length) return empty('Belum ada pelanggan', 'Isi formulir di atas untuk menambah pelanggan pertama.');
+    list.innerHTML = items.map((p, i) => `
+      <article class="tpl-card" data-index="${i}">
+        <h3>${escapeHtml(p.nama)}</h3>
+        <p class="muted">${escapeHtml([p.penanda_tangan, p.jabatan].filter(Boolean).join(' · ') || 'Penanda tangan belum diisi')}</p>
+        <div class="plg-thumbs">
+          ${p.logo ? `<img class="plg-thumb" src="${escapeHtml(p.logo)}" alt="Logo" />` : ''}
+          ${p.tanda_tangan ? `<img class="plg-thumb" src="${escapeHtml(p.tanda_tangan)}" alt="Tanda tangan" />` : ''}
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn-mini" data-act="edit">Ubah</button>
+          <button type="button" class="btn-mini" data-act="delete">Hapus</button>
+        </div>
+      </article>`).join('');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = nama.value.trim();
+    if (!name) {
+      $('plg-error').textContent = 'Isi nama lembaga.';
+      return;
+    }
+    if (!editing && items.some((p) => p.nama === name) && !confirm(`"${name}" sudah ada. Timpa datanya?`)) return;
+
+    const button = $<HTMLButtonElement>('plg-save');
+    button.disabled = true;
+    try {
+      const res = await fetch('/api/penerbit', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ nama: name, penanda_tangan: signer.value, jabatan: jabatan.value, ...images }),
+      });
+      const body = await res.json();
+      if (!body.ok) throw new Error(body.error);
+      reset();
+      await load();
+      (window as any).pageToast('Data pelanggan disimpan');
+    } catch (err: any) {
+      $('plg-error').textContent = `Gagal menyimpan. ${err.message || ''}`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  list.addEventListener('click', async (e) => {
+    const button = (e.target as HTMLElement).closest('button[data-act]') as HTMLButtonElement | null;
+    const card = button?.closest<HTMLElement>('.tpl-card');
+    const item = card ? items[Number(card.dataset.index)] : null;
+    if (!button || !item) return;
+
+    if (button.dataset.act === 'delete') {
+      if (!confirm(`Hapus data pelanggan "${item.nama}"? Sertifikat di blockchain tidak ikut terhapus.`)) return;
+      const res = await fetch(`/api/penerbit?nama=${encodeURIComponent(item.nama)}`, { method: 'DELETE' });
+      const body = await res.json().catch(() => ({ ok: false }));
+      if (!body.ok) return void ($('plg-error').textContent = body.error || 'Gagal menghapus.');
+      if (editing === item.nama) reset();
+      await load();
+      return;
+    }
+
+    reset();
+    editing = item.nama;
+    nama.value = item.nama;
+    nama.readOnly = true;
+    signer.value = item.penanda_tangan;
+    jabatan.value = item.jabatan;
+    images.logo = item.logo;
+    images.tanda_tangan = item.tanda_tangan;
+    preview('logo');
+    preview('tanda_tangan');
+    $('plg-save').textContent = 'Simpan Perubahan';
+    $('plg-cancel').hidden = false;
+    form.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  $('plg-cancel').addEventListener('click', reset);
+  load();
+</script>

@@ -1,5 +1,6 @@
 import { ACTIVE_NETWORK } from './networks';
 import { ethers } from 'ethers';
+import { gasOverrides } from './gas';
 import { CERTIFICATE_ABI, BLOCKCHAIN_CONFIG } from './blockchain';
 
 // ============================================
@@ -158,7 +159,8 @@ export async function issueCertificate(
       recipientName,
       certificateType,
       issuer,
-      certHash
+      certHash,
+      await gasOverrides(provider)
     );
 
     // 7. Wait for confirmation

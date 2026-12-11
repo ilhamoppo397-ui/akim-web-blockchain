@@ -76,6 +76,27 @@ async function loadOptionalImage(path: string): Promise<string> {
   }
 }
 
+interface Profil {
+  penanda_tangan: string;
+  jabatan: string;
+  logo: string;
+  tanda_tangan: string;
+}
+
+/** Data pelanggan berdasarkan nama penerbit. Kalau tidak ada, hasilnya null. */
+async function loadProfil(issuer: string): Promise<Profil | null> {
+  try {
+    const res = await fetch(`/api/penerbit?nama=${encodeURIComponent(issuer.trim())}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    });
+    const body = await res.json();
+    return body.ok && body.data ? body.data : null;
+  } catch {
+    return null;
+  }
+}
+
 // ============================================
 // MAIN
 // ============================================
@@ -113,11 +134,20 @@ export async function generateCertificatePDF(
     console.warn('QR generation failed:', e);
   }
 
-  // Gambar opsional: public/tanda-tangan.png dan public/logo-lembaga.png
-  const [signatureUrl, partnerLogoUrl] = await Promise.all([
-    loadOptionalImage('/tanda-tangan.png'),
-    loadOptionalImage('/logo-lembaga.png'),
-  ]);
+  // Penerbit terdaftar di Pelanggan: pakai logo dan tanda tangan miliknya saja.
+  // Selain itu: gambar opsional public/tanda-tangan.png dan public/logo-lembaga.png
+  const profil = await loadProfil(cert.issuer);
+  const [signatureUrl, partnerLogoUrl] = profil
+    ? [profil.tanda_tangan, '']
+    : await Promise.all([
+        loadOptionalImage('/tanda-tangan.png'),
+        loadOptionalImage('/logo-lembaga.png'),
+      ]);
+  const clientLogo = profil?.logo || '';
+  const signerName = profil?.penanda_tangan || cert.issuer;
+  const signerRole = profil?.jabatan
+    ? profil.penanda_tangan ? `${profil.jabatan}, ${cert.issuer}` : profil.jabatan
+    : profil?.penanda_tangan ? cert.issuer : 'Certificate Issuer';
 
   // Alamat yang dicetak harus sama dengan isi QR
   let verifyLabel = 'certificate.akim.web.id/certificate/verify';
@@ -223,6 +253,11 @@ export async function generateCertificatePDF(
 
         <!-- HEADER -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;">
+          ${clientLogo ? `
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="${clientLogo}" style="max-height: 60px; max-width: 200px; display: block;" alt="" />
+            <div style="font-size: 17px; font-weight: 700; color: #111827; max-width: 360px;">${escapeHtml(cert.issuer)}</div>
+          </div>` : `
           <div style="display: flex; align-items: center; gap: 12px;">
             <div style="
               width: 38px;
@@ -238,6 +273,7 @@ export async function generateCertificatePDF(
             ">A</div>
             <div style="font-size: 18px; font-weight: 700; color: #111827; letter-spacing: 0.5px;">AKIM</div>
           </div>
+          `}
           <div style="display: flex; align-items: center; gap: 18px;">
             <div style="
               font-size: 11px;
@@ -456,8 +492,8 @@ export async function generateCertificatePDF(
             <div style="height: 62px; display: flex; align-items: flex-end; justify-content: center;">
               ${signatureUrl ? `<img src="${signatureUrl}" style="max-height: 58px; max-width: 200px; display: block;" alt="" />` : ''}
             </div>
-            <div style="border-top: 1px solid #6b7280; margin: 4px 20px 0; padding-top: 6px; font-size: 14px; font-weight: 700; color: #111827;">${escapeHtml(cert.issuer)}</div>
-            <div style="font-size: 10px; color: #6b7280; margin-top: 3px;">Certificate Issuer</div>
+            <div style="border-top: 1px solid #6b7280; margin: 4px 20px 0; padding-top: 6px; font-size: 14px; font-weight: 700; color: #111827;">${escapeHtml(signerName)}</div>
+            <div style="font-size: 10px; color: #6b7280; margin-top: 3px;">${escapeHtml(signerRole)}</div>
           </div>
 
           <!-- RIGHT — QR -->

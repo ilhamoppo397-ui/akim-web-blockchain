@@ -198,6 +198,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
   import { generateCertificatePDF } from '../../../lib/certificate-pdf';
   import QRCode from 'qrcode';
   import { ethers } from 'ethers';
+  import { gasOverrides } from '../../../lib/gas';
 
   // ============================================
   // COLLAPSIBLE SIDEBAR (PERSISTED IN LOCALSTORAGE)
@@ -522,7 +523,7 @@ import { BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
           signer
         );
 
-        const tx = await writeContract.revokeCertificate(certId);
+        const tx = await writeContract.revokeCertificate(certId, await gasOverrides(browserProvider));
         if (feedbackEl) {
           feedbackEl.textContent = `Transaksi dikirim (${tx.hash.slice(0, 12)}...). Menunggu konfirmasi blok...`;
         }

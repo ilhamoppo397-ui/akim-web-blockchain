@@ -87,6 +87,7 @@ import Sidebar from '../../../components/Sidebar.astro';
 <script>
   import { ACTIVE_NETWORK } from '../../../lib/networks';
   import { ethers } from 'ethers';
+  import { gasOverrides } from '../../../lib/gas';
   import { CERTIFICATE_ABI, BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
 
   interface ApiLog {
@@ -373,7 +374,7 @@ import Sidebar from '../../../components/Sidebar.astro';
           }
           const signer = await provider.getSigner();
           const contract = new ethersLib.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, signer);
-          const tx = await contract.revokeCertificate(id);
+          const tx = await contract.revokeCertificate(id, await gasOverrides(provider));
           await tx.wait();
           alert('Sertifikat berhasil dicabut. Status sekarang permanen.');
           location.reload();
