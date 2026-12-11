@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ACTIVE_NETWORK as net } from '../../lib/networks';
+
+// Halaman jualan hanya tampil di komputer sendiri, sampai PUBLIC_JUALAN_AKTIF=1 diisi di Vercel.
+if (!import.meta.env.DEV && import.meta.env.PUBLIC_JUALAN_AKTIF !== '1') {
+  return Astro.redirect('/certificate');
+}
+
+const WHATSAPP = '6285157979451';
+const pesan = (teks: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(teks)}`;
+
+const paket = [
+  { nama: 'Kecil', jumlah: 25, harga: 'Rp150.000', per: 'Rp6.000' },
+  { nama: 'Sedang', jumlah: 100, harga: 'Rp400.000', per: 'Rp4.000' },
+  { nama: 'Besar', jumlah: 300, harga: 'Rp900.000', per: 'Rp3.000' },
+];
+---
+
+<BaseLayout title="Pesan Sertifikat Digital — Akim" description="Jasa penerbitan sertifikat digital dengan QR verifikasi untuk seminar, pelatihan, dan lomba.">
+  <div class="container jual">
+    <header class="kepala">
+      <p class="label">Pesan Sertifikat</p>
+      <h1>Sertifikat digital yang bisa dicek keasliannya</h1>
+      <p class="lead">
+        Untuk seminar, pelatihan, dan lomba. Pakai logo dan penanda tangan
+        lembaga kamu, lengkap dengan QR yang membuka halaman verifikasi.
+      </p>
+      <a class="btn" href={pesan('Halo Akim, saya mau tanya soal pembuatan sertifikat digital.')} target="_blank" rel="noopener">Pesan lewat WhatsApp →</a>
+    </header>
+
+    {net.testnet && (
+      <p class="catatan"><strong>Mode uji.</strong>{' '}Sistem masih berjalan di {net.label}. Belum siap menerima pesanan.</p>
+    )}
+
+    <section>
+      <h2>Harga</h2>
+      <ul class="harga">
+        {paket.map((p) => (
+          <li>
+            <div class="nama"><strong>{p.nama}</strong><span>sampai {p.jumlah} sertifikat</span></div>
+            <div class="nilai"><strong>{p.harga}</strong><span>{p.per}/sertifikat jika penuh</span></div>
+            <a class="pilih" href={pesan(`Halo Akim, saya mau pesan paket ${p.nama} (sampai ${p.jumlah} sertifikat, ${p.harga}).`)} target="_blank" rel="noopener">Pesan paket {p.nama}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="kecil">Lebih dari 300 sertifikat? <a href={pesan('Halo Akim, saya butuh lebih dari 300 sertifikat.')} target="_blank" rel="noopener">Tanyakan lewat WhatsApp</a>.</p>
+    </section>
+
+    <section>
+      <h2>Cara memesan</h2>
+      <ol class="langkah">
+        <li><strong>Hubungi lewat WhatsApp.</strong>{' '}Sebutkan nama acara dan jumlah penerima.</li>
+        <li><strong>Kirim bahan.</strong>{' '}Logo, nama dan jabatan penanda tangan, serta daftar nama penerima.</li>
+        <li><strong>Bayar lewat transfer.</strong>{' '}Nomor rekening diberikan di WhatsApp.</li>
+        <li><strong>Terima sertifikat.</strong>{' '}Tiap penerima punya halaman verifikasi sendiri, dan PDF bisa diunduh dari sana.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Baca sebelum memesan</h2>
+      <ul class="syarat">
+        <li>Nama penerima, jenis sertifikat, dan nama penerbit tercatat di blockchain. Data itu <strong>bisa dilihat siapa saja dan tidak bisa dihapus</strong>.</li>
+        <li>Pemesan memastikan setiap penerima sudah setuju namanya dicatat.</li>
+        <li>Pemesan memastikan punya izin memakai logo, nama lembaga, dan tanda tangan yang dikirim.</li>
+        <li>Periksa ejaan nama sebelum diterbitkan. Sertifikat yang salah tidak bisa diedit, hanya bisa dicabut lalu diterbitkan ulang.</li>
+      </ul>
+    </section>
+
+    <p class="kecil">Sudah punya sertifikat? <a href="/certificate">Cek keasliannya</a>.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .jual { max-width: 720px; }
+  .kepala { padding-bottom: var(--space-8); margin-bottom: var(--space-8); border-bottom: 1px solid var(--border-subtle); }
+  .label { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: var(--space-3); }
+  h1 { font-size: 2.25rem; letter-spacing: -0.02em; margin-bottom: var(--space-4); }
+  h2 { font-size: 1.25rem; margin-bottom: var(--space-4); }
+  section { margin-bottom: var(--space-12); }
+  .lead, .langkah, .syarat { color: var(--text-secondary); line-height: 1.75; }
+  .lead { font-size: 1.0625rem; margin-bottom: var(--space-5); }
+  strong { color: var(--text-primary); }
+  .catatan { border-left: 3px solid var(--accent); padding: var(--space-3) var(--space-4); background: var(--bg-elevated); font-size: 0.875rem; color: var(--text-secondary); margin-bottom: var(--space-8); }
+
+  .harga { list-style: none; padding: 0; margin: 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-elevated); }
+  .harga li { display: grid; grid-template-columns: 1fr 1.4fr 11rem; align-items: center; gap: var(--space-4); margin: 0; padding: var(--space-5); }
+  .harga li + li { border-top: 1px solid var(--border-subtle); }
+  .harga strong { display: block; }
+  .harga span { display: block; font-size: 0.8125rem; color: var(--text-tertiary); }
+  .nilai strong { font-family: var(--font-mono); font-size: 1.25rem; }
+  .pilih { padding: 0.5rem 0.875rem; border: 1px solid var(--accent); border-radius: var(--radius-md); color: var(--accent); font-size: 0.875rem; font-weight: 600; text-align: center; }
+  .pilih:hover { background: var(--accent); color: #fff; }
+
+  .langkah, .syarat { padding-left: 1.25rem; }
+  .langkah li, .syarat li { margin-bottom: var(--space-3); }
+  .kecil { font-size: 0.875rem; color: var(--text-tertiary); margin-top: var(--space-3); }
+  .kecil a { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 1.75rem; }
+    .kepala .btn { display: flex; justify-content: center; }
+    .harga li { grid-template-columns: 1fr; gap: var(--space-2); }
+  }
+</style>

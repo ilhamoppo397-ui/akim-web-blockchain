@@ -24,6 +24,8 @@ export interface CertificatePDFOptions {
   onProgress?: (stage: string) => void;
   /** Jaringan tempat sertifikat tercatat, kalau berbeda dari jaringan aktif */
   chainId?: number;
+  /** Kembalikan PDF sebagai Blob (untuk Download Semua), bukan langsung diunduh */
+  returnBlob?: boolean;
 }
 
 // ============================================
@@ -84,15 +86,19 @@ interface Profil {
 }
 
 /** Data pelanggan berdasarkan nama penerbit. Kalau tidak ada, hasilnya null. */
-async function loadProfil(issuer: string): Promise<Profil | null> {
+// strict: lempar error kalau data pelanggan gagal dimuat, supaya tidak tercetak tanpa logo
+async function loadProfil(issuer: string, strict = false): Promise<Profil | null> {
   try {
     const res = await fetch(`/api/penerbit?nama=${encodeURIComponent(issuer.trim())}`, {
       cache: 'no-store',
       signal: AbortSignal.timeout(8000),
     });
     const body = await res.json();
+    // 503: database memang belum disambungkan
+    if (!body.ok && res.status !== 503) throw new Error(body.error || 'Data pelanggan gagal dimuat');
     return body.ok && body.data ? body.data : null;
-  } catch {
+  } catch (err) {
+    if (strict) throw err;
     return null;
   }
 }
@@ -104,7 +110,7 @@ async function loadProfil(issuer: string): Promise<Profil | null> {
 export async function generateCertificatePDF(
   cert: CertificatePDFData,
   options: CertificatePDFOptions = {}
-): Promise<void> {
+): Promise<Blob | void> {
   const { txHash, verifyUrl, onProgress } = options;
 
   // Validasi input
@@ -136,7 +142,7 @@ export async function generateCertificatePDF(
 
   // Penerbit terdaftar di Pelanggan: pakai logo dan tanda tangan miliknya saja.
   // Selain itu: gambar opsional public/tanda-tangan.png dan public/logo-lembaga.png
-  const profil = await loadProfil(cert.issuer);
+  const profil = await loadProfil(cert.issuer, options.returnBlob);
   const [signatureUrl, partnerLogoUrl] = profil
     ? [profil.tanda_tangan, '']
     : await Promise.all([
@@ -605,6 +611,7 @@ export async function generateCertificatePDF(
     // ============================================
     onProgress?.('Saving file...');
     const fileName = `certificate-${sanitizeFileName(cert.certificateId)}.pdf`;
+    if (options.returnBlob) return pdf.output('blob');
     pdf.save(fileName);
   } catch (e) {
     const message = e instanceof Error ? e.message : 'Unknown error';

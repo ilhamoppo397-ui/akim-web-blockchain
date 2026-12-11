@@ -47,6 +47,7 @@ import AdminPage from '../../../components/AdminPage.astro';
       <div class="row-actions">
         <button type="button" class="btn" id="bulk-start">Terbitkan Semua</button>
         <button type="button" class="btn-secondary" id="bulk-stop" hidden>Berhenti</button>
+        <button type="button" class="btn" id="bulk-pdf" hidden>Download Semua PDF</button>
         <button type="button" class="btn-secondary" id="bulk-export">Unduh Hasil (CSV)</button>
         <button type="button" class="btn-secondary" id="bulk-clear">Kosongkan</button>
       </div>
@@ -62,6 +63,9 @@ import AdminPage from '../../../components/AdminPage.astro';
 </AdminPage>
 
 <script>
+  import { verifyCertificate } from '../../../lib/blockchain';
+  import { generateCertificatePDF } from '../../../lib/certificate-pdf';
+  import { makeZip } from '../../../lib/zip';
   import { suggestPenerbit } from '../../../lib/penerbit-list';
   import { issueCertificate, hasMetaMask } from '../../../lib/writeContract';
   import { getTemplates, getDefaultIssuer, newCertificateId, escapeHtml } from '../../../lib/admin-store';
@@ -90,6 +94,7 @@ import AdminPage from '../../../components/AdminPage.astro';
   let rows: Row[] = [];
   let running = false;
   let stopRequested = false;
+  let packing = '';
 
   const templates = getTemplates();
   for (const t of templates) templateSelect.add(new Option(t.name, t.id));
@@ -171,16 +176,20 @@ import AdminPage from '../../../components/AdminPage.astro';
 
     const left = rows.filter((r) => r.status !== 'done').length;
     const start = $<HTMLButtonElement>('bulk-start');
-    start.disabled = running || left === 0;
+    start.disabled = running || !!packing || left === 0;
     start.textContent = running ? 'Sedang menerbitkan...' : failed ? `Coba Lagi (${left})` : `Terbitkan Semua (${left})`;
     $('bulk-stop').hidden = !running;
-    $<HTMLButtonElement>('bulk-clear').disabled = running;
-    $<HTMLButtonElement>('bulk-preview').disabled = running;
+    $<HTMLButtonElement>('bulk-clear').disabled = running || !!packing;
+    $<HTMLButtonElement>('bulk-preview').disabled = running || !!packing;
+    const pdfButton = $<HTMLButtonElement>('bulk-pdf');
+    pdfButton.hidden = done === 0;
+    pdfButton.disabled = running || !!packing;
+    pdfButton.textContent = packing || `Download Semua PDF (${done})`;
   }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (running) return;
+    if (running || packing) return;
     const type = typeInput.value.trim();
     const issuer = issuerInput.value.trim();
     const source = csvRows ?? namesInput.value.split(/\r?\n/).map((n) => [n.trim()]).filter((r) => r[0]);
@@ -269,8 +278,55 @@ import AdminPage from '../../../components/AdminPage.astro';
     URL.revokeObjectURL(link.href);
   });
 
+  function saveFile(blob: Blob, name: string) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }
+
+  async function makePdf(row: Row): Promise<Blob> {
+    const result = await verifyCertificate(row.id);
+    if (!result.success || !result.data) throw new Error(result.error || 'Tidak terbaca di blockchain');
+    return (await generateCertificatePDF(result.data, { txHash: row.tx, chainId: result.chainId, returnBlob: true })) as Blob;
+  }
+
+  $('bulk-pdf').addEventListener('click', async () => {
+    if (running || packing) return;
+    const ready = rows.filter((r) => r.status === 'done');
+    const files: { name: string; blob: Blob }[] = [];
+    const missed: string[] = [];
+    message('info', '', '');
+
+    try {
+      for (const [i, row] of ready.entries()) {
+        packing = `Membuat PDF ${i + 1} dari ${ready.length}...`;
+        render();
+        try {
+          // Satu kali coba ulang kalau jaringan sedang lambat
+          const blob = await makePdf(row).catch(() => makePdf(row));
+          const name = row.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+          files.push({ name: `${String(i + 1).padStart(3, '0')}-${name}-${row.id}.pdf`, blob });
+        } catch (err) {
+          console.error(row.id, err);
+          missed.push(row.name);
+        }
+      }
+      if (files.length) saveFile(await makeZip(files), `sertifikat-pdf-${new Date().toISOString().slice(0, 10)}.zip`);
+      if (missed.length) {
+        message('error', `${missed.length} PDF belum jadi`, `Klik Download Semua PDF sekali lagi. Yang gagal: ${missed.slice(0, 10).join(', ')}`);
+      } else {
+        message('info', 'Selesai', `${files.length} PDF tersimpan dalam satu file ZIP di folder Downloads.`);
+      }
+    } finally {
+      packing = '';
+      render();
+    }
+  });
+
   window.addEventListener('beforeunload', (e) => {
-    if (running) e.preventDefault();
+    if (running || packing) e.preventDefault();
   });
 
   // Pulihkan daftar terakhir supaya nomor sertifikat tidak berubah setelah refresh
