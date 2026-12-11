@@ -5,6 +5,9 @@ import { ACTIVE_NETWORK as net } from '../../lib/networks';
 
 const family = net.chainId === 11155111 ? 'Ethereum' : 'Polygon';
 const explorerName = net.chainId === 11155111 ? 'Etherscan' : 'PolygonScan';
+
+// Tautan pesan hanya muncul kalau halaman pesan aktif (aturan yang sama dengan pesan.astro)
+const jualanAktif = import.meta.env.DEV || import.meta.env.PUBLIC_JUALAN_AKTIF === '1';
 ---
 
 <BaseLayout title="Digital Certificate — Akim" description={`Sistem sertifikat digital berbasis blockchain ${net.label}.`}>
@@ -27,6 +30,13 @@ const explorerName = net.chainId === 11155111 ? 'Etherscan' : 'PolygonScan';
         </div>
       </form>
     </section>
+
+    {jualanAktif && (
+      <section class="pesan-ajak">
+        <p><strong>Butuh sertifikat untuk acaramu?</strong>{' '}Pakai logo dan penanda tangan lembaga kamu.</p>
+        <a class="btn-secondary" href="/certificate/pesan">Pesan Sertifikat →</a>
+      </section>
+    )}
 
     <section class="intro">
       <p>
@@ -152,6 +162,25 @@ const explorerName = net.chainId === 11155111 ? 'Etherscan' : 'PolygonScan';
     max-width: 640px;
     margin-bottom: var(--space-12);
   }
+  .pesan-ajak {
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    margin: calc(-1 * var(--space-6)) 0 var(--space-12);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+  }
+  .pesan-ajak p { margin: 0; font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6; }
+  .pesan-ajak strong { color: var(--text-primary); }
+  .pesan-ajak a { flex-shrink: 0; }
+  @media (max-width: 560px) {
+    .pesan-ajak { flex-direction: column; align-items: flex-start; }
+  }
+
   .cek-form label {
     display: block;
     margin-bottom: var(--space-2);
