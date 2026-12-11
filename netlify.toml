@@ -1,0 +1,7 @@
+[build]
+  command = "npm install --no-save @astrojs/netlify@8.2.15 && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Netlify belum menjalankan fungsi dengan Node 26 secara bawaan
+  NODE_VERSION = "24"
