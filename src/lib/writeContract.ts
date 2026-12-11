@@ -197,3 +197,59 @@ export async function issueCertificate(
     };
   }
 }
+
+// ============================================
+// PENERBITAN MASSAL (kontrak versi 2)
+// ============================================
+
+const BATCH_SIZE = 25; // per transaksi; aman di bawah batas kontrak (50)
+
+/** Berapa sertifikat per transaksi. 1 berarti kontrak lama (satu per satu). */
+export async function getBatchSize(): Promise<number> {
+  try {
+    const provider = new ethers.BrowserProvider((window as any).ethereum);
+    if (Number((await provider.getNetwork()).chainId) !== BLOCKCHAIN_CONFIG.chainId) return 1;
+    const contract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, provider);
+    return Math.min(BATCH_SIZE, Number(await contract.BATCH_LIMIT()));
+  } catch {
+    return 1;
+  }
+}
+
+export async function issueBatch(
+  items: { id: string; name: string; type: string; issuer: string }[]
+): Promise<IssueResult> {
+  try {
+    const provider = new ethers.BrowserProvider((window as any).ethereum);
+    const signer = await provider.getSigner();
+
+    if (Number((await provider.getNetwork()).chainId) !== BLOCKCHAIN_CONFIG.chainId) {
+      return { success: false, error: `Wrong network. Please switch to ${ACTIVE_NETWORK.label} in MetaMask.` };
+    }
+    if (!(await checkIfOwner(await signer.getAddress()))) {
+      return { success: false, error: 'Your wallet is not authorized. Only the contract owner can issue certificates.' };
+    }
+
+    const contract = new ethers.Contract(BLOCKCHAIN_CONFIG.contractAddress, CERTIFICATE_ABI, signer);
+    const tx = await contract.issueBatch(
+      items.map((i) => ({
+        certificateId: i.id,
+        recipientName: i.name,
+        certificateType: i.type,
+        issuer: i.issuer,
+        certificateHash: ethers.keccak256(ethers.toUtf8Bytes(`${i.id}-${i.name}-${i.type}`)),
+      })),
+      await gasOverrides(provider)
+    );
+    const receipt = await tx.wait();
+    return { success: true, txHash: receipt.hash, blockNumber: receipt.blockNumber };
+  } catch (err: any) {
+    if (err.code === 4001 || err.code === 'ACTION_REJECTED') {
+      return { success: false, error: 'Transaction rejected in MetaMask.' };
+    }
+    if (err.code === 'INSUFFICIENT_FUNDS') {
+      return { success: false, error: `Insufficient ${ACTIVE_NETWORK.currency} for gas on ${ACTIVE_NETWORK.label}.` };
+    }
+    return { success: false, error: err.message || 'Transaction failed. Please try again.' };
+  }
+}

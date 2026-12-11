@@ -20,8 +20,8 @@ export const CHAINS: Record<number, ChainInfo> = {
   },
   80002: {
     key: 'polygon-amoy',
-    contractAddress: '0xf0BA95d638cfD7b0D64Ca01c1FB8773a531de0D1',
-    deployBlock: 55098002,
+    contractAddress: '0x685D825FEe8448b8506CaF9d5Ec20Ad97739c0A1', // versi 2 (penerbitan massal)
+    deployBlock: 55157447,
     explorer: 'https://amoy.polygonscan.com',
     rpcUrls: ['https://polygon-amoy-bor-rpc.publicnode.com', 'https://polygon-amoy.drpc.org'],
   },

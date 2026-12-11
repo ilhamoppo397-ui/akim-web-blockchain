@@ -189,6 +189,13 @@ import Sidebar from '../../../components/Sidebar.astro';
         candidates.push(String(iface.decodeFunctionData('issueCertificate', '0x' + data.slice(at))[0]));
       } catch {}
     }
+    // Penerbitan massal: satu transaksi memuat banyak ID
+    const batch = iface.getFunction('issueBatch')!.selector.slice(2);
+    for (let at = data.indexOf(batch); at >= 0; at = data.indexOf(batch, at + 1)) {
+      try {
+        for (const item of iface.decodeFunctionData('issueBatch', '0x' + data.slice(at))[0]) candidates.push(String(item[0]));
+      } catch {}
+    }
     const text = Array.from(ethers.getBytes(data), (b) => String.fromCharCode(b)).join('');
     candidates.push(...(text.match(/CERT-[A-Za-z0-9_-]+/gi) || []));
     return candidates.find(matches) || null;
@@ -196,7 +203,7 @@ import Sidebar from '../../../components/Sidebar.astro';
 
   async function readCertId(cert: CertItem): Promise<string | null> {
     const matches = (id: string) => ethers.id(id) === cert.id;
-    const cached = localStorage.getItem(ID_CACHE + cert.txHash);
+    const cached = localStorage.getItem(ID_CACHE + cert.id);
     if (cached && matches(cached)) return cached;
 
     // Dua putaran: server publik kadang menolak kalau diminta beruntun
@@ -211,7 +218,7 @@ import Sidebar from '../../../components/Sidebar.astro';
           if (!tx) continue;
           const id = findId(tx.data, matches);
           if (id) {
-            localStorage.setItem(ID_CACHE + cert.txHash, id);
+            localStorage.setItem(ID_CACHE + cert.id, id);
             return id;
           }
           console.warn('ID tidak ada di data transaksi', cert.txHash);
@@ -231,9 +238,9 @@ import Sidebar from '../../../components/Sidebar.astro';
         const id = await readCertId(cert);
         if (id) cert.certId = id;
         else cert.idFailed = true;
-        document.querySelectorAll(`[data-idcell="${cert.txHash}"]`).forEach((el) => { el.innerHTML = idHtml(cert!); });
+        document.querySelectorAll(`[data-idcell="${cert.id}"]`).forEach((el) => { el.innerHTML = idHtml(cert!); });
         // Tombol Cabut baru aktif setelah ID asli terbaca
-        const revokeBtn = document.querySelector<HTMLButtonElement>(`[data-revoke][data-tx="${cert.txHash}"]`);
+        const revokeBtn = document.querySelector<HTMLButtonElement>(`[data-revoke][data-key="${cert.id}"]`);
         if (revokeBtn && cert.certId) {
           revokeBtn.setAttribute('data-revoke', cert.certId);
           revokeBtn.disabled = cert.revoked;
@@ -334,14 +341,14 @@ import Sidebar from '../../../components/Sidebar.astro';
           <tbody>
             ${filtered.map(c => `
               <tr>
-                <td class="col-id" data-label="Certificate ID"><span data-idcell="${c.txHash}">${idHtml(c)}</span></td>
+                <td class="col-id" data-label="Certificate ID"><span data-idcell="${c.id}">${idHtml(c)}</span></td>
                 <td class="col-recipient" data-label="Penerima">${escapeHtml(c.recipient)}</td>
                 <td class="col-type" data-label="Acara">${escapeHtml(c.type)}</td>
                 <td class="col-date" data-label="Terbit">${c.issueDate ? new Date(c.issueDate * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                 <td class="col-status" data-label="Status"><span class="status-badge ${c.revoked ? 'revoked' : 'valid'}">${c.revoked ? 'Dicabut' : 'Aktif'}</span></td>
                 <td class="col-block" data-label="Blok">#${c.blockNumber}</td>
                 <td class="col-actions" data-label="Aksi">
-                  <button class="btn-action btn-action-revoke" data-revoke="${escapeHtml(c.certId || '')}" data-tx="${c.txHash}" ${c.revoked || !c.certId ? 'disabled' : ''}>${c.revoked ? 'Dicabut' : 'Cabut'}</button>
+                  <button class="btn-action btn-action-revoke" data-revoke="${escapeHtml(c.certId || '')}" data-key="${c.id}" ${c.revoked || !c.certId ? 'disabled' : ''}>${c.revoked ? 'Dicabut' : 'Cabut'}</button>
                 </td>
               </tr>
             `).join('')}

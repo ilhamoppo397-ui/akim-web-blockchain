@@ -52,7 +52,7 @@ import AdminPage from '../../../components/AdminPage.astro';
         <button type="button" class="btn-secondary" id="bulk-clear">Kosongkan</button>
       </div>
     </div>
-    <p class="muted">Setiap sertifikat adalah satu transaksi: MetaMask akan meminta konfirmasi untuk tiap baris. Biarkan halaman ini terbuka sampai selesai.</p>
+    <p class="muted" id="bulk-note">Setiap sertifikat adalah satu transaksi: MetaMask akan meminta konfirmasi untuk tiap baris. Biarkan halaman ini terbuka sampai selesai.</p>
     <div class="table-scroll">
       <table class="certs-table bulk-table">
         <thead><tr><th>Nomor</th><th>Nama Penerima</th><th>Acara</th><th>Status</th></tr></thead>
@@ -63,11 +63,11 @@ import AdminPage from '../../../components/AdminPage.astro';
 </AdminPage>
 
 <script>
-  import { verifyCertificate } from '../../../lib/blockchain';
+  import { verifyCertificate, getCertificateTxHash, BLOCKCHAIN_CONFIG } from '../../../lib/blockchain';
   import { generateCertificatePDF } from '../../../lib/certificate-pdf';
   import { makeZip } from '../../../lib/zip';
   import { suggestPenerbit } from '../../../lib/penerbit-list';
-  import { issueCertificate, hasMetaMask } from '../../../lib/writeContract';
+  import { issueCertificate, issueBatch, getBatchSize, hasMetaMask } from '../../../lib/writeContract';
   import { getTemplates, getDefaultIssuer, newCertificateId, escapeHtml } from '../../../lib/admin-store';
 
   interface Row {
@@ -81,7 +81,8 @@ import AdminPage from '../../../components/AdminPage.astro';
   }
 
   const BATCH_KEY = 'akim_bulk_batch';
-  const MAX_ROWS = 100;
+  let maxRows = 100;
+  let batchSize = 1;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
   const form = $<HTMLFormElement>('bulk-form');
@@ -195,7 +196,7 @@ import AdminPage from '../../../components/AdminPage.astro';
     const source = csvRows ?? namesInput.value.split(/\r?\n/).map((n) => [n.trim()]).filter((r) => r[0]);
 
     if (!source.length) return message('error', 'Belum ada nama', 'Tulis minimal satu nama penerima atau pilih file CSV.');
-    if (source.length > MAX_ROWS) return message('error', 'Terlalu banyak', `Maksimal ${MAX_ROWS} nama sekali proses.`);
+    if (source.length > maxRows) return message('error', 'Terlalu banyak', `Maksimal ${maxRows} nama sekali proses.`);
     if (source.some((r) => !(r[1] || type) || !(r[2] || issuer))) {
       return message('error', 'Data belum lengkap', 'Isi Nama Acara dan Penerbit.');
     }
@@ -221,23 +222,33 @@ import AdminPage from '../../../components/AdminPage.astro';
     stopRequested = false;
     message('info', '', '');
 
-    for (const row of rows) {
-      if (row.status === 'done') continue;
+    await checkBatch();
+    // Percobaan ulang: yang ternyata sudah tercatat tidak dikirim lagi
+    for (const row of rows.filter((r) => r.status === 'fail')) await markIfIssued(row);
+    save();
+    render();
+
+    const pending = rows.filter((r) => r.status !== 'done');
+    for (let at = 0; at < pending.length; at += batchSize) {
       if (stopRequested) break;
-      row.status = 'run';
+      const group = pending.slice(at, at + batchSize);
+      for (const row of group) row.status = 'run';
       render();
-      const result = await issueCertificate(row.id, row.name, row.type, row.issuer);
+
+      const first = group[0];
+      const result = batchSize > 1
+        ? await issueBatch(group)
+        : await issueCertificate(first.id, first.name, first.type, first.issuer);
+
       if (result.success) {
-        row.status = 'done';
-        row.tx = result.txHash;
-        row.note = '';
+        for (const row of group) Object.assign(row, { status: 'done', tx: result.txHash, note: '' });
       } else {
-        row.status = 'fail';
         const reason = String(result.error || 'Transaksi gagal');
-        row.note = /rejected|user denied/i.test(reason) ? 'Transaksi ditolak di MetaMask.' : reason.slice(0, 160);
+        const note = /rejected|user denied/i.test(reason) ? 'Transaksi ditolak di MetaMask.' : reason.slice(0, 160);
+        for (const row of group) Object.assign(row, { status: 'fail', note });
         // Ditolak, salah jaringan, tanpa izin, atau saldo habis: hentikan semua
         if (/rejected|wrong network|not authorized|insufficient|user denied/i.test(reason)) {
-          message('error', 'Proses dihentikan', row.note);
+          message('error', 'Proses dihentikan', note);
           save();
           break;
         }
@@ -249,6 +260,22 @@ import AdminPage from '../../../components/AdminPage.astro';
     running = false;
     render();
   });
+
+  async function checkBatch() {
+    if (!hasMetaMask()) return;
+    batchSize = await getBatchSize();
+    if (batchSize > 1) {
+      maxRows = 300;
+      $('bulk-note').textContent = `Sampai ${batchSize} sertifikat terbit dalam satu konfirmasi MetaMask. Biarkan halaman ini terbuka sampai selesai.`;
+    }
+  }
+
+  async function markIfIssued(row: Row) {
+    const found = await verifyCertificate(row.id);
+    if (!found.success || found.chainId !== BLOCKCHAIN_CONFIG.chainId || found.data?.recipientName !== row.name) return;
+    const tx = row.tx || (await getCertificateTxHash(row.id, found.chainId).catch(() => null));
+    Object.assign(row, { status: 'done', tx: tx || undefined, note: '' });
+  }
 
   $('bulk-stop').addEventListener('click', () => {
     stopRequested = true;
@@ -339,4 +366,5 @@ import AdminPage from '../../../components/AdminPage.astro';
     }
   } catch {}
   render();
+  checkBatch();
 </script>

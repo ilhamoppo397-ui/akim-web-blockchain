@@ -52,6 +52,34 @@ export const CERTIFICATE_ABI = [
     stateMutability: 'nonpayable',
     type: 'function',
   },
+  // Kontrak versi 2: penerbitan massal
+  {
+    inputs: [],
+    name: 'BATCH_LIMIT',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        components: [
+          { internalType: 'string', name: 'certificateId', type: 'string' },
+          { internalType: 'string', name: 'recipientName', type: 'string' },
+          { internalType: 'string', name: 'certificateType', type: 'string' },
+          { internalType: 'string', name: 'issuer', type: 'string' },
+          { internalType: 'bytes32', name: 'certificateHash', type: 'bytes32' },
+        ],
+        internalType: 'struct DigitalCertificate.Input[]',
+        name: '_items',
+        type: 'tuple[]',
+      },
+    ],
+    name: 'issueBatch',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
   {
     inputs: [],
     name: 'owner',
