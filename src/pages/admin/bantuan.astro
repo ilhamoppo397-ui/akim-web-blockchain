@@ -1,0 +1,50 @@
+---
+import AdminPage from '../../components/AdminPage.astro';
+import { ACTIVE_NETWORK as net } from '../../lib/networks';
+---
+
+<AdminPage title="Bantuan" active="bantuan" sub="Urutan kerja dan jawaban untuk masalah yang sering muncul.">
+  <section class="panel help">
+    <h2>Menerbitkan untuk pelanggan baru</h2>
+    <ol>
+      <li>Minta logo, nama dan jabatan penanda tangan, gambar tanda tangan, serta izin tertulis untuk memakainya.</li>
+      <li>Simpan di <a href="/admin/pelanggan">Pelanggan</a>.</li>
+      <li>Kirim daftar nama ke pelanggan untuk diperiksa ejaannya. Nama yang sudah terbit tidak bisa diedit.</li>
+      <li>Terbitkan lewat <a href="/admin/certificates/bulk">Buat massal</a>. Isian Penerbit harus sama persis dengan nama lembaga di Pelanggan, termasuk huruf besarnya.</li>
+      <li>Klik <strong>Download Semua PDF</strong>, buka satu PDF, lalu pindai QR-nya sebelum dikirim.</li>
+    </ol>
+  </section>
+
+  <section class="panel help">
+    <h2>Masalah yang sering muncul</h2>
+    <details>
+      <summary>Logo atau tanda tangan tidak muncul di PDF</summary>
+      <p>Nama penerbit di sertifikat berbeda dengan nama lembaga di Pelanggan. Samakan nama di data Pelanggan dengan nama yang tercatat di sertifikat, lalu unduh PDF lagi.</p>
+    </details>
+    <details>
+      <summary>Tombol Terbitkan tidak bisa ditekan</summary>
+      <p>MetaMask belum terhubung, berada di jaringan lain, atau memakai akun yang bukan pemilik kontrak. Periksa di <a href="/admin/settings">Pengaturan</a>. Jaringan yang dipakai panel ini: {net.label}.</p>
+    </details>
+    <details>
+      <summary>Transaksi gagal karena saldo kurang</summary>
+      <p>Isi {net.currency} ke wallet pemilik kontrak di jaringan {net.name}. Saldonya terlihat di Dashboard.</p>
+    </details>
+    <details>
+      <summary>Nama penerima salah setelah terbit</summary>
+      <p>Buka sertifikatnya di <a href="/admin/certificates">Daftar sertifikat</a>, cabut, lalu terbitkan ulang dengan nomor baru. Pencabutan permanen dan catatan lama tetap terlihat di blockchain.</p>
+    </details>
+    <details>
+      <summary>Mengganti penanda tangan pelanggan lama</summary>
+      <p>PDF selalu memakai data Pelanggan yang terbaru. Kalau datanya diubah atau dihapus, PDF sertifikat lama yang diunduh ulang ikut berubah. Unduh dan simpan semua PDF lama sebelum mengubahnya.</p>
+    </details>
+  </section>
+
+  <section class="panel help">
+    <h2>Menjaga akses</h2>
+    <ul>
+      <li>Simpan seed phrase wallet pemilik kontrak di tempat offline. Kalau hilang, sertifikat tidak bisa diterbitkan atau dicabut lagi.</li>
+      <li>Pakai wallet itu khusus untuk sertifikat.</li>
+      <li>Tekan <strong>Keluar</strong> setelah memakai komputer orang lain. Sesi berakhir sendiri setelah 8 jam.</li>
+    </ul>
+  </section>
+</AdminPage>

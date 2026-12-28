@@ -66,6 +66,7 @@ import AdminPage from '../../components/AdminPage.astro';
 <script>
   import { ethers } from 'ethers';
   import { BLOCKCHAIN_CONFIG, CERTIFICATE_ABI, configFor } from '../../lib/blockchain';
+  import { logout } from '../../lib/admin-session';
   import { hasMetaMask } from '../../lib/writeContract';
   import { getDefaultIssuer, setDefaultIssuer, getTemplates, saveTemplates, escapeHtml } from '../../lib/admin-store';
   import { NETWORKS, ACTIVE_NETWORK, getSavedContracts, saveContract, switchWalletNetwork } from '../../lib/networks';
@@ -235,9 +236,5 @@ import AdminPage from '../../components/AdminPage.astro';
 
   // ---------- Sesi ----------
   $('set-session').textContent = localStorage.getItem('admin_wallet') || '—';
-  $('set-logout').addEventListener('click', () => {
-    localStorage.removeItem('admin_wallet');
-    localStorage.removeItem('admin_connected_at');
-    window.location.href = '/admin/login';
-  });
+  $('set-logout').addEventListener('click', logout);
 </script>

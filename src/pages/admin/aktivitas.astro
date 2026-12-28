@@ -1,0 +1,88 @@
+---
+import AdminPage from '../../components/AdminPage.astro';
+---
+
+<AdminPage title="Aktivitas" active="aktivitas" sub="Semua penerbitan dan pencabutan yang tercatat di blockchain.">
+  <button slot="actions" type="button" class="btn-secondary" id="act-export" disabled>Unduh CSV</button>
+
+  <section class="controls">
+    <input type="search" id="act-search" class="search-input" placeholder="Cari penerima, acara, atau hash transaksi" aria-label="Cari aktivitas" />
+    <select id="act-kind" class="filter-select" aria-label="Jenis kejadian">
+      <option value="">Semua kejadian</option>
+      <option value="terbit">Terbit</option>
+      <option value="cabut">Dicabut</option>
+    </select>
+    <label class="date-field">Dari <input type="date" id="act-from" class="filter-select" /></label>
+    <label class="date-field">Sampai <input type="date" id="act-to" class="filter-select" /></label>
+  </section>
+
+  <div class="table-scroll">
+    <table class="certs-table list-table">
+      <thead><tr><th>Waktu (WIB)</th><th>Kejadian</th><th>Penerima</th><th>Acara</th><th>Transaksi</th></tr></thead>
+      <tbody id="act-rows"><tr><td colspan="5" class="muted">Memuat...</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <span id="act-count" aria-live="polite"></span>
+    <div class="row-actions">
+      <button type="button" class="btn-mini" id="act-prev" disabled>Sebelumnya</button>
+      <button type="button" class="btn-mini" id="act-next" disabled>Berikutnya</button>
+    </div>
+  </div>
+</AdminPage>
+
+<script>
+  import { ACTIVE_NETWORK } from '../../lib/networks';
+  import { escapeHtml } from '../../lib/admin-store';
+  import { dayOf, downloadCsv, loadEvents, showDate, type CertEvent } from '../../lib/cert-log';
+
+  const PER_PAGE = 25;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const search = $<HTMLInputElement>('act-search');
+  const kind = $<HTMLSelectElement>('act-kind');
+  const from = $<HTMLInputElement>('act-from');
+  const to = $<HTMLInputElement>('act-to');
+  let events: CertEvent[] = [];
+  let shown: CertEvent[] = [];
+  let page = 0;
+
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    shown = events.filter((e) => {
+      const day = dayOf(e.time);
+      return (!kind.value || e.kind === kind.value)
+        && (!from.value || day >= from.value)
+        && (!to.value || day <= to.value)
+        && (!q || `${e.recipient} ${e.type} ${e.tx} ${e.certId}`.toLowerCase().includes(q));
+    });
+    const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+    page = Math.min(page, pages - 1);
+    const start = page * PER_PAGE;
+
+    $('act-rows').innerHTML = shown.slice(start, start + PER_PAGE).map((e) => `
+      <tr>
+        <td data-label="Waktu">${showDate(e.time, true)}</td>
+        <td data-label="Kejadian"><span class="status-badge ${e.kind === 'terbit' ? 'valid' : 'revoked'}">${e.kind === 'terbit' ? 'Terbit' : 'Dicabut'}</span></td>
+        <td data-label="Penerima" class="col-recipient">${escapeHtml(e.recipient)}</td>
+        <td data-label="Acara">${escapeHtml(e.type)}</td>
+        <td data-label="Transaksi"><a class="cert-id-link" href="${ACTIVE_NETWORK.explorer}/tx/${encodeURIComponent(e.tx)}" target="_blank" rel="noopener">${escapeHtml(e.tx.slice(0, 8))}...${escapeHtml(e.tx.slice(-6))}</a></td>
+      </tr>`).join('') || '<tr><td colspan="5" class="muted">Tidak ada aktivitas yang cocok.</td></tr>';
+
+    $('act-count').textContent = shown.length ? `${start + 1}–${Math.min(start + PER_PAGE, shown.length)} dari ${shown.length}` : '';
+    $<HTMLButtonElement>('act-prev').disabled = page === 0;
+    $<HTMLButtonElement>('act-next').disabled = page >= pages - 1;
+    $<HTMLButtonElement>('act-export').disabled = !shown.length;
+  }
+
+  for (const el of [search, kind, from, to]) el.addEventListener('input', () => { page = 0; render(); });
+  $('act-prev').addEventListener('click', () => { page--; render(); });
+  $('act-next').addEventListener('click', () => { page++; render(); });
+  $('act-export').addEventListener('click', () => downloadCsv(`aktivitas-${dayOf(Date.now() / 1000)}.csv`, [
+    ['Waktu (WIB)', 'Kejadian', 'Penerima', 'Acara', 'Blok', 'Hash transaksi'],
+    ...shown.map((e) => [showDate(e.time, true), e.kind, e.recipient, e.type, e.block, e.tx]),
+  ]));
+
+  loadEvents().then((list) => { events = list; render(); }).catch((err) => {
+    $('act-rows').innerHTML = `<tr><td colspan="5" class="is-bad">Gagal memuat. ${escapeHtml(err.message || '')}</td></tr>`;
+  });
+</script>

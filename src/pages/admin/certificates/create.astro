@@ -1,175 +1,124 @@
 ---
+import AdminPage from '../../../components/AdminPage.astro';
 import { ACTIVE_NETWORK } from '../../../lib/networks';
-import '../../../styles/admin.css';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Sidebar from '../../../components/Sidebar.astro';
 ---
 
-<BaseLayout title="Buat Sertifikat — Akim Certificate" description={`Terbitkan sertifikat baru di ${ACTIVE_NETWORK.label}.`}>
-  <div class="admin-shell" id="admin-shell">
-    <!-- BACKDROP MOBILE -->
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<AdminPage title="Buat sertifikat" active="create" sub={`Terbitkan satu sertifikat di ${ACTIVE_NETWORK.label}.`}>
+  <ol class="steps" aria-label="Langkah membuat sertifikat">
+    <li>Isi data</li>
+    <li>Periksa pratinjau</li>
+    <li>Terbitkan</li>
+    <li>Unduh atau bagikan</li>
+  </ol>
 
-    <!-- SIDEBAR KIRI -->
-    <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
-      <div class="sidebar-inner">
-        <Sidebar active="create" />
+  <section class="wallet-status" id="wallet-status" aria-live="polite">
+    <div class="wallet-status-left">
+      <div class="status-dot status-checking"></div>
+      <div class="wallet-info">
+        <strong>Memeriksa wallet...</strong>
+        <small>Mengecek MetaMask, jaringan {ACTIVE_NETWORK.name}, dan pemilik kontrak.</small>
       </div>
-    </aside>
+    </div>
+  </section>
 
-    <!-- TOMBOL PANAH BUKA-TUTUP (FIXED & DIHITUNG DINAMIS DARI TEPI SIDEBAR) -->
-    <button
-      type="button"
-      class="btn-sidebar-edge"
-      id="sidebar-toggle-btn"
-      aria-label="Buka atau tutup sidebar"
-      aria-expanded="true"
-      title="Buka / Tutup Sidebar"
-    >
-      <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
-    </button>
+  <div class="create-layout">
+  <form class="create-form" id="create-form" novalidate>
+    <div class="form-grid">
+      <div class="input-wrapper">
+        <label for="cert-template">Template (opsional)</label>
+        <select id="cert-template"><option value="">Tanpa template</option></select>
+        <small><a href="/admin/templates">Kelola template</a></small>
+      </div>
 
-    <!-- KONTEN UTAMA DI KANAN -->
-    <main class="admin-main" id="admin-main">
-      <div class="content-container">
-        <!-- HEADER -->
-        <header class="page-head">
-          <p class="page-label">Admin</p>
-          <h1>Buat Sertifikat</h1>
-          <p class="page-sub">
-            Terbitkan sertifikat digital baru yang bisa dicek keasliannya.
-          </p>
-        </header>
-
-        <ol class="steps" aria-label="Langkah membuat sertifikat">
-          <li>Isi data</li>
-          <li>Periksa pratinjau</li>
-          <li>Terbitkan</li>
-          <li>Unduh atau bagikan</li>
-        </ol>
-
-        <!-- WALLET STATUS ALERT -->
-        <section class="wallet-status" id="wallet-status" aria-live="polite">
-          <div class="wallet-status-left">
-            <div class="status-dot status-checking"></div>
-            <div class="wallet-info">
-              <strong>Memeriksa wallet...</strong>
-              <small>Mengecek MetaMask, jaringan {ACTIVE_NETWORK.name}, dan pemilik kontrak.</small>
-            </div>
-          </div>
-        </section>
-
-        <div class="create-layout">
-        <!-- FORM CARD -->
-        <form class="create-form" id="create-form" novalidate>
-          <div class="form-grid">
-            <div class="input-wrapper">
-              <label for="cert-template">Template (opsional)</label>
-              <select id="cert-template"><option value="">Tanpa template</option></select>
-              <small><a href="/admin/templates">Kelola template</a></small>
-            </div>
-
-            <!-- KOLOM KIRI -->
-            <div class="form-group">
-              <div class="input-wrapper">
-                <label for="cert-id">Nomor Sertifikat</label>
-                <div class="input-with-btn">
-                  <input
-                    type="text"
-                    id="cert-id"
-                    placeholder="CERT-2026-XXXXXX"
-                    autocomplete="off"
-                    spellcheck="false"
-                    required
-                    readonly
-                  />
-                  <button
-                    type="button"
-                    id="regenerate-id"
-                    class="btn-regen"
-                    title="Buat nomor baru"
-                    aria-label="Buat nomor baru"
-                  >
-                    ↻
-                  </button>
-                </div>
-                <small>Dibuat otomatis. Klik ↻ untuk nomor baru.</small>
-              </div>
-
-              <div class="input-wrapper">
-                <label for="cert-type">Nama Acara / Program</label>
-                <input
-                  type="text"
-                  id="cert-type"
-                  placeholder="Contoh: Blockchain Fundamentals"
-                  required
-                />
-                <small>Jenis program, pelatihan, atau pencapaian sertifikat.</small>
-              </div>
-            </div>
-
-            <!-- KOLOM KANAN -->
-            <div class="form-group">
-              <div class="input-wrapper">
-                <label for="recipient">Nama Penerima</label>
-                <input
-                  type="text"
-                  id="recipient"
-                  placeholder="Contoh: Ilham Hakim"
-                  required
-                />
-                <small class="warning-note">
-                  Pastikan nama penerima sudah benar. Data ini tercatat permanen di blockchain.
-                </small>
-              </div>
-
-              <div class="input-wrapper">
-                <label for="issuer">Penerbit</label>
-                <input
-                  type="text"
-                  id="issuer"
-                  value="Akim"
-                  placeholder="Nama penerbit sertifikat"
-                  required
-                />
-                <small>Bisa diubah sesuai nama penerbit atau institusi.</small>
-              </div>
-            </div>
-          </div>
-
-          <!-- FORM ACTIONS -->
-          <div class="form-actions">
-            <button type="submit" class="btn-submit" id="submit-btn" disabled>
-              Terbitkan Sertifikat →
+      <div class="form-group">
+        <div class="input-wrapper">
+          <label for="cert-id">Nomor Sertifikat</label>
+          <div class="input-with-btn">
+            <input
+              type="text"
+              id="cert-id"
+              placeholder="CERT-2026-XXXXXX"
+              autocomplete="off"
+              spellcheck="false"
+              required
+              readonly
+            />
+            <button
+              type="button"
+              id="regenerate-id"
+              class="btn-regen"
+              title="Buat nomor baru"
+              aria-label="Buat nomor baru"
+            >
+              ↻
             </button>
           </div>
-        </form>
-
-        <aside class="preview-card" aria-label="Pratinjau sertifikat">
-          <strong>Pratinjau</strong>
-          <div class="preview-paper">
-            <p>Diberikan kepada</p>
-            <strong id="preview-recipient">Nama Penerima</strong>
-            <p>untuk</p>
-            <span id="preview-type">Nama Acara</span>
-            <p>Penerbit: <b id="preview-issuer">Akim</b></p>
-            <p id="preview-id">—</p>
-          </div>
-          <p class="preview-note">Pratinjau isi data, bukan desain PDF akhir.</p>
-        </aside>
+          <small>Dibuat otomatis. Klik ↻ untuk nomor baru.</small>
         </div>
 
-        <!-- RESULT SLOT -->
-        <div id="result-slot" aria-live="polite"></div>
-
-        <!-- TOAST FEEDBACK -->
-        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="input-wrapper">
+          <label for="cert-type">Nama Acara / Program</label>
+          <input
+            type="text"
+            id="cert-type"
+            placeholder="Contoh: Blockchain Fundamentals"
+            required
+          />
+          <small>Jenis program, pelatihan, atau pencapaian sertifikat.</small>
+        </div>
       </div>
-    </main>
+
+      <div class="form-group">
+        <div class="input-wrapper">
+          <label for="recipient">Nama Penerima</label>
+          <input
+            type="text"
+            id="recipient"
+            placeholder="Contoh: Ilham Hakim"
+            required
+          />
+          <small class="warning-note">
+            Pastikan nama penerima sudah benar. Data ini tercatat permanen di blockchain.
+          </small>
+        </div>
+
+        <div class="input-wrapper">
+          <label for="issuer">Penerbit</label>
+          <input
+            type="text"
+            id="issuer"
+            value="Akim"
+            placeholder="Nama penerbit sertifikat"
+            required
+          />
+          <small>Bisa diubah sesuai nama penerbit atau institusi.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-submit" id="submit-btn" disabled>
+        Terbitkan sertifikat
+      </button>
+    </div>
+  </form>
+
+  <aside class="preview-card" aria-label="Pratinjau sertifikat">
+    <h2>Pratinjau</h2>
+    <div class="preview-paper">
+      <p class="pp-issuer" id="preview-issuer">Akim</p>
+      <p>Diberikan kepada</p>
+      <strong id="preview-recipient">Nama Penerima</strong>
+      <p>untuk</p>
+      <span id="preview-type">Nama Acara</span>
+      <p class="pp-id" id="preview-id">—</p>
+    </div>
+    <p class="preview-note">Hanya untuk memeriksa ejaan. Logo, tanda tangan, dan QR muncul di PDF.</p>
+  </aside>
   </div>
-</BaseLayout>
 
-
+  <div id="result-slot" aria-live="polite"></div>
+</AdminPage>
 
 <script>
   import { suggestPenerbit } from '../../../lib/penerbit-list';
@@ -178,90 +127,18 @@ import Sidebar from '../../../components/Sidebar.astro';
   import { issueCertificate, hasMetaMask } from '../../../lib/writeContract';
   import { shortenAddress } from '../../../lib/format';
   import { ethers } from 'ethers';
-  import { getTemplates, getDefaultIssuer } from '../../../lib/admin-store';
+  import { getTemplates, getDefaultIssuer, newCertificateId as generateCertificateId, escapeHtml } from '../../../lib/admin-store';
 
   const savedWallet = localStorage.getItem('admin_wallet');
   if (!savedWallet) {
     window.location.href = '/admin/login';
   }
 
-  const adminShell = document.getElementById('admin-shell');
   const walletStatus = document.getElementById('wallet-status');
   const form = document.getElementById('create-form') as HTMLFormElement | null;
   const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
   const resultSlot = document.getElementById('result-slot');
   const toastEl = document.getElementById('toast');
-
-  const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement | null;
-  const sidebarArrowIcon = document.getElementById('sidebar-arrow-icon');
-  const sidebarAside = document.getElementById('sidebar-aside');
-  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-
-  const SIDEBAR_PREF_KEY = 'akim_admin_sidebar_collapsed';
-  let isDesktopCollapsed = localStorage.getItem(SIDEBAR_PREF_KEY) === 'true';
-  let isMobileOpen = false;
-
-  function isMobileViewport(): boolean {
-    return window.innerWidth <= 900;
-  }
-
-  function updateTogglePosition() {
-    if (!sidebarToggleBtn) return;
-
-    if (isMobileViewport()) {
-      sidebarToggleBtn.style.left = '14px';
-      return;
-    }
-
-    if (isDesktopCollapsed || !sidebarAside) {
-      sidebarToggleBtn.style.left = '14px';
-      return;
-    }
-
-    const rect = sidebarAside.getBoundingClientRect();
-    const edgeX = Math.max(14, Math.round(rect.right - 15));
-    sidebarToggleBtn.style.left = `${edgeX}px`;
-  }
-
-  function syncSidebar() {
-    const mobile = isMobileViewport();
-    adminShell?.classList.toggle('is-collapsed', !mobile && isDesktopCollapsed);
-    sidebarAside?.classList.toggle('mobile-open', mobile && isMobileOpen);
-    sidebarBackdrop?.classList.toggle('open', mobile && isMobileOpen);
-
-    const expanded = mobile ? isMobileOpen : !isDesktopCollapsed;
-    sidebarToggleBtn?.setAttribute('aria-expanded', String(expanded));
-    if (sidebarArrowIcon) {
-      sidebarArrowIcon.textContent = expanded ? '‹' : '›';
-    }
-
-    updateTogglePosition();
-    window.setTimeout(updateTogglePosition, 240);
-  }
-
-  sidebarToggleBtn?.addEventListener('click', () => {
-    if (isMobileViewport()) {
-      isMobileOpen = !isMobileOpen;
-    } else {
-      isDesktopCollapsed = !isDesktopCollapsed;
-      localStorage.setItem(SIDEBAR_PREF_KEY, String(isDesktopCollapsed));
-    }
-    syncSidebar();
-  });
-
-  sidebarBackdrop?.addEventListener('click', () => {
-    isMobileOpen = false;
-    syncSidebar();
-  });
-
-  window.addEventListener('resize', () => {
-    if (!isMobileViewport()) {
-      isMobileOpen = false;
-    }
-    syncSidebar();
-  });
-
-  syncSidebar();
 
   let toastTimer: number | undefined;
   function showToast(message: string) {
@@ -316,16 +193,6 @@ import Sidebar from '../../../components/Sidebar.astro';
         copyText(copyValue, 'Alamat wallet disalin');
       });
     }
-  }
-
-  function generateCertificateId(): string {
-    const year = new Date().getFullYear();
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let random = '';
-    for (let i = 0; i < 6; i++) {
-      random += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return `CERT-${year}-${random}`;
   }
 
   const certIdInput = document.getElementById('cert-id') as HTMLInputElement | null;
@@ -459,11 +326,11 @@ import Sidebar from '../../../components/Sidebar.astro';
         resultSlot.innerHTML = `
           <div class="result-box error">
             <h3>Gagal menerbitkan sertifikat</h3>
-            <p>${result.error || 'Transaksi dibatalkan atau gagal diproses.'}</p>
+            <p>${escapeHtml(result.error || 'Transaksi dibatalkan atau gagal diproses.')}</p>
           </div>
         `;
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Terbitkan Sertifikat →';
+        submitBtn.textContent = 'Terbitkan sertifikat';
         return;
       }
 
@@ -474,8 +341,8 @@ import Sidebar from '../../../components/Sidebar.astro';
 
           <div class="result-details">
             <div><span>Nomor</span><span>${result.certificateId}</span></div>
-            <div><span>Penerima</span><span>${recipient}</span></div>
-            <div><span>Acara</span><span>${certType}</span></div>
+            <div><span>Penerima</span><span>${escapeHtml(recipient)}</span></div>
+            <div><span>Acara</span><span>${escapeHtml(certType)}</span></div>
             <div><span>Jaringan</span><span>${ACTIVE_NETWORK.label}</span></div>
             <div><span>Hash Transaksi</span><span>${result.txHash}</span></div>
             <div><span>Blok</span><span>#${result.blockNumber}</span></div>
@@ -504,17 +371,17 @@ import Sidebar from '../../../components/Sidebar.astro';
       if (certIdInput) certIdInput.value = generateCertificateId();
 
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Terbitkan Sertifikat →';
+      submitBtn.textContent = 'Terbitkan sertifikat';
       showToast('Sertifikat berhasil diterbitkan');
     } catch (err: any) {
       resultSlot.innerHTML = `
         <div class="result-box error">
           <h3>Terjadi kesalahan</h3>
-          <p>${err?.message || 'Terjadi kesalahan yang tidak diketahui.'}</p>
+          <p>${escapeHtml(err?.message || 'Terjadi kesalahan yang tidak diketahui.')}</p>
         </div>
       `;
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Terbitkan Sertifikat →';
+      submitBtn.textContent = 'Terbitkan sertifikat';
     }
   }
 

@@ -1,580 +1,134 @@
 ---
-import { ACTIVE_NETWORK } from '../../lib/networks';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Sidebar from '../../components/Sidebar.astro';
-import BlockchainInfoCard from '../../components/BlockchainInfoCard.astro';
-import StatCard from '../../components/StatCard.astro';
-import QuickActionCard from '../../components/QuickActionCard.astro';
+import AdminPage from '../../components/AdminPage.astro';
+import { ACTIVE_NETWORK as net } from '../../lib/networks';
 import { BLOCKCHAIN_CONFIG } from '../../lib/blockchain';
 ---
 
-<BaseLayout
-  title="Dashboard Admin — Akim Certificate"
-  description={`Admin dashboard untuk sertifikat di ${ACTIVE_NETWORK.label}.`}
-  hideChrome={true}
->
-  <div class="adm-shell" id="admin-shell">
-    <div class="adm-ambient" aria-hidden="true">
-      <div class="adm-orb adm-orb-1"></div>
-      <div class="adm-orb adm-orb-2"></div>
-      <div class="adm-grid"></div>
-    </div>
-
-    <!-- Overlay untuk drawer sidebar di HP -->
-    <div class="adm-sidebar-backdrop" id="adm-sidebar-backdrop" aria-hidden="true"></div>
-
-    <Sidebar active="dashboard" wallet="" />
-
-    <main class="adm-main" id="admin-main">
-      <div class="adm-page-head">
-        <div class="adm-head-text">
-          <span class="adm-eyebrow">Dashboard Admin</span>
-          <h1 class="adm-title">Ringkasan Sertifikat</h1>
-          <p class="adm-subtitle" id="overview-sub">
-            <span id="overview-spinner" class="spinner">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25" />
-                <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-              </svg>
-            </span>
-            <span id="overview-text">Memuat ringkasan...</span>
-          </p>
-        </div>
-        <div class="adm-row adm-head-actions">
-          <button type="button" class="adm-btn adm-btn-ghost adm-theme-btn" id="adm-theme-toggle" aria-label="Ganti mode terang atau gelap"></button>
-          <a href="/admin/certificates" class="adm-btn adm-btn-ghost">Daftar Sertifikat</a>
-          <a href="/admin/certificates/bulk" class="adm-btn adm-btn-ghost">Buat Massal</a>
-          <a href="/admin/certificates/create" class="adm-btn adm-btn-accent">+ Buat Sertifikat</a>
-        </div>
-      </div>
-
-      <section class="adm-stats" id="stats-grid">
-        <StatCard label="Total Sertifikat" value="0" icon="▭" variant="default" hint={`Di ${ACTIVE_NETWORK.label}`} loading={true} id="stat-total" />
-        <StatCard label="Sertifikat Aktif" value="0" icon="✓" variant="success" hint="Masih berlaku" loading={true} id="stat-valid" />
-        <StatCard label="Dicabut" value="0" icon="⊘" variant="danger" hint="Tidak berlaku" loading={true} id="stat-revoked" />
-        <StatCard label="Aktivitas Terakhir" value="—" icon="◈" variant="dark" hint="Dari blockchain" loading={true} id="stat-last-event" />
-      </section>
-
-      <div class="adm-insights">
-        <section class="adm-card adm-panel">
-          <h2 class="adm-card-title">Aktivitas 6 Bulan
-            <span class="adm-legend"><i class="is-issued"></i>Terbit<i class="is-revoked"></i>Dicabut</span>
-          </h2>
-          <div class="adm-chart" id="adm-chart"><span class="adm-skeleton adm-chart-wait"></span></div>
-        </section>
-        <section class="adm-card adm-panel">
-          <h2 class="adm-card-title">Sertifikat Aktif</h2>
-          <div class="adm-donut" id="adm-donut"><span id="adm-donut-value">—</span></div>
-          <p class="adm-donut-note" id="adm-donut-note">Memuat...</p>
-        </section>
-      </div>
-
-      <section class="adm-card adm-activity">
-        <div class="adm-toolbar">
-          <h2 class="adm-card-title">Transaksi Terbaru</h2>
-          <div class="adm-chips">
-            <button type="button" class="adm-chip is-active" data-filter="all">Semua</button>
-            <button type="button" class="adm-chip" data-filter="issued">Terbit</button>
-            <button type="button" class="adm-chip" data-filter="revoked">Dicabut</button>
-            <button type="button" class="adm-chip" id="adm-export" disabled>Unduh CSV</button>
-          </div>
-        </div>
-        <div class="adm-table-scroll">
-          <table>
-            <thead><tr><th>Kejadian</th><th>Waktu</th><th>Blok</th><th>Transaksi</th></tr></thead>
-            <tbody id="adm-activity-body"><tr><td colspan="4">Memuat...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-
-      <div class="adm-card adm-chain-card" id="chain-slot">
-        <BlockchainInfoCard
-          network={BLOCKCHAIN_CONFIG.network}
-          chainId={BLOCKCHAIN_CONFIG.chainId}
-          contractAddress={BLOCKCHAIN_CONFIG.contractAddress}
-          wallet=""
-          blockNumber={0}
-          lastSyncedAt={Date.now()}
-        />
-      </div>
-
-      <section class="adm-card adm-quick-card">
-        <QuickActionCard />
-      </section>
-    </main>
+<AdminPage title="Dashboard" active="dashboard" sub={`Ringkasan sertifikat di ${net.label}.`}>
+  <div slot="actions" class="row-actions">
+    <a href="/admin/certificates/bulk" class="btn-secondary">Buat massal</a>
+    <a href="/admin/certificates/create" class="btn">Buat sertifikat</a>
   </div>
-</BaseLayout>
 
-<script is:inline>
-  try {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
-  } catch (e) {}
-</script>
+  <p class="notice is-error" id="dash-error" role="alert" hidden></p>
 
-<style is:global>
-  /* Khusus dashboard. Warna, tombol, dan judul diatur di global.css */
-  body > header,
-  body > footer,
-  .site-header,
-  .site-footer { display: none !important; }
+  <dl class="stats">
+    <div><dt>Total terbit</dt><dd id="stat-total">—</dd></div>
+    <div><dt>Masih aktif</dt><dd id="stat-valid">—</dd></div>
+    <div><dt>Dicabut</dt><dd id="stat-revoked">—</dd></div>
+    <div><dt>Terbit bulan ini</dt><dd id="stat-month">—</dd><p id="stat-month-note"></p></div>
+  </dl>
 
-  html,
-  body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: clip;
-    background: var(--adm-bg);
-  }
+  <div class="dash-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Penerbitan 6 bulan terakhir</h2>
+        <p class="legend"><span class="is-issued">Terbit</span><span class="is-revoked">Dicabut</span></p>
+      </div>
+      <div class="chart" id="chart"><p class="muted">Memuat...</p></div>
+    </section>
 
-  body > div,
-  body > main {
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    overflow: visible !important;
-  }
+    <section class="panel">
+      <div class="panel-head"><h2>Status sistem</h2></div>
+      <dl class="set-list">
+        <div><dt>Jaringan</dt><dd>{net.label}</dd></div>
+        <div><dt>Blok terbaru</dt><dd id="sys-block">Memeriksa...</dd></div>
+        <div><dt>Saldo wallet</dt><dd id="sys-balance">Memeriksa...</dd></div>
+        <div><dt>Data pelanggan</dt><dd id="sys-db">Memeriksa...</dd></div>
+        <div><dt>Kontrak</dt><dd><a href={`${net.explorer}/address/${BLOCKCHAIN_CONFIG.contractAddress}`} target="_blank" rel="noopener">{BLOCKCHAIN_CONFIG.contractAddress.slice(0, 8)}...{BLOCKCHAIN_CONFIG.contractAddress.slice(-6)}</a></dd></div>
+      </dl>
+    </section>
+  </div>
 
-  .adm-shell { position: relative; overflow-x: clip; }
-  .adm-shell .adm-main { padding: 2rem 2.5rem 3rem; }
-  .adm-main > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
-
-  /* Dekorasi glow & grid dimatikan (markup tetap ada) */
-  .adm-ambient { display: none; }
-
-  .adm-page-head {
-    padding-bottom: 1.25rem;
-    margin-bottom: 1.5rem;
-    border-bottom: 1px solid var(--adm-card-border);
-  }
-  .adm-subtitle { display: flex; align-items: center; gap: 0.5rem; min-height: 1.2em; }
-
-  .spinner { display: inline-flex; color: var(--adm-accent); animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .adm-shell .adm-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 0 auto 0.75rem; }
-  .adm-shell .adm-chain-card, .adm-shell .adm-quick-card { margin-top: 1rem; padding: 0; border: none; background: none; }
-  .adm-head-actions .adm-btn:not(.adm-btn-sm) { min-height: 44px; padding-inline: 1.25rem; }
-
-  /* ---- Drawer & tombol menu di HP ---- */
-  .adm-sidebar-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.55);
-    z-index: 55;
-  }
-
-  /* !important diperlukan karena script memberi inline style */
-  #adm-drawer-btn {
-    border: 1px solid var(--border-default) !important;
-    border-radius: 6px !important;
-    background: var(--bg-elevated) !important;
-    color: var(--text-primary) !important;
-    box-shadow: none !important;
-  }
-  body:has(.adm-sidebar.is-open) #adm-drawer-btn { left: auto !important; right: 14px; }
-
-
-  /* ============ TEMA & PANEL PRO ============ */
-  html { color-scheme: dark; }
-  html[data-theme="light"] { color-scheme: light; }
-
-  .adm-theme-btn::before { content: "☀  Terang"; }
-  html[data-theme="light"] .adm-theme-btn::before { content: "☾  Gelap"; }
-
-  .adm-insights { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0.75rem; margin-bottom: 0.75rem; }
-  .adm-shell .adm-panel + .adm-panel { margin-top: 0; }
-  .adm-shell .adm-card-title { font-size: 0.95rem; margin: 0 0 1rem; }
-
-  .adm-legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 500; color: var(--text-tertiary); }
-  .adm-legend i { width: 8px; height: 8px; border-radius: 2px; margin-left: 0.5rem; }
-  .is-issued { background: var(--accent); }
-  .adm-legend .is-revoked, .adm-bar.is-revoked { background: var(--negative); }
-
-  .adm-chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; height: 160px; }
-  .adm-chart-wait { grid-column: 1 / -1; }
-  .adm-month { display: flex; flex-direction: column; gap: 0.4rem; text-align: center; font-size: 0.75rem; color: var(--text-tertiary); }
-  .adm-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 4px; border-bottom: 1px solid var(--adm-card-border); }
-  .adm-bar { width: 14px; border-radius: 3px 3px 0 0; }
-
-  .adm-donut {
-    --pct: 0;
-    width: 132px; height: 132px; margin: 0 auto 0.75rem; border-radius: 50%;
-    display: grid; place-items: center;
-    background:
-      radial-gradient(closest-side, var(--adm-card) 74%, transparent 76%),
-      conic-gradient(var(--positive) calc(var(--pct) * 1%), var(--negative) 0);
-    font-size: 1.5rem; font-weight: 600; color: var(--text-primary);
-  }
-  .adm-donut.is-empty { background: radial-gradient(closest-side, var(--adm-card) 74%, transparent 76%), var(--border-default); }
-  .adm-donut-note { margin: 0; text-align: center; font-size: 0.8125rem; color: var(--text-tertiary); }
-
-  .adm-shell .adm-activity { margin: 0 auto 1.5rem; }
-  .adm-activity .adm-card-title { margin: 0; }
-  .adm-chip:disabled { opacity: 0.5; cursor: not-allowed; }
-  .adm-table-scroll { overflow-x: auto; }
-  .adm-table-scroll table { min-width: 480px; }
-
-  @media (max-width: 1040px) {
-    .adm-insights { grid-template-columns: minmax(0, 1fr); }
-  }
-
-  @media (max-width: 1040px) {
-    .adm-shell .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  @media (max-width: 900px) {
-    .adm-shell .adm-main { padding: 4.25rem 1rem 2rem; }
-    .adm-sidebar-backdrop.is-open { display: block; }
-  }
-
-  @media (max-width: 640px) {
-    .adm-page-head { align-items: flex-start; }
-    .adm-head-actions { width: 100%; }
-    .adm-head-actions .adm-btn { flex: 1 1 40%; }
-  }
-
-  @media (max-width: 360px) {
-    .adm-shell .adm-stats { grid-template-columns: minmax(0, 1fr); }
-  }
-</style>
+  <section class="panel is-flush">
+    <div class="panel-head">
+      <h2>Aktivitas terbaru</h2>
+      <a href="/admin/aktivitas">Lihat semua</a>
+    </div>
+    <div class="table-scroll">
+      <table class="certs-table list-table">
+        <thead><tr><th>Penerima</th><th>Acara</th><th>Kejadian</th><th>Waktu (WIB)</th></tr></thead>
+        <tbody id="recent"><tr><td colspan="4" class="muted">Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</AdminPage>
 
 <script>
-  import { ACTIVE_NETWORK } from '../../lib/networks';
+  import { ethers } from 'ethers';
   import { getProvider } from '../../lib/blockchain';
+  import { ACTIVE_NETWORK } from '../../lib/networks';
+  import { escapeHtml } from '../../lib/admin-store';
+  import { dayOf, loadEvents, monthName, showDate, type CertEvent } from '../../lib/cert-log';
 
-  interface ApiLog {
-    blockNumber: number;
-    timeStamp: number;
-    txHash: string;
-    logIndex: number;
-    topics: string[];
-    data: string;
+  const $ = (id: string) => document.getElementById(id)!;
+  const set = (id: string, text: string | number) => { $(id).textContent = String(text); };
+
+  /** Bulan ini dan sebelumnya, mis. ['2026-08', ..., '2027-01'] */
+  function lastMonths(count: number): string[] {
+    const [y, m] = dayOf(Date.now() / 1000).split('-').map(Number);
+    return Array.from({ length: count }, (_, i) =>
+      new Date(Date.UTC(y, m - count + i, 1)).toISOString().slice(0, 7));
   }
 
-  interface ApiResponse {
-    ok: boolean;
-    error?: string;
-    chain?: { name: string; chainId: number };
-    issuedCount?: number;
-    revokedCount?: number;
-    validCount?: number;
-    lastEventTs?: number;
-    issued?: ApiLog[];
-    revoked?: ApiLog[];
+  function render(events: CertEvent[]) {
+    const issued = events.filter((e) => e.kind === 'terbit');
+    const revoked = events.filter((e) => e.kind === 'cabut');
+    const months = lastMonths(6);
+    const count = (list: CertEvent[], month: string) => list.filter((e) => dayOf(e.time).startsWith(month)).length;
+
+    set('stat-total', issued.length);
+    set('stat-valid', issued.length - revoked.length);
+    set('stat-revoked', revoked.length);
+    set('stat-month', count(issued, months[5]));
+    set('stat-month-note', `Bulan lalu: ${count(issued, months[4])}`);
+
+    const data = months.map((m) => ({ m, issued: count(issued, m), revoked: count(revoked, m) }));
+    const max = Math.max(1, ...data.flatMap((d) => [d.issued, d.revoked]));
+    const bar = (value: number, kind: string) =>
+      `<span class="bar ${kind}" style="height:${(value / max) * 100}%"><b>${value || ''}</b></span>`;
+    $('chart').innerHTML = data.map((d) => `
+      <div class="chart-col" title="${monthName(d.m)}: ${d.issued} terbit, ${d.revoked} dicabut">
+        <div class="chart-bars">${bar(d.issued, 'is-issued')}${bar(d.revoked, 'is-revoked')}</div>
+        <span>${monthName(d.m, 'short')}</span>
+      </div>`).join('');
+
+    $('recent').innerHTML = events.slice(0, 7).map((e) => `
+      <tr>
+        <td data-label="Penerima" class="col-recipient">${e.certId ? `<a href="/admin/certificates/detail?id=${encodeURIComponent(e.certId)}">${escapeHtml(e.recipient)}</a>` : escapeHtml(e.recipient)}</td>
+        <td data-label="Acara">${escapeHtml(e.type)}</td>
+        <td data-label="Kejadian"><span class="status-badge ${e.kind === 'terbit' ? 'valid' : 'revoked'}">${e.kind === 'terbit' ? 'Terbit' : 'Dicabut'}</span></td>
+        <td data-label="Waktu">${showDate(e.time, true)}</td>
+      </tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada sertifikat. Terbitkan yang pertama lewat tombol Buat sertifikat.</td></tr>';
   }
 
-  function timeAgo(ms: number) {
-    const diffSec = Math.floor((Date.now() - ms) / 1000);
-    if (diffSec < 10) return 'baru saja';
-    if (diffSec < 60) return diffSec + ' detik lalu';
-    const diffMin = Math.floor(diffSec / 60);
-    if (diffMin === 1) return '1 menit lalu';
-    if (diffMin < 60) return diffMin + ' menit lalu';
-    const diffHour = Math.floor(diffMin / 60);
-    if (diffHour < 24) return diffHour + ' jam lalu';
-    const diffDay = Math.floor(diffHour / 24);
-    return diffDay + ' hari lalu';
-  }
+  loadEvents().then(render).catch((err) => {
+    const box = $('dash-error');
+    box.hidden = false;
+    box.textContent = `Data sertifikat gagal dimuat. ${err.message || ''} Muat ulang halaman untuk mencoba lagi.`;
+    $('chart').innerHTML = '<p class="muted">Data tidak tersedia.</p>';
+    $('recent').innerHTML = '<tr><td colspan="4" class="muted">Data tidak tersedia.</td></tr>';
+  });
+
+  // Status sistem: tiap baris diperiksa sendiri supaya satu kegagalan tidak menutupi yang lain
+  const provider = getProvider();
+  provider.getBlockNumber()
+    .then((n) => set('sys-block', `#${n}`))
+    .catch(() => set('sys-block', 'Tidak terhubung'));
 
   const wallet = localStorage.getItem('admin_wallet');
-  if (!wallet) window.location.href = '/admin/login';
-
-  document.getElementById('logout-btn')?.addEventListener('click', function () {
-    localStorage.removeItem('admin_wallet');
-    localStorage.removeItem('admin_connected_at');
-    window.location.href = '/admin/login';
-  });
-
-  // ============================================
-  // Drawer sidebar untuk HP
-  // ============================================
-  const sidebarEl = document.querySelector('.adm-sidebar');
-  const backdropEl = document.getElementById('adm-sidebar-backdrop');
-
-  function isMobileViewport() {
-    return window.matchMedia('(max-width: 900px)').matches;
-  }
-
-  function closeDrawer() {
-    sidebarEl?.classList.remove('is-open');
-    backdropEl?.classList.remove('is-open');
-    document.body.style.overflow = '';
-  }
-
-  function openDrawer() {
-    if (!isMobileViewport()) return;
-    sidebarEl?.classList.add('is-open');
-    backdropEl?.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function toggleDrawer() {
-    if (sidebarEl?.classList.contains('is-open')) closeDrawer();
-    else openDrawer();
-  }
-
-  backdropEl?.addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDrawer();
-  });
-  window.addEventListener('resize', () => {
-    if (!isMobileViewport()) closeDrawer();
-  });
-
-  // Tombol burger: dibuat oleh script agar tidak perlu mengubah Sidebar.astro
-  function mountDrawerButton() {
-    if (document.getElementById('adm-drawer-btn')) return;
-    const btn = document.createElement('button');
-    btn.id = 'adm-drawer-btn';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Buka menu');
-    btn.style.cssText = [
-      'position: fixed',
-      'top: 14px',
-      'left: 14px',
-      'z-index: 65',
-      'display: none',
-      'align-items: center',
-      'justify-content: center',
-      'width: 40px',
-      'height: 40px',
-      'border-radius: 12px',
-      'border: 1px solid rgba(255,255,255,0.1)',
-      'background: rgba(15,15,22,0.85)',
-      'backdrop-filter: blur(10px)',
-      'color: #fff',
-      'font-size: 18px',
-      'cursor: pointer',
-      'box-shadow: 0 6px 18px rgba(0,0,0,0.35)',
-    ].join(';');
-    btn.textContent = '☰';
-    btn.addEventListener('click', toggleDrawer);
-    document.body.appendChild(btn);
-
-    const syncVisibility = () => {
-      btn.style.display = isMobileViewport() ? 'inline-flex' : 'none';
-    };
-    syncVisibility();
-    window.addEventListener('resize', syncVisibility);
-  }
-
-  mountDrawerButton();
-
-  // ============================================
-  // Data
-  // ============================================
-  function setStat(id: string, value: string) {
-    const card = document.querySelector('[data-stat-id="' + id + '"]');
-    if (!card) return;
-    const sk = card.querySelector('.skeleton-num');
-    if (sk) {
-      const span = document.createElement('span');
-      span.className = 'stat-value';
-      span.id = id;
-      span.textContent = value;
-      sk.replaceWith(span);
-    } else {
-      const existing = card.querySelector('.stat-value');
-      if (existing) existing.textContent = value;
-    }
-  }
-
-  function setOverview(text: string) {
-    const spinner = document.getElementById('overview-spinner');
-    if (spinner) spinner.style.display = 'none';
-    const el = document.getElementById('overview-text');
-    if (el) el.textContent = text;
-  }
-
-  // ============================================
-  // Tema terang / gelap
-  // ============================================
-  document.getElementById('adm-theme-toggle')?.addEventListener('click', () => {
-    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
-  });
-
-  // ============================================
-  // Grafik, rasio, dan tabel transaksi
-  // ============================================
-  type ActivityRow = ApiLog & { type: 'issued' | 'revoked' };
-  let activity: ActivityRow[] = [];
-  let activeFilter = 'all';
-
-  function makeEl(tag: string, className = '', text = '') {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text) el.textContent = text;
-    return el;
-  }
-
-  function renderTable() {
-    const tbody = document.getElementById('adm-activity-body');
-    if (!tbody) return;
-    const rows = activity.filter((r) => activeFilter === 'all' || r.type === activeFilter).slice(0, 8);
-    tbody.replaceChildren();
-    if (!rows.length) {
-      const tr = makeEl('tr');
-      const td = makeEl('td', '', 'Belum ada transaksi') as HTMLTableCellElement;
-      td.colSpan = 4;
-      tr.append(td);
-      tbody.append(tr);
-      return;
-    }
-    for (const r of rows) {
-      const tr = makeEl('tr');
-      const event = makeEl('td');
-      event.append(makeEl('span', 'adm-badge ' + (r.type === 'issued' ? 'is-valid' : 'is-revoked'), r.type === 'issued' ? 'Terbit' : 'Dicabut'));
-      const link = makeEl('a', 'adm-mono', r.txHash.slice(0, 10) + '...' + r.txHash.slice(-6)) as HTMLAnchorElement;
-      link.href = ACTIVE_NETWORK.explorer + '/tx/' + r.txHash;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      const tx = makeEl('td');
-      tx.append(link);
-      tr.append(event, makeEl('td', '', timeAgo(Number(r.timeStamp) * 1000)), makeEl('td', 'adm-mono', String(Number(r.blockNumber))), tx);
-      tbody.append(tr);
-    }
-  }
-
-  function renderChart() {
-    const chart = document.getElementById('adm-chart');
-    if (!chart) return;
-    const now = new Date();
-    const months = Array.from({ length: 6 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 5 + i, 1));
-    const counts = months.map((m) => {
-      const inMonth = activity.filter((r) => {
-        const d = new Date(Number(r.timeStamp) * 1000);
-        return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
-      });
-      return {
-        label: m.toLocaleString('id-ID', { month: 'short' }),
-        issued: inMonth.filter((r) => r.type === 'issued').length,
-        revoked: inMonth.filter((r) => r.type === 'revoked').length,
-      };
-    });
-    const max = Math.max(1, ...counts.map((c) => Math.max(c.issued, c.revoked)));
-    chart.replaceChildren();
-    for (const c of counts) {
-      const col = makeEl('div', 'adm-month');
-      const bars = makeEl('div', 'adm-bars');
-      for (const type of ['issued', 'revoked'] as const) {
-        const bar = makeEl('span', 'adm-bar is-' + type);
-        bar.style.height = (c[type] / max) * 100 + '%';
-        bar.title = c.label + ': ' + c[type] + ' ' + type;
-        bars.append(bar);
-      }
-      col.append(bars, makeEl('span', '', c.label));
-      chart.append(col);
-    }
-  }
-
-  function renderDonut(valid: number, total: number) {
-    const donut = document.getElementById('adm-donut');
-    const value = document.getElementById('adm-donut-value');
-    const note = document.getElementById('adm-donut-note');
-    const pct = total ? Math.round((valid / total) * 100) : 0;
-    donut?.style.setProperty('--pct', String(pct));
-    donut?.classList.toggle('is-empty', !total);
-    if (value) value.textContent = total ? pct + '%' : '—';
-    if (note) note.textContent = total ? valid + ' dari ' + total + ' sertifikat masih aktif' : 'Belum ada sertifikat';
-  }
-
-  function renderInsights(body: ApiResponse) {
-    activity = [
-      ...(body.issued ?? []).map((l) => ({ ...l, type: 'issued' as const })),
-      ...(body.revoked ?? []).map((l) => ({ ...l, type: 'revoked' as const })),
-    ].sort((a, b) => Number(b.timeStamp) - Number(a.timeStamp));
-    renderTable();
-    renderChart();
-    renderDonut(body.validCount ?? 0, body.issuedCount ?? 0);
-    const exportBtn = document.getElementById('adm-export') as HTMLButtonElement | null;
-    if (exportBtn) exportBtn.disabled = !activity.length;
-  }
-
-  function renderUnavailable() {
-    const chart = document.getElementById('adm-chart');
-    chart?.replaceChildren(makeEl('span', 'adm-chart-wait', 'Data tidak tersedia'));
-    const note = document.getElementById('adm-donut-note');
-    if (note) note.textContent = 'Data tidak tersedia';
-    const td = document.querySelector('#adm-activity-body td');
-    if (td) td.textContent = 'Data tidak tersedia';
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      activeFilter = chip.dataset.filter || 'all';
-      document.querySelectorAll('[data-filter]').forEach((c) => c.classList.toggle('is-active', c === chip));
-      renderTable();
-    });
-  });
-
-  document.getElementById('adm-export')?.addEventListener('click', () => {
-    const lines = ['event,time,block,tx_hash', ...activity.map((r) =>
-      [r.type, new Date(Number(r.timeStamp) * 1000).toISOString(), Number(r.blockNumber), r.txHash].join(','))];
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'certificate-activity.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-
-  async function load() {
-    try {
-      const res = await fetch('/api/certificates', { headers: { accept: 'application/json' } });
-      const body = (await res.json()) as ApiResponse;
-
-      if (!body.ok) {
-        setOverview('Gagal memuat: ' + (body.error || 'unknown'));
-        renderUnavailable();
-        return;
-      }
-
-      const chainEl = document.getElementById('chain-network');
-      if (chainEl && body.chain) chainEl.textContent = body.chain.name;
-      const chainIdEl = document.getElementById('chain-id-value');
-      if (chainIdEl && body.chain) chainIdEl.textContent = String(body.chain.chainId);
-
-      const total = body.issuedCount ?? 0;
-      const revoked = body.revokedCount ?? 0;
-      const valid = body.validCount ?? 0;
-
-      setStat('stat-total', String(total));
-      setStat('stat-valid', String(valid));
-      setStat('stat-revoked', String(revoked));
-      setStat(
-        'stat-last-event',
-        body.lastEventTs && body.lastEventTs > 0 ? timeAgo(body.lastEventTs * 1000) : '—'
-      );
-
-      setOverview(total + ' total · ' + valid + ' aktif · ' + revoked + ' dicabut');
-
-      renderInsights(body);
-
-      const syncedEl = document.getElementById('last-synced');
-      if (syncedEl) syncedEl.textContent = 'baru saja';
-    } catch (e: any) {
-      setOverview('Gagal memuat: ' + (e?.message || 'network error'));
-      renderUnavailable();
-    }
-  }
-
-  // Wallet dan blok terbaru di kartu jaringan
   if (wallet) {
-    const walletValue = document.getElementById('wallet-value');
-    if (walletValue) walletValue.textContent = wallet.slice(0, 6) + '...' + wallet.slice(-4);
-    document.getElementById('copy-wallet-btn')?.setAttribute('data-copy', wallet);
-    document.getElementById('wallet-etherscan')?.setAttribute('href', ACTIVE_NETWORK.explorer + '/address/' + wallet);
+    provider.getBalance(wallet)
+      .then((wei) => {
+        const balance = Number(ethers.formatEther(wei));
+        set('sys-balance', `${balance.toLocaleString('id-ID', { maximumFractionDigits: 4 })} ${ACTIVE_NETWORK.currency}`);
+        if (balance === 0) $('sys-balance').classList.add('is-bad');
+      })
+      .catch(() => set('sys-balance', 'Tidak terbaca'));
   }
-  getProvider().getBlockNumber().then((block) => {
-    const el = document.getElementById('latest-block');
-    if (el) el.textContent = '#' + block;
-  }).catch(() => {});
 
-  load();
+  fetch('/api/penerbit', { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((b) => set('sys-db', b.ok ? `${b.data.length} lembaga` : b.error))
+    .catch(() => set('sys-db', 'Tidak terhubung'));
 </script>

@@ -1,98 +1,94 @@
 ---
-// Kerangka halaman Buat Massal, Template, dan Pengaturan.
+// Kerangka semua halaman admin: menu kiri, bilah atas, judul, dan toast.
 import '../styles/admin.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Sidebar from './Sidebar.astro';
+import { ACTIVE_NETWORK as net } from '../lib/networks';
 
 interface Props {
   title: string;
   active: string;
   heading?: string;
-  sub: string;
-  /** Halaman yang sudah punya judul dan toast sendiri */
-  bare?: boolean;
+  sub?: string;
 }
 
-const { title, active, heading, sub, bare = false } = Astro.props;
+const { title, active, heading = title, sub = '' } = Astro.props;
 ---
 
-<BaseLayout title={`${title} — Akim Certificate`} description={sub}>
+<BaseLayout title={`${title} — Admin Akim Certificate`} description={sub} hideChrome={true}>
   <div class="admin-shell" id="admin-shell">
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-
-    <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
-      <div class="sidebar-inner">
-        <Sidebar active={active} />
-      </div>
+    <aside class="sidebar-aside" id="sidebar-aside">
+      <Sidebar active={active} />
     </aside>
 
-    <button type="button" class="btn-sidebar-edge" id="sidebar-toggle-btn" aria-label="Buka atau tutup sidebar" aria-expanded="true">
-      <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
-    </button>
+    <div class="admin-col">
+      <header class="topbar">
+        <button type="button" class="top-btn" id="sidebar-toggle-btn" aria-label="Buka atau tutup menu" aria-controls="sidebar-aside" aria-expanded="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <form class="top-search" action="/admin/certificates" method="get" role="search">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4" /></svg>
+          <input type="search" name="q" placeholder="Cari nama, acara, atau ID" aria-label="Cari sertifikat" autocomplete="off" />
+        </form>
+        <span class="top-title">{title}</span>
+        <div class="top-right">
+          <span class={`top-net${net.testnet ? ' is-test' : ''}`} title={net.note}>{net.testnet ? `Uji coba: ${net.name}` : net.label}</span>
+          <button type="button" class="top-wallet" id="top-wallet" title="Salin alamat wallet">—</button>
+          <button type="button" class="top-btn" id="top-theme" aria-label="Ganti mode terang atau gelap" title="Mode terang / gelap">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /></svg>
+          </button>
+        </div>
+      </header>
 
-    <main class="admin-main">
-      <div class="content-container">
-        {!bare && (
+      <div class="admin-main">
+        <div class="content-container">
           <header class="page-head">
-            <p class="page-label">Admin</p>
-            <h1>{heading}</h1>
-            <p class="page-sub">{sub}</p>
+            <div>
+              <h1>{heading}</h1>
+              {sub && <p class="page-sub">{sub}</p>}
+            </div>
+            <slot name="actions" />
           </header>
-        )}
-        <slot />
-        {!bare && <div class="toast" id="toast" role="status" aria-live="polite"></div>}
+          <slot />
+        </div>
       </div>
-    </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 </BaseLayout>
 
 <script>
-  if (!localStorage.getItem('admin_wallet')) {
-    window.location.href = '/admin/login';
-  }
+  const wallet = localStorage.getItem('admin_wallet');
+  if (!wallet) window.location.href = '/admin/login';
 
+  // ---------- Menu ----------
   const shell = document.getElementById('admin-shell');
-  const toggle = document.getElementById('sidebar-toggle-btn') as HTMLButtonElement | null;
-  const arrow = document.getElementById('sidebar-arrow-icon');
-  const aside = document.getElementById('sidebar-aside');
+  const toggle = document.getElementById('sidebar-toggle-btn');
   const backdrop = document.getElementById('sidebar-backdrop');
   const KEY = 'akim_admin_sidebar_collapsed';
+  const mobile = window.matchMedia('(max-width: 900px)');
   let collapsed = localStorage.getItem(KEY) === 'true';
-  let mobileOpen = false;
-  const isMobile = () => window.innerWidth <= 900;
-
-  function place() {
-    if (!toggle) return;
-    toggle.style.left =
-      isMobile() || collapsed || !aside
-        ? '14px'
-        : `${Math.max(14, Math.round(aside.getBoundingClientRect().right - 15))}px`;
-  }
+  let open = false;
 
   function sync() {
-    const mobile = isMobile();
-    shell?.classList.toggle('is-collapsed', !mobile && collapsed);
-    aside?.classList.toggle('mobile-open', mobile && mobileOpen);
-    backdrop?.classList.toggle('open', mobile && mobileOpen);
-    const expanded = mobile ? mobileOpen : !collapsed;
-    toggle?.setAttribute('aria-expanded', String(expanded));
-    if (arrow) arrow.textContent = expanded ? '‹' : '›';
-    place();
-    window.setTimeout(place, 240);
+    shell?.classList.toggle('is-collapsed', !mobile.matches && collapsed);
+    shell?.classList.toggle('is-open', mobile.matches && open);
+    document.body.style.overflow = mobile.matches && open ? 'hidden' : '';
+    toggle?.setAttribute('aria-expanded', String(mobile.matches ? open : !collapsed));
   }
-
   toggle?.addEventListener('click', () => {
-    if (isMobile()) mobileOpen = !mobileOpen;
-    else {
-      collapsed = !collapsed;
-      localStorage.setItem(KEY, String(collapsed));
-    }
+    if (mobile.matches) open = !open;
+    else localStorage.setItem(KEY, String((collapsed = !collapsed)));
     sync();
   });
-  backdrop?.addEventListener('click', () => { mobileOpen = false; sync(); });
-  window.addEventListener('resize', () => { if (!isMobile()) mobileOpen = false; sync(); });
+  const close = () => { open = false; sync(); };
+  backdrop?.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) close(); });
+  mobile.addEventListener('change', close);
   sync();
 
+  // ---------- Toast ----------
   let timer: number | undefined;
   (window as any).pageToast = (message: string) => {
     const el = document.getElementById('toast');
@@ -102,4 +98,23 @@ const { title, active, heading, sub, bare = false } = Astro.props;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => el.classList.remove('show'), 2400);
   };
+
+  // ---------- Wallet dan tema ----------
+  const walletBtn = document.getElementById('top-wallet');
+  if (walletBtn && wallet) {
+    walletBtn.textContent = `${wallet.slice(0, 6)}...${wallet.slice(-4)}`;
+    walletBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(wallet);
+        (window as any).pageToast('Alamat wallet disalin');
+      } catch {
+        (window as any).pageToast('Gagal menyalin');
+      }
+    });
+  }
+  document.getElementById('top-theme')?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
 </script>

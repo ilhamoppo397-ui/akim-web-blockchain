@@ -4,43 +4,32 @@ import { ACTIVE_NETWORK } from '../../lib/networks';
 import AdminPage from '../../components/AdminPage.astro';
 ---
 
-<AdminPage title="Verifikasi" active="verify" sub={`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`} bare>
-  <div class="container">
-    <header class="page-header">
-      <a href="/certificate" class="back-link">← Certificate</a>
-      <p class="page-label">Verification</p>
-      <h1>Certificate Verification</h1>
-      <p class="page-lead">
-        Verify the authenticity of a digital certificate recorded on the blockchain.
-      </p>
-    </header>
-
+<AdminPage title="Verifikasi" active="verify" sub="Cek ID sertifikat langsung ke blockchain, termasuk sertifikat lama di Sepolia.">
+  <div class="verify-wrap">
     <div id="verify-result">
       <div id="empty-state">
         <div class="empty-card">
-          <h2>Verify a Certificate</h2>
-          <p>Masukin Certificate ID untuk verifikasi keaslian sertifikat.</p>
+          <h2>Cek sertifikat</h2>
+          <p>Masukkan ID yang tertera di sertifikat.</p>
           <form id="verify-form" class="verify-form">
             <label>
-              <span>Certificate ID</span>
+              <span>ID sertifikat</span>
               <input
                 type="text"
                 id="certificate-id"
-                placeholder="CERT-2026-A7K9M2"
+                placeholder="CERT-2026-XXXXXX"
                 autocomplete="off"
                 spellcheck="false"
                 required
               />
             </label>
-            <button type="submit" class="btn">Verify Certificate →</button>
+            <button type="submit" class="btn">Cek sertifikat</button>
           </form>
-          <p class="hint">Contoh: <code>CERT-2026-A7K9M2</code></p>
+          
         </div>
       </div>
     </div>
   </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </AdminPage>
 
 <style is:global>
@@ -482,16 +471,16 @@ import AdminPage from '../../components/AdminPage.astro';
       if (btn) {
         btn.classList.add('copied');
         const original = btn.textContent;
-        btn.textContent = '✓ Copied';
+        btn.textContent = '✓ Tersalin';
         setTimeout(() => {
           btn.classList.remove('copied');
           btn.textContent = original;
         }, 2000);
       }
-      showToast('Copied!');
+      showToast('Tersalin');
     } catch (e) {
       console.warn('Copy failed:', e);
-      showToast('Gagal copy. Coba manual.');
+      showToast('Gagal menyalin. Salin manual.');
     }
   }
 
@@ -522,9 +511,9 @@ import AdminPage from '../../components/AdminPage.astro';
     if (!resultEl) return;
     resultEl.innerHTML = `
       <div class="loading-state" role="status" aria-live="polite">
-        <div class="loading-step active" data-step="1"><div class="step-icon">1</div><span>Verifying certificate...</span></div>
-        <div class="loading-step" data-step="2"><div class="step-icon">2</div><span>Checking blockchain record...</span></div>
-        <div class="loading-step" data-step="3"><div class="step-icon">3</div><span>Verifying smart contract data...</span></div>
+        <div class="loading-step active" data-step="1"><div class="step-icon">1</div><span>Membaca ID sertifikat...</span></div>
+        <div class="loading-step" data-step="2"><div class="step-icon">2</div><span>Mencari catatan di blockchain...</span></div>
+        <div class="loading-step" data-step="3"><div class="step-icon">3</div><span>Memeriksa status sertifikat...</span></div>
       </div>
     `;
   }
@@ -546,13 +535,13 @@ import AdminPage from '../../components/AdminPage.astro';
     setPageMetaDescription(`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`);
     resultEl.innerHTML = `
       <div class="empty-card">
-        <h2>Verify a Certificate</h2>
-        <p>Masukin Certificate ID untuk verifikasi keaslian sertifikat.</p>
+        <h2>Cek sertifikat</h2>
+        <p>Masukkan ID yang tertera di sertifikat.</p>
         <form id="verify-form" class="verify-form">
-          <label><span>Certificate ID</span><input type="text" id="certificate-id" placeholder="CERT-2026-A7K9M2" autocomplete="off" spellcheck="false" required /></label>
-          <button type="submit" class="btn">Verify Certificate →</button>
+          <label><span>ID sertifikat</span><input type="text" id="certificate-id" placeholder="CERT-2026-XXXXXX" autocomplete="off" spellcheck="false" required /></label>
+          <button type="submit" class="btn">Cek sertifikat</button>
         </form>
-        <p class="hint">Contoh: <code>CERT-2026-A7K9M2</code></p>
+        
       </div>
     `;
     bindForm();
@@ -570,11 +559,11 @@ import AdminPage from '../../components/AdminPage.astro';
           <div class="title">TIDAK VALID</div>
           <div class="subtitle">${escape(message)}</div>
         </div>
-        <div class="actions-row"><button class="btn-secondary" id="try-again-btn">Verify Another Certificate</button></div>
+        <div class="actions-row"><button class="btn-secondary" id="try-again-btn">Cek sertifikat lain</button></div>
       </div>
     `;
     document.getElementById('try-again-btn')?.addEventListener('click', () => {
-      window.history.pushState({}, '', '/certificate/verify');
+      window.history.pushState({}, '', '/admin/verify');
       renderEmpty();
     });
   }
@@ -582,19 +571,19 @@ import AdminPage from '../../components/AdminPage.astro';
   function renderInvalidFormat(certId) {
     if (!resultEl) return;
     setPageTitle(`Invalid Certificate ID | Akim`);
-    setPageMetaDescription('Certificate ID tidak sesuai format CERT-YYYY-XXXXXX.');
+    setPageMetaDescription('Certificate ID tidak sesuai format CERT-2026-XXXXXX.');
     resultEl.innerHTML = `
       <div class="result-wrap">
         <div class="status-card-big invalid">
           <div class="icon-wrap">${ICON_X}</div>
           <div class="title">FORMAT SALAH</div>
-          <div class="subtitle">Certificate ID <strong>${escape(certId)}</strong> tidak sesuai format. Format yang benar: <code>CERT-YYYY-XXXXXX</code>.</div>
+          <div class="subtitle">Certificate ID <strong>${escape(certId)}</strong> tidak sesuai format. Format yang benar: <code>CERT-2026-XXXXXX</code>.</div>
         </div>
-        <div class="actions-row"><button class="btn-secondary" id="try-again-btn">Verify Another Certificate</button></div>
+        <div class="actions-row"><button class="btn-secondary" id="try-again-btn">Cek sertifikat lain</button></div>
       </div>
     `;
     document.getElementById('try-again-btn')?.addEventListener('click', () => {
-      window.history.pushState({}, '', '/certificate/verify');
+      window.history.pushState({}, '', '/admin/verify');
       renderEmpty();
     });
   }
@@ -624,8 +613,8 @@ import AdminPage from '../../components/AdminPage.astro';
   function renderResult(d) {
     if (!resultEl) return;
     const isRevoked = d.revoked;
-    let cardClass = 'valid'; let icon = ICON_CHECK; let title = 'VALID'; let subtitle = 'Sertifikat ini asli dan terverifikasi di blockchain.'; let titleStatus = 'Verified';
-    if (isRevoked) { cardClass = 'revoked'; icon = ICON_ALERT; title = 'DICABUT'; subtitle = 'Sertifikat ini sudah dicabut oleh issuer. Data masih tercatat di blockchain tapi statusnya tidak valid lagi.'; titleStatus = 'Revoked'; }
+    let cardClass = 'valid'; let icon = ICON_CHECK; let title = 'VALID'; let subtitle = `Tercatat di ${escape(getNetworkLabel())} atas nama ${escape(d.issuer)}.`; let titleStatus = 'Verified';
+    if (isRevoked) { cardClass = 'revoked'; icon = ICON_ALERT; title = 'DICABUT'; subtitle = 'Sertifikat ini sudah dicabut oleh penerbit dan tidak berlaku lagi.'; titleStatus = 'Revoked'; }
 
     setPageTitle(`Certificate ${d.certificateId} — ${titleStatus} | Akim`);
     setPageMetaDescription(`Certificate ${d.certificateId} untuk ${d.recipientName} — ${d.certificateType}. ${titleStatus} on ${getNetworkLabel()}.`);
@@ -646,49 +635,49 @@ import AdminPage from '../../components/AdminPage.astro';
           <div class="subtitle">${subtitle}</div>
         </div>
         <div class="section">
-          <p class="section-title">Certificate Information</p>
+          <p class="section-title">Data sertifikat</p>
           <div class="info-card">
-            <div class="info-row"><span class="info-label">Certificate ID</span><span class="info-value mono hash"><span>${escape(d.certificateId)}</span><button class="copy-btn" data-copy="${escape(d.certificateId)}">Copy</button></span></div>
-            <div class="info-row"><span class="info-label">Recipient</span><span class="info-value">${escape(d.recipientName)}</span></div>
-            <div class="info-row"><span class="info-label">Certificate</span><span class="info-value">${escape(d.certificateType)}</span></div>
-            <div class="info-row"><span class="info-label">Issuer</span><span class="info-value">${escape(d.issuer)}</span></div>
-            <div class="info-row"><span class="info-label">Issued</span><span class="info-value">${formatDate(d.issuedAt)}</span></div>
-            <div class="info-row"><span class="info-label">Status</span><span class="info-value"><span class="status-badge ${isRevoked ? 'revoked' : 'valid'}">${isRevoked ? 'REVOKED' : 'VALID'}</span></span></div>
+            <div class="info-row"><span class="info-label">ID</span><span class="info-value mono hash"><span>${escape(d.certificateId)}</span><button class="copy-btn" data-copy="${escape(d.certificateId)}">Salin</button></span></div>
+            <div class="info-row"><span class="info-label">Penerima</span><span class="info-value">${escape(d.recipientName)}</span></div>
+            <div class="info-row"><span class="info-label">Sertifikat</span><span class="info-value">${escape(d.certificateType)}</span></div>
+            <div class="info-row"><span class="info-label">Penerbit</span><span class="info-value">${escape(d.issuer)}</span></div>
+            <div class="info-row"><span class="info-label">Diterbitkan</span><span class="info-value">${formatDate(d.issuedAt)}</span></div>
+            <div class="info-row"><span class="info-label">Status</span><span class="info-value"><span class="status-badge ${isRevoked ? 'revoked' : 'valid'}">${isRevoked ? 'DICABUT' : 'VALID'}</span></span></div>
           </div>
         </div>
         <div class="section">
-          <p class="section-title">Blockchain Verification ${testnet ? '<span class="testnet-badge">Testnet</span>' : ''}</p>
+          <p class="section-title">Bukti di blockchain ${testnet ? '<span class="testnet-badge">Uji coba</span>' : ''}</p>
           <div class="info-card">
-            <div class="info-row"><span class="info-label">Network</span><span class="info-value mono">${escape(networkLabel)}</span></div>
-            <div class="info-row"><span class="info-label">Certificate Hash</span><span class="info-value mono hash"><span title="${escape(fullHash)}">${escape(shorten(fullHash))}</span><button class="copy-btn" data-copy="${escape(fullHash)}">Copy</button></span></div>
-            <div class="info-row"><span class="info-label">Contract Address</span><span class="info-value mono hash"><span title="${escape(fullContract)}">${escape(shorten(fullContract))}</span><button class="copy-btn" data-copy="${escape(fullContract)}">Copy</button></span></div>
-            <div class="info-row" id="tx-hash-row"><span class="info-label">Transaction Hash</span><span class="info-value mono" id="tx-hash-value"><span class="tx-loading">Loading...</span></span></div>
-            <div class="info-row"><span class="info-label">Trust</span><span class="info-value">✓ Verified on blockchain ${contractLink ? `<div class="link-row"><a class="link-inline" href="${contractLink}" target="_blank" rel="noopener">View Contract ↗</a></div>` : ''}</span></div>
+            <div class="info-row"><span class="info-label">Jaringan</span><span class="info-value mono">${escape(networkLabel)}</span></div>
+            <div class="info-row"><span class="info-label">Hash sertifikat</span><span class="info-value mono hash"><span title="${escape(fullHash)}">${escape(shorten(fullHash))}</span><button class="copy-btn" data-copy="${escape(fullHash)}">Salin</button></span></div>
+            <div class="info-row"><span class="info-label">Alamat kontrak</span><span class="info-value mono hash"><span title="${escape(fullContract)}">${escape(shorten(fullContract))}</span><button class="copy-btn" data-copy="${escape(fullContract)}">Salin</button></span></div>
+            <div class="info-row" id="tx-hash-row"><span class="info-label">Hash transaksi</span><span class="info-value mono" id="tx-hash-value"><span class="tx-loading">Memuat...</span></span></div>
+            <div class="info-row"><span class="info-label">Kontrak</span><span class="info-value">${contractLink ? `<div class="link-row"><a class="link-inline" href="${contractLink}" target="_blank" rel="noopener">Lihat kontrak</a></div>` : ''}</span></div>
           </div>
         </div>
         <div class="section">
-          <p class="section-title">Verify with QR</p>
+          <p class="section-title">QR verifikasi</p>
           <div class="info-card">
             <div class="qr-flex">
               <div class="qr-image-wrap"><canvas id="qr-canvas" aria-label="QR code untuk verifikasi sertifikat ${escape(d.certificateId)}"></canvas></div>
               <div class="qr-info">
-                <p class="qr-caption">Scan QR code untuk membuka halaman verifikasi sertifikat ini.</p>
+                <p class="qr-caption">Pindai untuk membuka halaman publiknya.</p>
                 <p class="qr-id">${escape(d.certificateId)}</p>
                 <div class="actions-row">
-                  <button class="btn-secondary" id="download-pdf-btn">Download PDF</button>
-                  <button class="btn-secondary" id="download-qr-btn">Download QR</button>
-                  <button class="btn-secondary" id="share-btn">Share Certificate</button>
-                  <button class="btn-secondary" id="copy-link-btn">Copy Verification Link</button>
+                  <button class="btn-secondary" id="download-pdf-btn">Unduh PDF</button>
+                  <button class="btn-secondary" id="download-qr-btn">Unduh QR</button>
+                  <button class="btn-secondary" id="share-btn">Bagikan</button>
+                  <button class="btn-secondary" id="copy-link-btn">Salin tautan</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
         <div class="section">
-          <p class="section-title">Verify another certificate</p>
+          <p class="section-title">Cek sertifikat lain</p>
           <form id="verify-form" class="verify-form">
-            <label><span>Certificate ID</span><input type="text" id="certificate-id" placeholder="CERT-2026-A7K9M2" autocomplete="off" spellcheck="false" required /></label>
-            <button type="submit" class="btn">Verify →</button>
+            <label><span>ID sertifikat</span><input type="text" id="certificate-id" placeholder="CERT-2026-XXXXXX" autocomplete="off" spellcheck="false" required /></label>
+            <button type="submit" class="btn">Cek</button>
           </form>
         </div>
       </div>
@@ -708,7 +697,7 @@ import AdminPage from '../../components/AdminPage.astro';
     document.getElementById('share-btn')?.addEventListener('click', async () => {
       const shareData = { title: `Certificate ${d.certificateId}`, text: `${d.recipientName} — ${d.certificateType}`, url: verifyUrl };
       if (navigator.share) {
-        try { await navigator.share(shareData); showToast('Certificate link ready to share.'); } catch (e) {}
+        try { await navigator.share(shareData); } catch (e) {}
       } else { copyToClipboard(verifyUrl); }
     });
 
@@ -722,16 +711,16 @@ import AdminPage from '../../components/AdminPage.astro';
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       const originalText = btn.textContent;
-      btn.textContent = 'Generating PDF...';
+      btn.textContent = 'Membuat PDF...';
       try {
         let txHash: string | null = null;
         try { txHash = await getCertificateTxHash(cert.certificateId, shownChain); } catch {}
         const verifyUrl = getVerifyUrl(cert.certificateId);
         await generateCertificatePDF({ certificateId: cert.certificateId, recipientName: cert.recipientName, certificateType: cert.certificateType, issuer: cert.issuer, issuedAt: cert.issuedAt, certificateHash: cert.certificateHash, revoked: cert.revoked }, { txHash, verifyUrl, chainId: shownChain });
-        showToast('PDF downloaded.');
+        showToast('PDF terunduh.');
       } catch (err) {
         console.error('PDF generation failed:', err);
-        showToast('Gagal generate PDF. Coba lagi.');
+        showToast('PDF gagal dibuat. Coba lagi.');
       } finally {
         btn.disabled = false;
         btn.textContent = originalText;
@@ -744,11 +733,11 @@ import AdminPage from '../../components/AdminPage.astro';
     if (!txValueEl) return;
     try {
       const txHash = await getCertificateTxHash(certificateId, shownChain);
-      if (!txHash) { txValueEl.innerHTML = '<span class="tx-muted">Not available</span>'; return; }
+      if (!txHash) { txValueEl.innerHTML = '<span class="tx-muted">Tidak tersedia</span>'; return; }
       const etherscanBase = getEtherscanBase();
       const txLink = etherscanBase ? `${etherscanBase}/tx/${txHash}` : '';
       txValueEl.classList.add('hash');
-      txValueEl.innerHTML = `<span title="${escape(txHash)}">${escape(shorten(txHash))}</span><button class="copy-btn" data-copy="${escape(txHash)}">Copy</button>${txLink ? `<div class="link-row"><a class="link-inline" href="${txLink}" target="_blank" rel="noopener">View Transaction ↗</a></div>` : ''}`;
+      txValueEl.innerHTML = `<span title="${escape(txHash)}">${escape(shorten(txHash))}</span><button class="copy-btn" data-copy="${escape(txHash)}">Salin</button>${txLink ? `<div class="link-row"><a class="link-inline" href="${txLink}" target="_blank" rel="noopener">Lihat transaksi</a></div>` : ''}`;
       txValueEl.querySelectorAll('.copy-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const value = (btn as HTMLElement).dataset.copy || '';
@@ -757,7 +746,7 @@ import AdminPage from '../../components/AdminPage.astro';
       });
     } catch (e) {
       console.warn('loadTxHash failed:', e);
-      txValueEl.innerHTML = `<span class="tx-muted">Temporarily unavailable</span><button class="copy-btn" id="retry-tx-btn">Retry</button>`;
+      txValueEl.innerHTML = `<span class="tx-muted">Belum bisa dimuat</span><button class="copy-btn" id="retry-tx-btn">Coba lagi</button>`;
       document.getElementById('retry-tx-btn')?.addEventListener('click', () => loadTxHash(certificateId));
     }
   }
@@ -769,7 +758,7 @@ import AdminPage from '../../components/AdminPage.astro';
     document.getElementById('download-qr-btn')?.addEventListener('click', () => {
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a'); a.href = url; a.download = `${certId}-qr.png`; a.click();
-      showToast('QR code downloaded.');
+      showToast('QR terunduh.');
     });
   }
 
@@ -811,7 +800,7 @@ import AdminPage from '../../components/AdminPage.astro';
     if (!result.ok || !result.cert) {
       const errMsg = result.error || '';
       if (errMsg !== 'Certificate not found') { renderVerificationError(errMsg || 'Gagal memeriksa blockchain.'); }
-      else { renderNotFound(`Certificate dengan ID "${certificateId}" tidak ditemukan di blockchain.`, certificateId); }
+      else { renderNotFound(`Sertifikat dengan ID "${certificateId}" tidak ditemukan di blockchain.`, certificateId); }
       return;
     }
     shownChain = result.chainId || BLOCKCHAIN_CONFIG.chainId;
@@ -830,8 +819,3 @@ import AdminPage from '../../components/AdminPage.astro';
     else renderEmpty();
   });
 </script>
-<script>
-  // daftar-admin: admin kembali ke Daftar Sertifikat
-  if (localStorage.getItem("admin_wallet")) document.querySelector(".back-link")?.setAttribute("href", "/admin/certificates");
-</script>
-

@@ -1,0 +1,91 @@
+---
+import AdminPage from '../../components/AdminPage.astro';
+---
+
+<AdminPage title="Laporan" active="laporan" sub="Rekap sertifikat per acara, siap dicetak atau diunduh.">
+  <div slot="actions" class="row-actions no-print">
+    <button type="button" class="btn-secondary" id="rep-export" disabled>Unduh CSV</button>
+    <button type="button" class="btn-secondary" id="rep-print">Cetak</button>
+  </div>
+
+  <section class="controls no-print">
+    <label class="date-field">Periode
+      <select id="rep-period" class="filter-select"><option value="">Semua waktu</option></select>
+    </label>
+  </section>
+
+  <dl class="stats">
+    <div><dt>Terbit</dt><dd id="rep-issued">—</dd></div>
+    <div><dt>Dicabut</dt><dd id="rep-revoked">—</dd></div>
+    <div><dt>Acara</dt><dd id="rep-types">—</dd></div>
+    <div><dt>Nama penerima berbeda</dt><dd id="rep-people">—</dd></div>
+  </dl>
+
+  <h2 class="section-title" id="rep-title">Semua waktu</h2>
+  <div class="table-scroll">
+    <table class="certs-table list-table">
+      <thead><tr><th>Acara</th><th class="num">Terbit</th><th class="num">Dicabut</th><th>Terbit pertama</th><th>Terbit terakhir</th></tr></thead>
+      <tbody id="rep-rows"><tr><td colspan="5" class="muted">Memuat...</td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted">"Dicabut" dihitung dari waktu pencabutan, jadi bisa berasal dari sertifikat yang terbit di periode lain.</p>
+</AdminPage>
+
+<script>
+  import { escapeHtml } from '../../lib/admin-store';
+  import { dayOf, downloadCsv, loadEvents, monthName, showDate, type CertEvent } from '../../lib/cert-log';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const period = $<HTMLSelectElement>('rep-period');
+  let events: CertEvent[] = [];
+  let rows: { type: string; issued: number; revoked: number; first: number; last: number }[] = [];
+
+  function render() {
+    const list = events.filter((e) => dayOf(e.time).startsWith(period.value));
+    const issued = list.filter((e) => e.kind === 'terbit');
+    const byType = new Map<string, (typeof rows)[number]>();
+    for (const e of list) {
+      const row = byType.get(e.type) || { type: e.type, issued: 0, revoked: 0, first: 0, last: 0 };
+      if (e.kind === 'cabut') row.revoked++;
+      else {
+        row.issued++;
+        row.first = row.first ? Math.min(row.first, e.time) : e.time;
+        row.last = Math.max(row.last, e.time);
+      }
+      byType.set(e.type, row);
+    }
+    rows = [...byType.values()].sort((a, b) => b.issued - a.issued || a.type.localeCompare(b.type));
+
+    $('rep-issued').textContent = String(issued.length);
+    $('rep-revoked').textContent = String(list.length - issued.length);
+    $('rep-types').textContent = String(rows.length);
+    $('rep-people').textContent = String(new Set(issued.map((e) => e.recipient.trim().toLowerCase())).size);
+    $('rep-title').textContent = period.selectedOptions[0].text;
+    $('rep-rows').innerHTML = rows.map((r) => `
+      <tr>
+        <td data-label="Acara" class="col-recipient">${escapeHtml(r.type)}</td>
+        <td data-label="Terbit" class="num">${r.issued}</td>
+        <td data-label="Dicabut" class="num">${r.revoked}</td>
+        <td data-label="Terbit pertama">${r.first ? showDate(r.first) : '—'}</td>
+        <td data-label="Terbit terakhir">${r.last ? showDate(r.last) : '—'}</td>
+      </tr>`).join('') || '<tr><td colspan="5" class="muted">Tidak ada sertifikat di periode ini.</td></tr>';
+    $<HTMLButtonElement>('rep-export').disabled = !rows.length;
+  }
+
+  period.addEventListener('change', render);
+  $('rep-print').addEventListener('click', () => window.print());
+  $('rep-export').addEventListener('click', () => downloadCsv(`laporan-${period.value || 'semua'}.csv`, [
+    ['Acara', 'Terbit', 'Dicabut', 'Terbit pertama', 'Terbit terakhir'],
+    ...rows.map((r) => [r.type, r.issued, r.revoked, r.first ? dayOf(r.first) : '', r.last ? dayOf(r.last) : '']),
+  ]));
+
+  loadEvents().then((list) => {
+    events = list;
+    const months = [...new Set(events.map((e) => dayOf(e.time).slice(0, 7)))];
+    for (const y of new Set(months.map((m) => m.slice(0, 4)))) period.add(new Option(`Tahun ${y}`, y));
+    for (const m of months) period.add(new Option(monthName(m), m));
+    render();
+  }).catch((err) => {
+    $('rep-rows').innerHTML = `<tr><td colspan="5" class="is-bad">Gagal memuat. ${escapeHtml(err.message || '')}</td></tr>`;
+  });
+</script>

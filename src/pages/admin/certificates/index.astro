@@ -1,88 +1,35 @@
 ---
+import AdminPage from '../../../components/AdminPage.astro';
 import { ACTIVE_NETWORK } from '../../../lib/networks';
-import '../../../styles/admin.css';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Sidebar from '../../../components/Sidebar.astro';
 ---
 
-<BaseLayout title="Daftar Sertifikat — Akim Certificate" description={`Kelola semua sertifikat digital yang terbit di ${ACTIVE_NETWORK.label}.`} hideChrome={true}>
-  <div class="admin-shell" id="admin-shell">
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-
-    <aside class="sidebar-aside" id="sidebar-aside" aria-label="Admin Sidebar">
-      <div class="sidebar-inner">
-        <Sidebar active="certificates" wallet="" />
-      </div>
-    </aside>
-
-    <button
-      type="button"
-      class="btn-sidebar-edge"
-      id="sidebar-toggle-btn"
-      aria-label="Buka atau tutup sidebar"
-      aria-expanded="true"
-      title="Buka / Tutup Sidebar"
-    >
-      <span id="sidebar-arrow-icon" aria-hidden="true">‹</span>
-    </button>
-
-    <main class="admin-main" id="admin-main">
-      <div class="certs-wrap">
-        <div class="container">
-
-          <header class="page-head">
-            <div>
-              <a href="/admin" class="back-link">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                Dashboard
-              </a>
-              <p class="page-label">Admin</p>
-              <h1>Daftar Sertifikat</h1>
-              <p class="page-sub">Semua sertifikat digital yang sudah terbit di {ACTIVE_NETWORK.label}.</p>
-            </div>
-            <a href="/admin/certificates/create" class="btn-create">
-              Buat Sertifikat
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>
-            </a>
-          </header>
-
-          <section class="controls">
-            <div class="search-wrapper">
-              <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input type="text" id="search-input" class="search-input" placeholder="Cari ID, nama penerima, atau acara..." autocomplete="off" />
-            </div>
-            
-            <select id="filter-select" class="filter-select">
-              <option value="all">Semua status</option>
-              <option value="valid">Aktif</option>
-              <option value="revoked">Dicabut</option>
-            </select>
-            
-            <select id="sort-select" class="filter-select">
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-            </select>
-          </section>
-
-          <div id="certs-container">
-            <div class="loading-state">
-              <div class="spinner"></div>
-              <p id="loading-text">Memuat daftar sertifikat...</p>
-            </div>
-          </div>
-
-          <div class="list-footer" id="list-footer" hidden>
-            <span id="list-count">—</span>
-          </div>
-          <p id="debug" class="debug-text"></p>
-
-        </div>
-      </div>
-    </main>
+<AdminPage title="Daftar sertifikat" active="certificates" sub={`Semua sertifikat yang terbit di ${ACTIVE_NETWORK.label}.`}>
+  <div slot="actions" class="row-actions">
+    <a href="/admin/certificates/bulk" class="btn-secondary">Buat massal</a>
+    <a href="/admin/certificates/create" class="btn">Buat sertifikat</a>
   </div>
-</BaseLayout>
 
+  <section class="controls">
+    <input type="search" id="search-input" class="search-input" placeholder="Cari ID, nama penerima, atau acara" aria-label="Cari sertifikat" autocomplete="off" />
+    <select id="filter-select" class="filter-select" aria-label="Status">
+      <option value="all">Semua status</option>
+      <option value="valid">Aktif</option>
+      <option value="revoked">Dicabut</option>
+    </select>
+    <select id="sort-select" class="filter-select" aria-label="Urutan">
+      <option value="newest">Terbaru</option>
+      <option value="oldest">Terlama</option>
+    </select>
+  </section>
 
+  <div id="certs-container">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Memuat daftar sertifikat...</p>
+    </div>
+  </div>
+  <div class="pager" id="list-footer" hidden><span id="list-count">—</span></div>
+</AdminPage>
 
 <script>
   import { ACTIVE_NETWORK } from '../../../lib/networks';
@@ -124,7 +71,6 @@ import Sidebar from '../../../components/Sidebar.astro';
   const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
   const listFooter = document.getElementById('list-footer');
   const listCount = document.getElementById('list-count');
-  const debugEl = document.getElementById('debug');
 
   let allCerts: CertItem[] = [];
   let currentFilter = 'all';
@@ -296,13 +242,11 @@ import Sidebar from '../../../components/Sidebar.astro';
       }
 
       allCerts = certs;
-      if (debugEl) debugEl.textContent = '';
       renderCerts();
       loadIds();
     } catch (err: any) {
       console.error(err);
       if (container) container.innerHTML = `<div class="error-state"><p>Gagal memuat: ${escapeHtml(String(err.message))}</p><button onclick="location.reload()" class="btn-secondary">Coba Lagi</button></div>`;
-      if (debugEl) debugEl.textContent = `Error: ${err.message}`;
     }
   }
 
@@ -329,7 +273,7 @@ import Sidebar from '../../../components/Sidebar.astro';
         <div class="table-scroll"><table class="certs-table list-table">
           <thead>
             <tr>
-              <th>Certificate ID</th>
+              <th>ID</th>
               <th>Nama Penerima</th>
               <th>Acara</th>
               <th>Tanggal Terbit</th>
@@ -341,10 +285,10 @@ import Sidebar from '../../../components/Sidebar.astro';
           <tbody>
             ${filtered.map(c => `
               <tr>
-                <td class="col-id" data-label="Certificate ID"><span data-idcell="${c.id}">${idHtml(c)}</span></td>
+                <td class="col-id" data-label="ID"><span data-idcell="${c.id}">${idHtml(c)}</span></td>
                 <td class="col-recipient" data-label="Penerima">${escapeHtml(c.recipient)}</td>
                 <td class="col-type" data-label="Acara">${escapeHtml(c.type)}</td>
-                <td class="col-date" data-label="Terbit">${c.issueDate ? new Date(c.issueDate * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
+                <td class="col-date" data-label="Terbit">${c.issueDate ? new Date(c.issueDate * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }) : '—'}</td>
                 <td class="col-status" data-label="Status"><span class="status-badge ${c.revoked ? 'revoked' : 'valid'}">${c.revoked ? 'Dicabut' : 'Aktif'}</span></td>
                 <td class="col-block" data-label="Blok">#${c.blockNumber}</td>
                 <td class="col-actions" data-label="Aksi">
@@ -408,21 +352,9 @@ import Sidebar from '../../../components/Sidebar.astro';
     renderCerts();
   });
 
-  const shell = document.getElementById('admin-shell');
-  const toggleBtn = document.getElementById('sidebar-toggle-btn');
-  const arrowIcon = document.getElementById('sidebar-arrow-icon');
-  const backdrop = document.getElementById('sidebar-backdrop');
-  function setCollapsed(c: boolean) {
-    shell?.classList.toggle('is-collapsed', c);
-    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!c));
-    if (arrowIcon) arrowIcon.textContent = c ? '›' : '‹';
-    const mobile = window.innerWidth <= 900;
-    document.getElementById('sidebar-aside')?.classList.toggle('mobile-open', mobile && !c);
-    backdrop?.classList.toggle('open', mobile && !c);
-  }
-  setCollapsed(window.innerWidth <= 900);
-  toggleBtn?.addEventListener('click', () => setCollapsed(!shell?.classList.contains('is-collapsed')));
-  backdrop?.addEventListener('click', () => setCollapsed(true));
+  // Pencarian dari bilah atas: /admin/certificates?q=...
+  currentSearch = new URLSearchParams(window.location.search).get('q')?.trim() || '';
+  if (searchInput) searchInput.value = currentSearch;
 
   loadAll();
 </script>
