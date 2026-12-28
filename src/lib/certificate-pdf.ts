@@ -77,22 +77,19 @@ interface Profil {
   tanda_tangan: string;
 }
 
-/** Data pelanggan berdasarkan nama penerbit. Kalau tidak ada, hasilnya null. */
-// strict: lempar error kalau data pelanggan gagal dimuat, supaya tidak tercetak tanpa logo
-async function loadProfil(issuer: string, strict = false): Promise<Profil | null> {
-  try {
-    const res = await fetch(`/api/penerbit?nama=${encodeURIComponent(issuer.trim())}`, {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
-    });
-    const body = await res.json();
-    // 503: database memang belum disambungkan
-    if (!body.ok && res.status !== 503) throw new Error(body.error || 'Data pelanggan gagal dimuat');
-    return body.ok && body.data ? body.data : null;
-  } catch (err) {
-    if (strict) throw err;
-    return null;
-  }
+/**
+ * Logo dan penanda tangan yang berlaku saat sertifikat terbit. null = penerbit tidak terdaftar.
+ * Gagal memuat selalu jadi error, supaya PDF tidak tercetak tanpa logo dan tanda tangan.
+ */
+async function loadProfil(certificateId: string): Promise<Profil | null> {
+  const res = await fetch(`/api/penerbit?sertifikat=${encodeURIComponent(certificateId)}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(20000),
+  });
+  if (res.status === 503) return null; // database memang belum disambungkan
+  const body = await res.json();
+  if (!body.ok) throw new Error(body.error || 'Data pelanggan gagal dimuat');
+  return body.data || null;
 }
 
 // ============================================
@@ -317,7 +314,7 @@ export async function generateCertificatePDF(
   onProgress?.('Memuat data penerbit...');
   // Penerbit terdaftar di Pelanggan: pakai logo dan tanda tangan miliknya saja.
   // Selain itu: gambar opsional public/tanda-tangan.png dan public/logo-lembaga.png
-  const profil = await loadProfil(cert.issuer, options.returnBlob);
+  const profil = await loadProfil(cert.certificateId);
   const [logo, tandaTangan] = profil
     ? [profil.logo || '', profil.tanda_tangan || '']
     : await Promise.all([loadOptionalImage('/logo-lembaga.png'), loadOptionalImage('/tanda-tangan.png')]);

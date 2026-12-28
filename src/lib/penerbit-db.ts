@@ -23,13 +23,13 @@ export function databaseReady(): boolean {
   return Boolean(url && key);
 }
 
-async function request(query: Record<string, string>, init: RequestInit = {}): Promise<any> {
+async function request(path: string, query: Record<string, string>, init: RequestInit = {}): Promise<any> {
   const { url, key } = env();
   const headers: Record<string, string> = { apikey: key, 'content-type': 'application/json' };
   // Kunci lama (service_role) berbentuk JWT dan juga butuh Authorization
   if (key.startsWith('eyJ')) headers.authorization = `Bearer ${key}`;
 
-  const res = await fetch(`${url}/rest/v1/penerbit?${new URLSearchParams(query)}`, {
+  const res = await fetch(`${url}/rest/v1/${path}?${new URLSearchParams(query)}`, {
     ...init,
     headers: { ...headers, ...(init.headers as Record<string, string>) },
     signal: AbortSignal.timeout(8000),
@@ -39,26 +39,39 @@ async function request(query: Record<string, string>, init: RequestInit = {}): P
   return text ? JSON.parse(text) : null;
 }
 
-export async function findPenerbit(nama: string): Promise<Penerbit | null> {
-  const rows = await request({ select: FIELDS, nama: `eq.${nama}`, limit: '1' });
-  return rows?.[0] || null;
+/**
+ * Data penerbit yang berlaku saat sertifikat diterbitkan (issuedAt dalam detik).
+ * Kalau penerbit baru didaftarkan setelah sertifikat terbit, dipakai versi pertamanya.
+ */
+export async function findPenerbitPada(nama: string, issuedAt: number): Promise<Penerbit | null> {
+  const base = { select: FIELDS, nama: `eq.${nama}`, limit: '1' };
+  const waktu = new Date(issuedAt * 1000).toISOString();
+  const berlaku = await request('penerbit_arsip', { ...base, berlaku_sejak: `lte.${waktu}`, order: 'berlaku_sejak.desc,id.desc' });
+  if (berlaku?.[0]) return berlaku[0];
+  const pertama = await request('penerbit_arsip', { ...base, order: 'berlaku_sejak.asc,id.asc' });
+  return pertama?.[0] || null;
 }
 
 export async function listPenerbit(): Promise<Penerbit[]> {
-  return (await request({ select: FIELDS, order: 'nama.asc', limit: '200' })) || [];
+  return (await request('penerbit', { select: FIELDS, order: 'nama.asc', limit: '200' })) || [];
 }
 
-export async function savePenerbit(item: Penerbit): Promise<void> {
-  await request(
-    { on_conflict: 'nama' },
-    {
-      method: 'POST',
-      headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ ...item, updated_at: new Date().toISOString() }),
-    }
-  );
+/** Simpan lewat fungsi database (supabase/arsip-penerbit.sql) supaya arsipnya selalu ikut tersimpan. */
+export async function savePenerbit(item: Penerbit, perbaikan = false): Promise<void> {
+  await request('rpc/simpan_penerbit', {}, {
+    method: 'POST',
+    body: JSON.stringify({
+      p_nama: item.nama,
+      p_penanda_tangan: item.penanda_tangan,
+      p_jabatan: item.jabatan,
+      p_logo: item.logo,
+      p_tanda_tangan: item.tanda_tangan,
+      p_perbaikan: perbaikan,
+    }),
+  });
 }
 
 export async function deletePenerbit(nama: string): Promise<void> {
-  await request({ nama: `eq.${nama}` }, { method: 'DELETE' });
+  // Arsip sengaja tidak dihapus: PDF sertifikat lama masih membutuhkannya
+  await request('penerbit', { nama: `eq.${nama}` }, { method: 'DELETE' });
 }

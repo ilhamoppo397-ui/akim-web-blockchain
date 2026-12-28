@@ -1,8 +1,9 @@
-// GET ?nama=...  : publik, dipakai saat membuat PDF
+// GET ?sertifikat=ID : publik, dipakai saat membuat PDF. Hanya untuk ID yang tercatat di blockchain.
 // GET (semua), POST, DELETE : hanya admin yang sudah login
 import type { APIRoute } from 'astro';
 import { SESSION_COOKIE, json, open } from '../../lib/auth';
-import { databaseReady, deletePenerbit, findPenerbit, listPenerbit, savePenerbit } from '../../lib/penerbit-db';
+import { verifyCertificate } from '../../lib/blockchain';
+import { databaseReady, deletePenerbit, findPenerbitPada, listPenerbit, savePenerbit } from '../../lib/penerbit-db';
 
 const MAX_IMAGE = 400_000; // karakter base64, kira-kira 300 KB
 const IMAGE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
@@ -17,9 +18,19 @@ function failed(e: unknown) {
 
 export const GET: APIRoute = async ({ url, cookies }) => {
   if (!databaseReady()) return notReady();
-  const nama = url.searchParams.get('nama')?.trim();
+  const id = url.searchParams.get('sertifikat')?.trim();
   try {
-    if (nama) return json({ ok: true, data: await findPenerbit(nama) });
+    if (id) {
+      if (id.length > 64 || !/^[\w-]+$/.test(id)) return json({ ok: false, error: 'Sertifikat tidak ditemukan.' }, 404);
+      const cert = await verifyCertificate(id);
+      if (!cert.success || !cert.data) {
+        // Bedakan "tidak ada" dengan "jaringan gagal dibaca"
+        return cert.error === 'Certificate tidak ditemukan di blockchain.'
+          ? json({ ok: false, error: 'Sertifikat tidak ditemukan.' }, 404)
+          : json({ ok: false, error: 'Blockchain tidak bisa dibaca.' }, 502);
+      }
+      return json({ ok: true, data: await findPenerbitPada(cert.data.issuer.trim(), cert.data.issuedAt) });
+    }
     if (!open('session', cookies.get(SESSION_COOKIE)?.value)) return forbidden();
     return json({ ok: true, data: await listPenerbit() });
   } catch (e) {
@@ -55,7 +66,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    await savePenerbit(item);
+    await savePenerbit(item, body?.perbaikan === true);
     return json({ ok: true });
   } catch (e) {
     return failed(e);

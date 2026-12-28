@@ -29,6 +29,10 @@ import AdminPage from '../../components/AdminPage.astro';
         <div class="plg-preview" id="plg-ttd-preview"></div>
       </div>
     </div>
+    <label class="plg-fix" id="plg-fix-row" hidden>
+      <input type="checkbox" id="plg-fix" />
+      <span><strong>Ini perbaikan kesalahan.</strong> Ubah juga PDF sertifikat yang sudah memakai data ini. Kosongkan kalau penanda tangan atau logonya memang berganti.</span>
+    </label>
     <div class="row-actions">
       <button type="submit" class="btn" id="plg-save">Simpan Pelanggan</button>
       <button type="button" class="btn-secondary" id="plg-cancel" hidden>Batal</button>
@@ -43,6 +47,8 @@ import AdminPage from '../../components/AdminPage.astro';
 </AdminPage>
 
 <style is:global>
+  .admin-shell .plg-fix { display: flex; gap: 0.6rem; align-items: flex-start; margin-bottom: 1rem; font-size: 0.875rem; }
+  .admin-shell .plg-fix input { width: 18px; min-height: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
   .plg-preview:empty { display: none; }
   .plg-preview { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
   .plg-preview img, .plg-thumb { max-height: 56px; max-width: 160px; padding: 6px; background: #fff; border-radius: 6px; object-fit: contain; }
@@ -109,6 +115,7 @@ import AdminPage from '../../components/AdminPage.astro';
     preview('logo');
     preview('tanda_tangan');
     nama.readOnly = false;
+    $('plg-fix-row').hidden = true;
     $('plg-save').textContent = 'Simpan Pelanggan';
     $('plg-cancel').hidden = true;
     $('plg-error').textContent = '';
@@ -150,7 +157,7 @@ import AdminPage from '../../components/AdminPage.astro';
       $('plg-error').textContent = 'Isi nama lembaga.';
       return;
     }
-    if (!editing && items.some((p) => p.nama === name) && !confirm(`"${name}" sudah ada. Timpa datanya?`)) return;
+    if (!editing && items.some((p) => p.nama === name) && !confirm(`"${name}" sudah ada. Data baru dipakai untuk sertifikat berikutnya, sertifikat lama tidak berubah. Lanjutkan?`)) return;
 
     const button = $<HTMLButtonElement>('plg-save');
     button.disabled = true;
@@ -158,7 +165,7 @@ import AdminPage from '../../components/AdminPage.astro';
       const res = await fetch('/api/penerbit', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ nama: name, penanda_tangan: signer.value, jabatan: jabatan.value, ...images }),
+        body: JSON.stringify({ nama: name, penanda_tangan: signer.value, jabatan: jabatan.value, ...images, perbaikan: $<HTMLInputElement>('plg-fix').checked }),
       });
       const body = await res.json();
       if (!body.ok) throw new Error(body.error);
@@ -179,7 +186,7 @@ import AdminPage from '../../components/AdminPage.astro';
     if (!button || !item) return;
 
     if (button.dataset.act === 'delete') {
-      if (!confirm(`Hapus data pelanggan "${item.nama}"? Sertifikat di blockchain tidak ikut terhapus.`)) return;
+      if (!confirm(`Hapus data pelanggan "${item.nama}"? Sertifikat yang sudah terbit tetap memakai logo dan tanda tangan lamanya.`)) return;
       const res = await fetch(`/api/penerbit?nama=${encodeURIComponent(item.nama)}`, { method: 'DELETE' });
       const body = await res.json().catch(() => ({ ok: false }));
       if (!body.ok) return void ($('plg-error').textContent = body.error || 'Gagal menghapus.');
@@ -192,6 +199,7 @@ import AdminPage from '../../components/AdminPage.astro';
     editing = item.nama;
     nama.value = item.nama;
     nama.readOnly = true;
+    $('plg-fix-row').hidden = false;
     signer.value = item.penanda_tangan;
     jabatan.value = item.jabatan;
     images.logo = item.logo;
