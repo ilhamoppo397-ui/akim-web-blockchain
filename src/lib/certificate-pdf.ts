@@ -320,7 +320,7 @@ export async function generateCertificatePDF(
     : await Promise.all([loadOptionalImage('/logo-lembaga.png'), loadOptionalImage('/tanda-tangan.png')]);
   const namaTtd = profil?.penanda_tangan || cert.issuer;
   const jabatanTtd = profil?.jabatan
-    ? profil.penanda_tangan ? `${profil.jabatan}, ${cert.issuer}` : profil.jabatan
+    ? profil.penanda_tangan && profil.penanda_tangan.trim() !== cert.issuer.trim() ? `${profil.jabatan}, ${cert.issuer}` : profil.jabatan
     : profil?.penanda_tangan ? cert.issuer : 'Penerbit sertifikat';
 
   const [aksen, fonts] = await Promise.all([
@@ -400,7 +400,7 @@ export async function generateCertificatePDF(
     hal.tulis(`Diterbitkan pada ${tanggal}`, 20, y, { size: 12, warna: REDUP });
 
     // Tanda tangan
-    if (tandaTangan) hal.gambar(tandaTangan, 20, 173, 55, 20);
+    if (tandaTangan) hal.gambar(tandaTangan, 20, 173, 60, 28);
     pdf.setDrawColor(TEKS);
     pdf.setLineWidth(0.3);
     pdf.line(20, 174.5, 95, 174.5);
