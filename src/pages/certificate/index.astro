@@ -8,27 +8,31 @@ const explorerName = net.chainId === 11155111 ? 'Etherscan' : 'PolygonScan';
 
 // Tautan pesan hanya muncul kalau halaman pesan aktif (aturan yang sama dengan pesan.astro)
 const jualanAktif = import.meta.env.DEV || import.meta.env.PUBLIC_JUALAN_AKTIF === '1';
+// ID sertifikat contoh, diisi lewat environment. Kosong = tautan contoh tidak ditampilkan.
+const contohId = import.meta.env.PUBLIC_CONTOH_ID || '';
 ---
 
-<BaseLayout title="Digital Certificate — Akim" description={`Sistem sertifikat digital berbasis blockchain ${net.label}.`}>
+<BaseLayout title="Cek Sertifikat Digital — Akim" description={`Cek keaslian sertifikat digital yang tercatat di ${net.label}.`}>
   <div class="container">
     <header class="page-header">
-      <p class="page-label">Certificate</p>
-      <h1>Digital Certificate</h1>
+      <h1>Cek keaslian sertifikat</h1>
       <p class="page-lead">
-        Sistem penerbitan dan verifikasi sertifikat digital berbasis blockchain
-        dan smart contract.
+        Masukkan ID yang tertera di sertifikat, atau pindai QR-nya. Hasilnya
+        dibaca langsung dari blockchain.
       </p>
     </header>
 
     <section class="actions">
       <form class="cek-form" action="/certificate/verify" method="get">
-        <label for="cek-id">Certificate ID</label>
+        <label for="cek-id">ID sertifikat</label>
         <div class="cek-row">
-          <input id="cek-id" name="id" type="text" placeholder="CERT-2026-A7K9M2" autocomplete="off" spellcheck="false" />
-          <button type="submit" class="btn">Verifikasi Sertifikat →</button>
+          <input id="cek-id" name="id" type="text" placeholder="CERT-2026-XXXXXX" autocomplete="off" spellcheck="false" required />
+          <button type="submit" class="btn">Cek sertifikat →</button>
         </div>
       </form>
+      {contohId && (
+        <p class="contoh">Belum punya ID? <a href={`/certificate/verify?id=${encodeURIComponent(contohId)}`}>Lihat sertifikat contoh</a></p>
+      )}
     </section>
 
     {jualanAktif && (
@@ -38,64 +42,58 @@ const jualanAktif = import.meta.env.DEV || import.meta.env.PUBLIC_JUALAN_AKTIF =
       </section>
     )}
 
-    <section class="intro">
-      <p>
-        Gue bikin sistem ini sambil belajar gimana blockchain bisa dipakai buat
-        nyimpen dan verifikasi sertifikat digital. Setiap sertifikat punya ID
-        unik yang tercatat di smart contract, dan bisa diverifikasi siapa aja.
-      </p>
-      <p>
-        Sistem ini jalan di <strong>{net.label}</strong> — {net.testnet ? 'jaringan pengujian publik' : 'jaringan utama'} {family}.{' '}
-        {net.testnet ? 'Bukan mainnet, tapi data' : 'Data'} di sini <strong>permanen</strong>{' '}
-        dan bisa diliat siapa aja di {explorerName}.
-      </p>
-    </section>
-
     {net.testnet && (
       <section class="warning-box">
         <p>
-          <strong>ℹ️ Testnet Mode.</strong>{' '}
-          Sistem ini berjalan di {net.label} — jaringan uji publik untuk
-          development. Data tersimpan permanen di blockchain {net.name}, tapi ini{' '}
-          <strong>bukan mainnet</strong>. Jangan digunakan untuk sertifikat produksi
-          tanpa audit.
+          <strong>Mode uji.</strong>{' '}Sistem ini berjalan di {net.label},
+          jaringan uji publik. Jangan dipakai untuk sertifikat resmi.
         </p>
       </section>
     )}
 
-    <section class="info-grid">
-      <div class="info-block">
-        <span class="info-label">Network</span>
-        <span class="info-value mono">{BLOCKCHAIN_CONFIG.network}</span>
-      </div>
-      <div class="info-block">
-        <span class="info-label">RPC URL</span>
-        <span class="info-value mono">{BLOCKCHAIN_CONFIG.rpcUrl}</span>
-      </div>
-      <div class="info-block">
-        <span class="info-label">Chain ID</span>
-        <span class="info-value mono">{BLOCKCHAIN_CONFIG.chainId}</span>
-      </div>
-      <div class="info-block">
-        <span class="info-label">Contract Address</span>
-        <span class="info-value mono small">{BLOCKCHAIN_CONFIG.contractAddress}</span>
-      </div>
+    <section class="intro">
+      <h2>Cara kerjanya</h2>
+      <p>
+        Setiap sertifikat punya ID unik yang tercatat di {net.label}. Catatan itu
+        tidak bisa diedit, dan statusnya berubah kalau sertifikat dicabut. Siapa
+        pun bisa mengeceknya tanpa akun.
+      </p>
     </section>
 
-    <p class="etherscan-link">
-      Lihat contract di <a
-        href={`${net.explorer}/address/${BLOCKCHAIN_CONFIG.contractAddress}`}
-        target="_blank"
-        rel="noopener"
-      >{net.name} {explorerName} →</a>
-    </p>
-
-    <section class="status" id="blockchain-status">
-      <div class="status-dot status-checking"></div>
-      <div class="status-text">
-        <strong>Cek status blockchain...</strong>
+    <details class="teknis">
+      <summary>Detail teknis</summary>
+      <div class="info-grid">
+        <div class="info-block">
+          <span class="info-label">Jaringan</span>
+          <span class="info-value">{net.label} ({family})</span>
+        </div>
+        <div class="info-block">
+          <span class="info-label">Chain ID</span>
+          <span class="info-value mono">{BLOCKCHAIN_CONFIG.chainId}</span>
+        </div>
+        <div class="info-block">
+          <span class="info-label">Alamat kontrak</span>
+          <span class="info-value mono small">{BLOCKCHAIN_CONFIG.contractAddress}</span>
+        </div>
+        <div class="info-block">
+          <span class="info-label">RPC</span>
+          <span class="info-value mono small">{BLOCKCHAIN_CONFIG.rpcUrl}</span>
+        </div>
       </div>
-    </section>
+      <p class="etherscan-link">
+        <a
+          href={`${net.explorer}/address/${BLOCKCHAIN_CONFIG.contractAddress}`}
+          target="_blank"
+          rel="noopener"
+        >Lihat kontrak di {explorerName} →</a>
+      </p>
+      <div class="status" id="blockchain-status">
+        <div class="status-dot status-checking"></div>
+        <div class="status-text">
+          <strong>Mengecek koneksi blockchain...</strong>
+        </div>
+      </div>
+    </details>
   </div>
 </BaseLayout>
 
@@ -105,14 +103,6 @@ const jualanAktif = import.meta.env.DEV || import.meta.env.PUBLIC_JUALAN_AKTIF =
     border-bottom: 1px solid var(--border-subtle);
     margin-bottom: var(--space-12);
     max-width: 640px;
-  }
-  .page-label {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-3);
-    font-weight: 600;
   }
   .page-header h1 {
     font-size: 2.25rem;
@@ -130,13 +120,11 @@ const jualanAktif = import.meta.env.DEV || import.meta.env.PUBLIC_JUALAN_AKTIF =
     max-width: 640px;
     margin-bottom: var(--space-8);
   }
+  .intro h2 { font-size: 1.25rem; margin-bottom: var(--space-3); }
   .intro p {
     color: var(--text-secondary);
     line-height: 1.75;
     margin-bottom: var(--space-4);
-  }
-  .intro strong {
-    color: var(--text-primary);
   }
 
   .warning-box {
@@ -205,9 +193,16 @@ const jualanAktif = import.meta.env.DEV || import.meta.env.PUBLIC_JUALAN_AKTIF =
   .cek-row input:focus { border-color: var(--accent); outline: none; }
   .cek-row button { flex-shrink: 0; cursor: pointer; }
 
+  .contoh { margin: var(--space-3) 0 0; font-size: 0.875rem; color: var(--text-tertiary); }
+  .contoh a { color: var(--accent); }
+
+  .teknis { max-width: 640px; }
+  .teknis summary { cursor: pointer; padding: var(--space-3) 0; font-size: 0.9375rem; font-weight: 600; color: var(--text-secondary); }
+  .teknis[open] summary { margin-bottom: var(--space-3); }
+
   .info-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
     max-width: 640px;
     margin-bottom: var(--space-4);
@@ -300,7 +295,7 @@ const jualanAktif = import.meta.env.DEV || import.meta.env.PUBLIC_JUALAN_AKTIF =
 
   @media (max-width: 640px) {
     .page-header h1 { font-size: 1.75rem; }
-    .info-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: minmax(0, 1fr); }
     .cek-row { flex-direction: column; }
     .cek-row button { justify-content: center; }
   }
@@ -319,16 +314,16 @@ const jualanAktif = import.meta.env.DEV || import.meta.env.PUBLIC_JUALAN_AKTIF =
       statusEl.innerHTML = `
         <div class="status-dot status-online"></div>
         <div class="status-text">
-          <strong>Blockchain Connected</strong>
-          <small>Network: ${status.network} · Block #${status.blockNumber}</small>
+          <strong>Terhubung ke blockchain</strong>
+          <small>Blok terbaru: #${status.blockNumber}</small>
         </div>
       `;
     } else {
       statusEl.innerHTML = `
         <div class="status-dot status-offline"></div>
         <div class="status-text">
-          <strong>Blockchain Offline</strong>
-          <small>Ga bisa connect ke RPC. Cek koneksi internet atau endpoint.</small>
+          <strong>Blockchain tidak terhubung</strong>
+          <small>Cek koneksi internet, lalu muat ulang halaman.</small>
         </div>
       `;
     }

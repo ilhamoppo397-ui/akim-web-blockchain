@@ -95,6 +95,10 @@ export const GET: APIRoute = async ({ url }) => {
   if (!certId) {
     return json({ ok: false, error: 'Missing id parameter' }, 400);
   }
+  // Tolak isian aneh sebelum memakai kuota API Etherscan
+  if (certId.length > 64 || !/^[\w-]+$/.test(certId)) {
+    return json({ ok: false, error: 'Certificate not found' }, 404);
+  }
 
   // Cari di jaringan aktif dulu, lalu Sepolia untuk sertifikat lama
   let response = json({ ok: false, error: 'Certificate not found' }, 404);

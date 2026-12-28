@@ -2,39 +2,42 @@
 import '../../styles/verify.css';
 import { ACTIVE_NETWORK } from '../../lib/networks';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// ID sertifikat contoh, diisi lewat environment. Kosong = contoh tidak ditampilkan.
+const contohId = import.meta.env.PUBLIC_CONTOH_ID || '';
 ---
 
-<BaseLayout title="Verify Certificate — Akim" description={`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`}>
+<BaseLayout title="Cek Sertifikat — Akim" description={`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`}>
   <div class="container">
     <header class="page-header">
-      <a href="/certificate" class="back-link">← Certificate</a>
-      <p class="page-label">Verification</p>
-      <h1>Certificate Verification</h1>
+      <a href="/certificate" class="back-link">← Sertifikat</a>
+      <p class="page-label">Verifikasi</p>
+      <h1>Cek keaslian sertifikat</h1>
       <p class="page-lead">
-        Verify the authenticity of a digital certificate recorded on the blockchain.
+        Data di halaman ini dibaca langsung dari blockchain.
       </p>
     </header>
 
     <div id="verify-result">
       <div id="empty-state">
         <div class="empty-card">
-          <h2>Verify a Certificate</h2>
-          <p>Masukin Certificate ID untuk verifikasi keaslian sertifikat.</p>
+          <h2>Cek sertifikat</h2>
+          <p>Masukkan ID yang tertera di sertifikat, atau pindai QR-nya.</p>
           <form id="verify-form" class="verify-form">
             <label>
-              <span>Certificate ID</span>
+              <span>ID sertifikat</span>
               <input
                 type="text"
                 id="certificate-id"
-                placeholder="CERT-2026-A7K9M2"
+                placeholder="CERT-2026-XXXXXX"
                 autocomplete="off"
                 spellcheck="false"
                 required
               />
             </label>
-            <button type="submit" class="btn">Verify Certificate →</button>
+            <button type="submit" class="btn">Cek sertifikat →</button>
           </form>
-          <p class="hint">Contoh: <code>CERT-2026-A7K9M2</code></p>
+          {contohId && <p class="hint">Belum punya ID? <a href={`/certificate/verify?id=${encodeURIComponent(contohId)}`}>Lihat sertifikat contoh</a></p>}
         </div>
       </div>
     </div>
@@ -514,6 +517,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   import { generateCertificatePDF } from '../../lib/certificate-pdf';
   import QRCode from 'qrcode';
 
+  const contohId = import.meta.env.PUBLIC_CONTOH_ID || '';
   const resultEl = document.getElementById('verify-result');
   const toast = document.getElementById('toast');
 
@@ -559,16 +563,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       if (btn) {
         btn.classList.add('copied');
         const original = btn.textContent;
-        btn.textContent = '✓ Copied';
+        btn.textContent = '✓ Tersalin';
         setTimeout(() => {
           btn.classList.remove('copied');
           btn.textContent = original;
         }, 2000);
       }
-      showToast('Copied!');
+      showToast('Tersalin');
     } catch (e) {
       console.warn('Copy failed:', e);
-      showToast('Gagal copy. Coba manual.');
+      showToast('Gagal menyalin. Salin manual.');
     }
   }
 
@@ -601,15 +605,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <div class="loading-state" role="status" aria-live="polite">
         <div class="loading-step active" data-step="1">
           <div class="step-icon">1</div>
-          <span>Verifying certificate...</span>
+          <span>Membaca ID sertifikat...</span>
         </div>
         <div class="loading-step" data-step="2">
           <div class="step-icon">2</div>
-          <span>Checking blockchain record...</span>
+          <span>Mencari catatan di blockchain...</span>
         </div>
         <div class="loading-step" data-step="3">
           <div class="step-icon">3</div>
-          <span>Verifying smart contract data...</span>
+          <span>Memeriksa status sertifikat...</span>
         </div>
       </div>
     `;
@@ -628,27 +632,27 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   function renderEmpty() {
     if (!resultEl) return;
-    setPageTitle('Verify Certificate — Akim');
+    setPageTitle('Cek Sertifikat — Akim');
     setPageMetaDescription(`Verifikasi sertifikat digital berbasis blockchain ${ACTIVE_NETWORK.label}.`);
     resultEl.innerHTML = `
       <div class="empty-card">
-        <h2>Verify a Certificate</h2>
-        <p>Masukin Certificate ID untuk verifikasi keaslian sertifikat.</p>
+        <h2>Cek sertifikat</h2>
+        <p>Masukkan ID yang tertera di sertifikat, atau pindai QR-nya.</p>
         <form id="verify-form" class="verify-form">
           <label>
-            <span>Certificate ID</span>
+            <span>ID sertifikat</span>
             <input
               type="text"
               id="certificate-id"
-              placeholder="CERT-2026-A7K9M2"
+              placeholder="CERT-2026-XXXXXX"
               autocomplete="off"
               spellcheck="false"
               required
             />
           </label>
-          <button type="submit" class="btn">Verify Certificate →</button>
+          <button type="submit" class="btn">Cek sertifikat →</button>
         </form>
-        <p class="hint">Contoh: <code>CERT-2026-A7K9M2</code></p>
+        ${contohId ? `<p class="hint">Belum punya ID? <a href="/certificate/verify?id=${encodeURIComponent(contohId)}">Lihat sertifikat contoh</a></p>` : ''}
       </div>
     `;
     bindForm();
@@ -657,8 +661,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   function renderNotFound(message, certId) {
     if (!resultEl) return;
     const titlePart = certId ? ` — ${certId}` : '';
-    setPageTitle(`Certificate Not Found${titlePart} | Akim`);
-    setPageMetaDescription(`Certificate tidak ditemukan di blockchain ${ACTIVE_NETWORK.label}.`);
+    setPageTitle(`Sertifikat Tidak Ditemukan${titlePart} | Akim`);
+    setPageMetaDescription(`Sertifikat tidak ditemukan di blockchain ${ACTIVE_NETWORK.label}.`);
     resultEl.innerHTML = `
       <div class="result-wrap">
         <div class="status-card-big invalid">
@@ -667,7 +671,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           <div class="subtitle">${escape(message)}</div>
         </div>
         <div class="actions-row">
-          <button class="btn-secondary" id="try-again-btn">Verify Another Certificate</button>
+          <button class="btn-secondary" id="try-again-btn">Cek sertifikat lain</button>
         </div>
       </div>
     `;
@@ -682,20 +686,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   function renderInvalidFormat(certId) {
     if (!resultEl) return;
-    setPageTitle(`Invalid Certificate ID | Akim`);
-    setPageMetaDescription('Certificate ID tidak sesuai format CERT-YYYY-XXXXXX.');
+    setPageTitle(`Format ID Salah | Akim`);
+    setPageMetaDescription('ID sertifikat tidak sesuai format CERT-TAHUN-KODE.');
     resultEl.innerHTML = `
       <div class="result-wrap">
         <div class="status-card-big invalid">
           <div class="icon-wrap">${ICON_X}</div>
           <div class="title">FORMAT SALAH</div>
           <div class="subtitle">
-            Certificate ID <strong>${escape(certId)}</strong> tidak sesuai format.
-            Format yang benar: <code>CERT-YYYY-XXXXXX</code>.
+            ID <strong>${escape(certId)}</strong> tidak sesuai format.
+            Contoh bentuk yang benar: <code>CERT-2026-XXXXXX</code>.
           </div>
         </div>
         <div class="actions-row">
-          <button class="btn-secondary" id="try-again-btn">Verify Another Certificate</button>
+          <button class="btn-secondary" id="try-again-btn">Cek sertifikat lain</button>
         </div>
       </div>
     `;
@@ -710,8 +714,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   function renderVerificationError(message) {
     if (!resultEl) return;
-    setPageTitle('Verification Unavailable | Akim');
-    setPageMetaDescription('Blockchain verification temporarily unavailable.');
+    setPageTitle('Verifikasi Tidak Tersedia | Akim');
+    setPageMetaDescription('Verifikasi sedang tidak bisa diakses.');
     resultEl.innerHTML = `
       <div class="result-wrap">
         <div class="status-card-big warning">
@@ -745,20 +749,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     let cardClass = 'valid';
     let icon = ICON_CHECK;
     let title = 'VALID';
-    let subtitle = 'Sertifikat ini asli dan terverifikasi di blockchain.';
-    let titleStatus = 'Verified';
+    let subtitle = `Tercatat di ${escape(getNetworkLabel())} dan diterbitkan melalui Akim atas nama ${escape(d.issuer)}.`;
+    if (isTestnet()) subtitle += ' Ini jaringan uji coba, bukan jaringan utama.';
+    let titleStatus = 'Valid';
 
     if (isRevoked) {
       cardClass = 'revoked';
       icon = ICON_ALERT;
       title = 'DICABUT';
-      subtitle = 'Sertifikat ini sudah dicabut oleh issuer. Data masih tercatat di blockchain tapi statusnya tidak valid lagi.';
-      titleStatus = 'Revoked';
+      subtitle = 'Sertifikat ini sudah dicabut oleh penerbit dan tidak berlaku lagi. Catatannya masih ada di blockchain.';
+      titleStatus = 'Dicabut';
     }
 
-    setPageTitle(`Certificate ${d.certificateId} — ${titleStatus} | Akim`);
+    setPageTitle(`Sertifikat ${d.certificateId} — ${titleStatus} | Akim`);
     setPageMetaDescription(
-      `Certificate ${d.certificateId} untuk ${d.recipientName} — ${d.certificateType}. ${titleStatus} on ${getNetworkLabel()}.`
+      `Sertifikat ${d.certificateId} untuk ${d.recipientName} — ${d.certificateType}. ${titleStatus} di ${getNetworkLabel()}.`
     );
 
     const verifyUrl = getVerifyUrl(d.certificateId);
@@ -780,37 +785,42 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           <div class="subtitle">${subtitle}</div>
         </div>
 
+        <div class="aksi-utama">
+          <button class="btn-secondary" id="download-pdf-btn">Unduh PDF</button>
+          <button class="btn-secondary" id="share-btn">Bagikan</button>
+        </div>
+
         <div class="section">
-          <p class="section-title">Certificate Information</p>
+          <p class="section-title">Data sertifikat</p>
           <div class="info-card">
             <div class="info-row">
-              <span class="info-label">Certificate ID</span>
+              <span class="info-label">ID</span>
               <span class="info-value mono hash">
                 <span>${escape(d.certificateId)}</span>
-                <button class="copy-btn" data-copy="${escape(d.certificateId)}">Copy</button>
+                <button class="copy-btn" data-copy="${escape(d.certificateId)}">Salin</button>
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">Recipient</span>
+              <span class="info-label">Penerima</span>
               <span class="info-value">${escape(d.recipientName)}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Certificate</span>
+              <span class="info-label">Sertifikat</span>
               <span class="info-value">${escape(d.certificateType)}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Issuer</span>
+              <span class="info-label">Penerbit</span>
               <span class="info-value">${escape(d.issuer)}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Issued</span>
+              <span class="info-label">Diterbitkan</span>
               <span class="info-value">${formatDate(d.issuedAt)}</span>
             </div>
             <div class="info-row">
               <span class="info-label">Status</span>
               <span class="info-value">
                 <span class="status-badge ${isRevoked ? 'revoked' : 'valid'}">
-                  ${isRevoked ? 'REVOKED' : 'VALID'}
+                  ${isRevoked ? 'DICABUT' : 'VALID'}
                 </span>
               </span>
             </div>
@@ -819,42 +829,42 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
         <div class="section">
           <p class="section-title">
-            Blockchain Verification
-            ${testnet ? '<span class="testnet-badge">Testnet</span>' : ''}
+            Bukti di blockchain
+            ${testnet ? '<span class="testnet-badge">Uji coba</span>' : ''}
           </p>
           <div class="info-card">
             <div class="info-row">
-              <span class="info-label">Network</span>
+              <span class="info-label">Jaringan</span>
               <span class="info-value mono">${escape(networkLabel)}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Certificate Hash</span>
+              <span class="info-label">Hash sertifikat</span>
               <span class="info-value mono hash">
                 <span title="${escape(fullHash)}">${escape(shorten(fullHash))}</span>
-                <button class="copy-btn" data-copy="${escape(fullHash)}">Copy</button>
+                <button class="copy-btn" data-copy="${escape(fullHash)}">Salin</button>
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">Contract Address</span>
+              <span class="info-label">Alamat kontrak</span>
               <span class="info-value mono hash">
                 <span title="${escape(fullContract)}">${escape(shorten(fullContract))}</span>
-                <button class="copy-btn" data-copy="${escape(fullContract)}">Copy</button>
+                <button class="copy-btn" data-copy="${escape(fullContract)}">Salin</button>
               </span>
             </div>
             <div class="info-row" id="tx-hash-row">
-              <span class="info-label">Transaction Hash</span>
+              <span class="info-label">Hash transaksi</span>
               <span class="info-value mono" id="tx-hash-value">
-                <span class="tx-loading">Loading...</span>
+                <span class="tx-loading">Memuat...</span>
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">Trust</span>
+              <span class="info-label">Kontrak</span>
               <span class="info-value">
-                ✓ Verified on blockchain
+                ${contractLink ? '' : 'Tautan tidak tersedia'}
                 ${contractLink ? `
                   <div class="link-row">
                     <a class="link-inline" href="${contractLink}" target="_blank" rel="noopener">
-                      View Contract ↗
+                      Lihat kontrak ↗
                     </a>
                   </div>
                 ` : ''}
@@ -864,20 +874,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </div>
 
         <div class="section">
-          <p class="section-title">Verify with QR</p>
+          <p class="section-title">QR verifikasi</p>
           <div class="info-card">
             <div class="qr-flex">
               <div class="qr-image-wrap">
                 <canvas id="qr-canvas" aria-label="QR code untuk verifikasi sertifikat ${escape(d.certificateId)}"></canvas>
               </div>
               <div class="qr-info">
-                <p class="qr-caption">Scan QR code untuk membuka halaman verifikasi sertifikat ini.</p>
+                <p class="qr-caption">Pindai untuk membuka halaman ini.</p>
                 <p class="qr-id">${escape(d.certificateId)}</p>
                 <div class="actions-row">
-                  <button class="btn-secondary" id="download-pdf-btn">Download PDF</button>
-                  <button class="btn-secondary" id="download-qr-btn">Download QR</button>
-                  <button class="btn-secondary" id="share-btn">Share Certificate</button>
-                  <button class="btn-secondary" id="copy-link-btn">Copy Verification Link</button>
+                  <button class="btn-secondary" id="download-qr-btn">Unduh QR</button>
+                  <button class="btn-secondary" id="copy-link-btn">Salin tautan</button>
                 </div>
               </div>
             </div>
@@ -885,20 +893,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </div>
 
         <div class="section">
-          <p class="section-title">Verify another certificate</p>
+          <p class="section-title">Cek sertifikat lain</p>
           <form id="verify-form" class="verify-form">
             <label>
-              <span>Certificate ID</span>
+              <span>ID sertifikat</span>
               <input
                 type="text"
                 id="certificate-id"
-                placeholder="CERT-2026-A7K9M2"
+                placeholder="CERT-2026-XXXXXX"
                 autocomplete="off"
                 spellcheck="false"
                 required
               />
             </label>
-            <button type="submit" class="btn">Verify →</button>
+            <button type="submit" class="btn">Cek →</button>
           </form>
         </div>
 
@@ -922,14 +930,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (shareBtn) {
       shareBtn.addEventListener('click', async () => {
         const shareData = {
-          title: `Certificate ${d.certificateId}`,
+          title: `Sertifikat ${d.certificateId}`,
           text: `${d.recipientName} — ${d.certificateType}`,
           url: verifyUrl,
         };
         if (navigator.share) {
           try {
             await navigator.share(shareData);
-            showToast('Certificate link ready to share.');
           } catch (e) {
           }
         } else {
@@ -955,7 +962,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       const originalText = btn.textContent;
-      btn.textContent = 'Generating PDF...';
+      btn.textContent = 'Membuat PDF...';
 
       try {
         let txHash: string | null = null;
@@ -983,10 +990,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           }
         );
 
-        showToast('PDF downloaded.');
+        showToast('PDF terunduh.');
       } catch (err) {
         console.error('PDF generation failed:', err);
-        showToast('Gagal generate PDF. Coba lagi.');
+        showToast('PDF gagal dibuat. Coba lagi.');
       } finally {
         btn.disabled = false;
         btn.textContent = originalText;
@@ -1002,7 +1009,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       const txHash = await getCertificateTxHash(certificateId, shownChain);
 
       if (!txHash) {
-        txValueEl.innerHTML = '<span class="tx-muted">Not available</span>';
+        txValueEl.innerHTML = '<span class="tx-muted">Tidak tersedia</span>';
         return;
       }
 
@@ -1012,11 +1019,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       txValueEl.classList.add('hash');
       txValueEl.innerHTML = `
         <span title="${escape(txHash)}">${escape(shorten(txHash))}</span>
-        <button class="copy-btn" data-copy="${escape(txHash)}">Copy</button>
+        <button class="copy-btn" data-copy="${escape(txHash)}">Salin</button>
         ${txLink ? `
           <div class="link-row">
             <a class="link-inline" href="${txLink}" target="_blank" rel="noopener">
-              View Transaction ↗
+              Lihat transaksi ↗
             </a>
           </div>
         ` : ''}
@@ -1032,8 +1039,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     } catch (e) {
       console.warn('loadTxHash failed:', e);
       txValueEl.innerHTML = `
-        <span class="tx-muted">Temporarily unavailable</span>
-        <button class="copy-btn" id="retry-tx-btn">Retry</button>
+        <span class="tx-muted">Belum bisa dimuat</span>
+        <button class="copy-btn" id="retry-tx-btn">Coba lagi</button>
       `;
       const retryBtn = document.getElementById('retry-tx-btn');
       if (retryBtn) {
@@ -1064,7 +1071,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         a.href = url;
         a.download = `${certId}-qr.png`;
         a.click();
-        showToast('QR code downloaded.');
+        showToast('QR terunduh.');
       });
     }
   }
@@ -1120,7 +1127,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         renderVerificationError(errMsg || 'Gagal menghubungi blockchain.');
       } else {
         renderNotFound(
-          `Certificate dengan ID "${certificateId}" tidak ditemukan di blockchain.`,
+          `Sertifikat dengan ID "${certificateId}" tidak ditemukan di blockchain.`,
           certificateId
         );
       }

@@ -420,5 +420,7 @@ export function formatDate(timestamp: number): string {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: 'Asia/Jakarta', // supaya tanggal sama di perangkat mana pun
+    timeZoneName: 'short',
   });
 }

@@ -7,6 +7,8 @@ if (!import.meta.env.DEV && import.meta.env.PUBLIC_JUALAN_AKTIF !== '1') {
   return Astro.redirect('/certificate');
 }
 
+// ID sertifikat contoh, diisi lewat environment. Kosong = tautan contoh tidak ditampilkan.
+const contohId = import.meta.env.PUBLIC_CONTOH_ID || '';
 const WHATSAPP = '6285157979451';
 const pesan = (teks: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(teks)}`;
 
@@ -27,6 +29,7 @@ const paket = [
         lembaga kamu, lengkap dengan QR yang membuka halaman verifikasi.
       </p>
       <a class="btn" href={pesan('Halo Akim, saya mau tanya soal pembuatan sertifikat digital.')} target="_blank" rel="noopener">Pesan lewat WhatsApp →</a>
+      {contohId && <p class="kecil"><a href={`/certificate/verify?id=${encodeURIComponent(contohId)}`}>Lihat sertifikat contoh</a></p>}
     </header>
 
     {net.testnet && (

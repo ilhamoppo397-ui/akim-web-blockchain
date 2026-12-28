@@ -48,15 +48,19 @@ html body .status-card-big[class] .icon-wrap svg { width: 30px !important; heigh
 html body .status-card-big[class] .title { color: var(--v); font-size: 1.75rem; font-weight: 700; margin: 0 0 0.375rem; }
 html body .status-card-big[class] .subtitle { color: var(--text-primary); font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
 
+/* Tombol yang paling dibutuhkan peserta, tepat di bawah status */
+html body .aksi-utama { display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem; margin: -0.75rem 0 1.75rem; }
+html body .aksi-utama .btn-secondary { justify-content: center; min-height: 46px; }
+
 /* Data sertifikat: nama penerima paling atas dan paling besar */
-html body .status-card-big[class] + .section .info-card { display: flex; flex-direction: column; }
-html body .status-card-big[class] + .section .info-row:nth-child(2) {
+html body :is(.status-card-big[class], .aksi-utama) + .section .info-card { display: flex; flex-direction: column; }
+html body :is(.status-card-big[class], .aksi-utama) + .section .info-row:nth-child(2) {
   order: -1;
   grid-template-columns: 1fr;
   gap: 0.25rem;
   padding: 1.25rem 0;
 }
-html body .status-card-big[class] + .section .info-row:nth-child(2) .info-value {
+html body :is(.status-card-big[class], .aksi-utama) + .section .info-row:nth-child(2) .info-value {
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.3;
@@ -70,6 +74,7 @@ html body .qr-caption,
 html body .qr-info p.qr-caption { font-family: var(--font-sans, inherit); font-size: 0.875rem; word-break: normal; }
 html body .qr-info .actions-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html body .qr-info .actions-row .btn-secondary { justify-content: center; text-align: center; }
+html body .aksi-utama #download-pdf-btn,
 html body .qr-info .actions-row #download-pdf-btn {
   background: var(--accent-solid, #2b62d9);
   border-color: var(--accent-solid, #2b62d9);
