@@ -52,6 +52,10 @@ import AdminPage from '../../../components/AdminPage.astro';
         <button type="button" class="btn-secondary" id="bulk-clear">Kosongkan</button>
       </div>
     </div>
+    <label class="setuju">
+      <input type="checkbox" id="bulk-setuju" />
+      <span><strong>Semua penerima sudah setuju namanya tercatat permanen di blockchain publik.</strong> Datanya bisa dilihat siapa saja dan tidak bisa dihapus. <a href="/certificate/ketentuan#persetujuan" target="_blank">Contoh kalimat persetujuan</a></span>
+    </label>
     <p class="muted" id="bulk-note">Setiap sertifikat adalah satu transaksi: MetaMask akan meminta konfirmasi untuk tiap baris. Biarkan halaman ini terbuka sampai selesai.</p>
     <div class="table-scroll">
       <table class="certs-table bulk-table">
@@ -209,6 +213,8 @@ import AdminPage from '../../../components/AdminPage.astro';
       used.add(id);
       return { id, name: r[0], type: r[1] || type, issuer: r[2] || issuer, status: 'wait' as const };
     });
+    // Daftar baru butuh persetujuan baru
+    $<HTMLInputElement>('bulk-setuju').checked = false;
     message('info', '', '');
     save();
     render();
@@ -218,6 +224,10 @@ import AdminPage from '../../../components/AdminPage.astro';
   $('bulk-start').addEventListener('click', async () => {
     if (running) return;
     if (!hasMetaMask()) return message('error', 'MetaMask tidak ditemukan', 'Pasang MetaMask untuk menerbitkan sertifikat.');
+    if (!$<HTMLInputElement>('bulk-setuju').checked) {
+      $('bulk-message').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return message('error', 'Persetujuan belum dicentang', 'Pastikan semua penerima setuju namanya tercatat permanen, lalu centang kotak persetujuan.');
+    }
     running = true;
     stopRequested = false;
     message('info', '', '');

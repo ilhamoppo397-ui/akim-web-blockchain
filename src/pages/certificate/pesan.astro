@@ -64,10 +64,11 @@ const paket = [
       <h2>Baca sebelum memesan</h2>
       <ul class="syarat">
         <li>Nama penerima, jenis sertifikat, dan nama penerbit tercatat di blockchain. Data itu <strong>bisa dilihat siapa saja dan tidak bisa dihapus</strong>.</li>
-        <li>Pemesan memastikan setiap penerima sudah setuju namanya dicatat.</li>
+        <li>Pemesan memastikan setiap penerima sudah setuju namanya dicatat. <a href="/certificate/ketentuan#persetujuan">Lihat contoh kalimat persetujuan</a>.</li>
         <li>Pemesan memastikan punya izin memakai logo, nama lembaga, dan tanda tangan yang dikirim.</li>
         <li>Periksa ejaan nama sebelum diterbitkan. Sertifikat yang salah tidak bisa diedit, hanya bisa dicabut lalu diterbitkan ulang.</li>
       </ul>
+      <p class="kecil">Dengan memesan, kamu menyetujui <a href="/certificate/ketentuan">Ketentuan Layanan</a> dan <a href="/certificate/privasi">Kebijakan Privasi</a>.</p>
     </section>
 
     <p class="kecil">Sudah punya sertifikat? <a href="/certificate">Cek keasliannya</a>.</p>
@@ -98,7 +99,7 @@ const paket = [
   .langkah, .syarat { padding-left: 1.25rem; }
   .langkah li, .syarat li { margin-bottom: var(--space-3); }
   .kecil { font-size: 0.875rem; color: var(--text-tertiary); margin-top: var(--space-3); }
-  .kecil a { color: var(--accent); }
+  .kecil a, .syarat a { color: var(--accent); }
 
   @media (max-width: 640px) {
     h1 { font-size: 1.75rem; }

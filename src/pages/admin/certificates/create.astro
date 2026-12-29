@@ -96,6 +96,11 @@ import { ACTIVE_NETWORK } from '../../../lib/networks';
       </div>
     </div>
 
+    <label class="setuju">
+      <input type="checkbox" id="setuju" />
+      <span><strong>Penerima sudah setuju namanya tercatat permanen di blockchain publik.</strong> Datanya bisa dilihat siapa saja dan tidak bisa dihapus. <a href="/certificate/ketentuan#persetujuan" target="_blank">Contoh kalimat persetujuan</a></span>
+    </label>
+
     <div class="form-actions">
       <button type="submit" class="btn-submit" id="submit-btn" disabled>
         Terbitkan sertifikat
@@ -304,6 +309,16 @@ import { ACTIVE_NETWORK } from '../../../lib/networks';
         <div class="result-box error">
           <h3>Form belum lengkap</h3>
           <p>Mohon lengkapi nomor sertifikat, nama penerima, nama acara, dan penerbit.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (!(document.getElementById('setuju') as HTMLInputElement | null)?.checked) {
+      resultSlot.innerHTML = `
+        <div class="result-box error">
+          <h3>Persetujuan belum dicentang</h3>
+          <p>Pastikan penerima setuju namanya tercatat permanen, lalu centang kotak persetujuan.</p>
         </div>
       `;
       return;

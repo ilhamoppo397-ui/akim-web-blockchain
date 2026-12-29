@@ -1,0 +1,17 @@
+/* Halaman teks panjang: Privasi dan Ketentuan */
+.dokumen { max-width: 720px; }
+.dokumen .kepala { padding-bottom: var(--space-6); margin-bottom: var(--space-8); border-bottom: 1px solid var(--border-subtle); }
+.dokumen h1 { font-size: 2.25rem; letter-spacing: -0.02em; margin-bottom: var(--space-3); }
+.dokumen h2 { font-size: 1.25rem; margin-bottom: var(--space-3); }
+.dokumen section { margin-bottom: var(--space-8); }
+.dokumen p, .dokumen li { color: var(--text-secondary); line-height: 1.75; }
+.dokumen p { margin-bottom: var(--space-3); }
+.dokumen ul { padding-left: 1.25rem; }
+.dokumen li { margin-bottom: var(--space-2); }
+.dokumen strong { color: var(--text-primary); }
+.dokumen section a, .dokumen .kepala a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.dokumen .tanggal { font-size: 0.875rem; color: var(--text-tertiary); margin: 0; }
+.dokumen .penting { border-left: 3px solid var(--accent); background: var(--bg-elevated); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-8); }
+.dokumen .penting p { margin: 0; }
+.dokumen blockquote { margin: 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text-primary); line-height: 1.75; }
+@media (max-width: 640px) { .dokumen h1 { font-size: 1.75rem; } }

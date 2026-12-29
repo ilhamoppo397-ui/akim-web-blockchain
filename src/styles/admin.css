@@ -341,3 +341,9 @@ html[data-theme="dark"] .admin-shell input[type="date"], html:not([data-theme]) 
   .admin-shell { --bg-elevated: #fff; --text-primary: #000; --text-secondary: #222; --text-tertiary: #444; --border-subtle: #ccc; }
   html, body { background: #fff !important; color: #000; }
 }
+
+/* Persetujuan penerima sebelum terbit */
+.admin-shell .setuju { display: flex; gap: 0.6rem; align-items: flex-start; margin-bottom: 1rem; font-size: 0.875rem; line-height: 1.6; color: var(--text-secondary); cursor: pointer; }
+.admin-shell .setuju strong { color: var(--text-primary); }
+.admin-shell .setuju input { width: 18px; min-height: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+.admin-shell .setuju a { color: var(--accent); text-decoration: underline; }

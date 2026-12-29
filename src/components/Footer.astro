@@ -34,7 +34,11 @@ const links = [
   </div>
 
   <div class="container footer-bottom">
-    <p class="footer-quote"><a href="https://akim.web.id/about">Tentang pembuatnya</a></p>
+    <p class="footer-legal">
+      <a href="/certificate/privasi">Privasi</a>
+      <a href="/certificate/ketentuan">Ketentuan</a>
+      <a href="https://akim.web.id/about">Tentang pembuatnya</a>
+    </p>
     <p class="footer-copy">© {year} {profile.name}</p>
   </div>
 </footer>
@@ -93,9 +97,13 @@ const links = [
   .footer-bottom p {
     margin: 0;
   }
-  .footer-quote {
-    max-width: 480px;
-    line-height: 1.6;
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+  .footer-legal a:hover {
+    color: var(--text-primary);
   }
   .footer-copy {
     white-space: nowrap;

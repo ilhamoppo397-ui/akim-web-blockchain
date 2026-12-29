@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ACTIVE_NETWORK as net } from '../../lib/networks';
+import { pengelola } from '../../data/pengelola';
+import { socials } from '../../data/socials';
+import '../../styles/dokumen.css';
+---
+
+<BaseLayout title="Kebijakan Privasi — Akim" description="Data apa yang dicatat saat sertifikat digital diterbitkan, siapa yang bisa melihatnya, dan cara menghubungi pengelola.">
+  <article class="container dokumen">
+    <header class="kepala">
+      <h1>Kebijakan Privasi</h1>
+      <p>Berlaku untuk layanan sertifikat digital di certificate.akim.web.id, yang dikelola oleh {pengelola.nama}.</p>
+      <p class="tanggal">Berlaku sejak {pengelola.berlaku}</p>
+    </header>
+
+    <div class="penting">
+      <p><strong>Nama di sertifikat bersifat publik dan permanen.</strong>{' '}Data yang sudah dicatat di blockchain bisa dilihat siapa saja dan tidak bisa dihapus, termasuk oleh pengelola. Kalau sertifikat dicabut, statusnya berubah, tetapi datanya tetap ada.</p>
+    </div>
+
+    <section>
+      <h2>Data yang dicatat di blockchain</h2>
+      <p>Saat sertifikat diterbitkan, data ini tersimpan di {net.label}:</p>
+      <ul>
+        <li>ID sertifikat</li>
+        <li>nama penerima</li>
+        <li>nama acara atau jenis sertifikat</li>
+        <li>nama penerbit</li>
+        <li>waktu terbit dan status berlaku atau dicabut</li>
+      </ul>
+      <p>Jangan mengirim NIK, alamat, tanggal lahir, nomor telepon, atau nilai peserta untuk dicantumkan di sertifikat.</p>
+    </section>
+
+    <section>
+      <h2>Data yang disimpan di luar blockchain</h2>
+      <ul>
+        <li><strong>Data lembaga penerbit:</strong>{' '}nama lembaga, nama dan jabatan penanda tangan, logo, serta gambar tanda tangan. Data ini tampil di PDF sertifikat.</li>
+        <li><strong>Bahan pesanan:</strong>{' '}daftar nama penerima dan percakapan yang dikirim lewat WhatsApp atau email.</li>
+        <li><strong>Hasil penerbitan massal:</strong>{' '}daftar nama tersimpan di browser pengelola sampai dikosongkan.</li>
+      </ul>
+      <p>Logo dan tanda tangan versi lama tetap disimpan supaya PDF sertifikat yang sudah terbit tidak berubah.</p>
+    </section>
+
+    <section>
+      <h2>Saat kamu mengecek sertifikat</h2>
+      <p>Kamu tidak perlu akun. Website ini tidak memasang iklan atau alat pelacak pengunjung. Browser kamu menyimpan pilihan tema dan hasil pencarian transaksi supaya halaman lebih cepat dibuka. Cookie hanya dipakai untuk login admin.</p>
+    </section>
+
+    <section>
+      <h2>Tujuan pemakaian data</h2>
+      <p>Data dipakai untuk menerbitkan sertifikat, membuat PDF, menampilkan hasil pengecekan, dan menjawab pesanan atau keluhan. Data tidak dijual dan tidak dipakai untuk iklan.</p>
+    </section>
+
+    <section>
+      <h2>Layanan pihak lain</h2>
+      <p>Sistem ini berjalan dengan bantuan layanan lain. Layanan itu bisa menerima data teknis, misalnya alamat IP, dan servernya bisa berada di luar Indonesia:</p>
+      <ul>
+        <li><strong>Netlify</strong>{' '}untuk menjalankan website</li>
+        <li><strong>Supabase</strong>{' '}untuk menyimpan data lembaga penerbit</li>
+        <li><strong>Polygon, penyedia jaringan (RPC), dan PolygonScan</strong>{' '}untuk mencatat dan membaca sertifikat</li>
+        <li><strong>Google Fonts</strong>{' '}untuk jenis huruf di website</li>
+        <li><strong>WhatsApp dan penyedia email</strong>{' '}kalau kamu menghubungi pengelola</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Hak kamu</h2>
+      <p>Kamu bisa meminta melihat, memperbaiki, atau menghapus data yang disimpan di luar blockchain, dan menarik persetujuanmu. Permintaan ditangani sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
+      <p>Untuk data di blockchain, yang bisa dilakukan hanya mencabut sertifikatnya. Kalau ada nama yang salah, sertifikat dicabut lalu diterbitkan ulang dengan ID baru, dan catatan lamanya tetap terlihat.</p>
+      <p>Kalau logo atau tanda tangan dihapus, PDF sertifikat yang memakainya akan tampil tanpa gambar itu.</p>
+    </section>
+
+    <section>
+      <h2>Anak di bawah 18 tahun</h2>
+      <p>Untuk penerima di bawah 18 tahun, lembaga pemesan harus mendapat persetujuan orang tua atau wali sebelum mengirim namanya.</p>
+    </section>
+
+    <section>
+      <h2>Kontak</h2>
+      <p>Pengelola: {pengelola.nama}<br />Email: <a href={`mailto:${socials.email}`}>{socials.email}</a></p>
+      <p>Kalau kebijakan ini berubah, tanggal di bagian atas ikut diperbarui. Baca juga <a href="/certificate/ketentuan">Ketentuan Layanan</a>.</p>
+    </section>
+  </article>
+</BaseLayout>
